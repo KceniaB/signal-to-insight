@@ -870,7 +870,8 @@
           <div class="card-desc">
             Shot-quality model trained on 64 matches of World Cup 2022 event and 360
             freeze-frame data. XGBoost reaches AUC 0.814, benchmarked directly
-            against StatsBomb's own proprietary xG (AUC 0.887).
+            against StatsBomb's own proprietary xG (AUC 0.887). Extended to
+            team-level xG totals and match win probabilities via a Poisson model.
           </div>
 
           <div class="card-footer">
@@ -878,6 +879,38 @@
 
             <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/09_xg_model_worldcup2022.ipynb" target="_blank">
             View notebook →
+            </a>
+          </div>
+
+        </div>
+      </div> 
+      <!-- Card: Team xG Explorer -->
+      <div class="card fade-in">
+        <img class="card-img"
+            src="https://kceniab.github.io/signal-to-insight/notebooks/09_xg_worldcup2022/09_figures/09_team_xg_vs_goals.png"
+            alt="Team xG vs Actual Goals — World Cup 2022">
+
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="badge badge-red">Sports</span>
+            <span class="badge badge-blue">ML</span>
+            <span class="badge badge-green">Interactive</span>
+          </div>
+
+          <div class="card-title">
+            Team xG Explorer
+          </div>
+
+          <div class="card-desc">
+            Pick any of the 32 World Cup 2022 teams to see their shot map,
+            total xG vs. actual goals, and match-by-match win probabilities —
+            built on the per-shot model from Notebook 09.
+          </div>
+
+          <div class="card-footer">
+            <span>Interactive Tool · StatsBomb Open Data</span>
+            <a href="notebooks/09_xg_worldcup2022/team_xg_explorer.html" target="_blank">
+              Open Tool →
             </a>
           </div>
 
