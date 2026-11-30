@@ -21,3 +21,6 @@ __pycache__/
 # OS
 .DS_Store
 venv/
+
+# Spotify / API token caches (never commit)
+.cache
