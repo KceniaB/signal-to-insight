@@ -3,6 +3,10 @@
 // ── theme ──
 (function () {
   if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  document.addEventListener('DOMContentLoaded', () => {
+    const b = document.getElementById('theme-btn');
+    if (b) b.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☀️' : '🌙';
+  });
 })();
 function toggleTheme(btn) {
   const r = document.documentElement, light = r.getAttribute('data-theme') === 'light';
