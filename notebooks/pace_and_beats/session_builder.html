@@ -246,7 +246,7 @@ h1 {
   <div class="header">
     <div class="badge">Signal to Insight · Portfolio Tool</div>
     <h1>Session Builder</h1>
-    <p class="sub">Build any training session → get science-backed music BPM per zone</p>
+    <p class="sub">Build any training session → get a music tempo (BPM) that matches your step rate in each part</p>
   </div>
 
   <div class="layout">
@@ -258,6 +258,19 @@ h1 {
         <div class="session-name-row">
           <input type="text" id="session-name" placeholder="Session name e.g. Track Tuesday — 16×400m" value="Track Tuesday — 16×400m">
         </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">Your cadence <span style="color:var(--muted);font-weight:400;letter-spacing:0;">— optional, from your watch</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <label style="font-size:0.72rem;color:var(--muted);">Steps per minute
+            <input type="number" id="my-spm" min="120" max="230" placeholder="e.g. 172" oninput="render()" style="width:100%;margin-top:4px;background:var(--surf);border:1px solid var(--border2);border-radius:6px;color:var(--text);padding:7px 10px;font-family:'JetBrains Mono',monospace;">
+          </label>
+          <label style="font-size:0.72rem;color:var(--muted);">…at this pace (/km)
+            <input type="text" id="my-pace" placeholder="e.g. 5:00" oninput="render()" style="width:100%;margin-top:4px;background:var(--surf);border:1px solid var(--border2);border-radius:6px;color:var(--text);padding:7px 10px;font-family:'JetBrains Mono',monospace;">
+          </label>
+        </div>
+        <p id="cal-note" style="font-size:0.72rem;color:var(--muted);margin-top:8px;line-height:1.5;">Empty = typical runner estimate. Cadence varies a lot between people (roughly 160–210 steps/min in elite runners), so your own number makes the BPM much more accurate.</p>
       </div>
 
       <div class="card">
@@ -301,6 +314,22 @@ h1 {
   </div>
 </div>
 
+<div class="container" style="margin-top:0;">
+  <div class="card" style="font-size:0.82rem;line-height:1.65;color:var(--muted);">
+    <div class="card-title">How this works &amp; what the evidence says</div>
+    <p><b style="color:var(--text);">1 · Pace → step rate.</b> Step rate (cadence) rises only a little with speed — most extra speed comes from longer steps.
+      The estimate uses a group-level equation from a large wearable dataset of runners (J Sports Sci, 2019): stride frequency = 75.01 + 3.006 × speed (m/s),
+      i.e. about 167 steps/min at 6:00/km and 175 at 4:00/km. Real runners differ a lot, so enter your own cadence above if you know it.</p>
+    <p style="margin-top:8px;"><b style="color:var(--text);">2 · Step rate → music tempo.</b> Target BPM = steps per minute (one beat per step), or half of it (one beat every two steps).
+      The ±5 BPM window is a practical tolerance, not a fixed scientific threshold.</p>
+    <p style="margin-top:8px;"><b style="color:var(--text);">3 · Does it help?</b> A meta-analysis of 139 studies (Terry et al., 2020) found music improves how good exercise feels, gives a small-to-moderate boost to performance, and slightly lowers how hard exercise feels.
+      Runners also tend to drift towards the music tempo without noticing (Van Dyck et al., 2015). There is <i>no</i> magic "180 steps/min" — the best cadence is individual.</p>
+    <p style="margin-top:8px;"><b style="color:var(--text);">Genre tempo ranges</b> are approximate, illustrative values — individual songs vary widely.</p>
+    <p style="margin-top:8px;"><b style="color:var(--text);">💡 Idea:</b> integrate with your own Spotify playlist to pick songs at the right tempo. For now, mocked / open-source data is used.</p>
+    <p style="margin-top:10px;font-size:0.74rem;">References: Inter-individual differences in stride frequencies during running obtained from wearable data (2019) J Sports Sci 37(17):1996–2006 · Van Dyck E et al. (2015) Sports Med Open 1:15 · Terry PC et al. (2020) Psychol Bull 146(2):91–117 · Heiderscheit BC et al. (2011) Med Sci Sports Exerc 43(2):296–302 (raising step rate 5–10% above preferred reduced knee loading).</p>
+  </div>
+</div>
+
 <script>
 // ── State ─────────────────────────────────────────────────────────────────────
 let segments = [];
@@ -334,10 +363,26 @@ function paceToSpeed(paceStr) {
   return secPerKm > 0 ? 1000 / secPerKm : null;
 }
 
+// Group-level model from 'Inter-individual differences in stride frequencies during running
+// obtained from wearable data' (J Sports Sci 2019;37(17):1996-2006):
+// stride frequency (strides/min) = 75.01 + 3.006 × speed (m/s), valid ~1.64–4.68 m/s.
+// Steps/min = 2 × strides/min. Optional personal calibration shifts the curve
+// so it passes through the runner's own cadence at a known pace.
+function modelSPM(v) { return 2 * (75.01 + 3.006 * v); }
+function calibrationOffset() {
+  const spm = parseFloat((document.getElementById('my-spm') || {}).value);
+  const v = paceToSpeed((document.getElementById('my-pace') || {}).value || '');
+  const note = document.getElementById('cal-note');
+  if (spm >= 120 && spm <= 230 && v) {
+    if (note) note.innerHTML = `<span style="color:var(--green);">✓ Using your cadence</span> — the typical speed–cadence curve is shifted to pass through ${Math.round(spm)} spm at your pace.`;
+    return spm - modelSPM(v);
+  }
+  if (note) note.textContent = 'Empty = typical runner estimate. Cadence varies a lot between people (roughly 160–210 steps/min in elite runners), so your own number makes the BPM much more accurate.';
+  return 0;
+}
 function speedToSPM(v) {
   if (!v || v <= 0) return 0;
-  const sl = 2 * 0.413 * Math.pow(v, 0.434);
-  return Math.round((v / sl) * 60 * 2);
+  return Math.round(modelSPM(v) + calibrationOffset());
 }
 
 function paceToBPM(paceStr) {
@@ -347,9 +392,11 @@ function paceToBPM(paceStr) {
   return { bpm: spm, spm, kmh: Math.round(v * 3.6 * 10) / 10 };
 }
 
+// A song fits if its tempo matches the step rate 1:1, or at half-time (1 beat every 2 steps).
 function matchGenres(bpm, n=2) {
-  return GENRES.filter(g => bpm >= g.lo - 5 && bpm <= g.hi + 5)
-               .slice(0, n).map(g => g.genre);
+  const full = GENRES.filter(g => bpm >= g.lo - 5 && bpm <= g.hi + 5).map(g => g.genre);
+  const half = GENRES.filter(g => bpm / 2 >= g.lo - 3 && bpm / 2 <= g.hi + 3).map(g => g.genre + ' (half-time)');
+  return [...full, ...half].slice(0, n);
 }
 
 // ── Default segment templates ─────────────────────────────────────────────────
