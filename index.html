@@ -1074,7 +1074,7 @@
       </div>
     </div>
 
-    <!-- Building: Sleep Staging -->
+    <!-- Building: Sleep & Cardiac Dynamics (MMASH) -->
     <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal4')">
       <img class="card-img" src="figures/04_sleep_hr_analysis.png" alt="Sleep" style="filter:grayscale(30%)">
       <div class="card-body">
@@ -1084,14 +1084,14 @@
           <span class="badge badge-green">Wearable</span>
           <span class="badge" style="color:var(--muted);border-color:var(--border2);background:rgba(139,148,158,0.08)">🔧 In Progress</span>
         </div>
-        <div class="card-title">Sleep Staging & Cardiac Dynamics</div>
+        <div class="card-title">Sleep & Cardiac Dynamics</div>
         <div class="card-desc">
-          Hypnogram reconstruction, overnight HR profiling by sleep stage, and
-          RMSSD-based HRV. How sleep architecture shapes autonomic regulation.
+          Real beat-to-beat heart data from the MMASH dataset (PhysioNet): heart rate and
+          RMSSD-based HRV during sleep vs day, and across the night.
         </div>
         <div class="card-footer">
-          <span>Notebook 04</span>
-          <a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub →</a>
+          <span>Notebook 04 · MMASH (PhysioNet)</span>
+          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/04_sleep_hr_analysis.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
     </div>
@@ -1370,23 +1370,23 @@
           <span class="badge badge-purple">Sleep</span>
           <span class="badge badge-blue">HRV</span>
         </div>
-        <div class="modal-title">Sleep Staging & Cardiac Dynamics</div>
+        <div class="modal-title">Sleep & Cardiac Dynamics</div>
       </div>
       <button class="modal-close" onclick="closeModal('modal4')">×</button>
     </div>
     <div class="modal-body">
       <img class="modal-img" src="figures/04_sleep_hr_analysis.png" alt="">
       <p class="modal-desc">
-        Sleep architecture profoundly shapes cardiac autonomic activity. This module
-        reconstructs hypnograms from wearable data, plots overnight HR trajectories,
-        and computes HR distributions per sleep stage (Wake, N1, N2, N3/Deep, REM).
-        Deep sleep (N3) is associated with the lowest heart rates and highest vagal tone.
+        Uses real beat-to-beat (RR) data from the MMASH dataset (Multilevel Monitoring of Activity
+        and Sleep in Healthy People, PhysioNet; 22 healthy young men, ODbL licence). Sleep timing comes
+        from wrist actigraphy. Heart rate dropped (median ~78 → ~59 bpm) and RMSSD rose (~31 → ~56 ms)
+        from day to sleep. MMASH has no EEG, so sleep stages are not measured.
       </p>
       <div class="method-grid">
-        <div class="method-item"><h4>HYPNOGRAM</h4><p>5-stage sleep staging (W/N1/N2/N3/REM)</p></div>
-        <div class="method-item"><h4>HR PROFILE</h4><p>Rolling mean overnight HR curve</p></div>
-        <div class="method-item"><h4>RMSSD</h4><p>Windowed RMSSD as vagal tone proxy</p></div>
-        <div class="method-item"><h4>STAGE HR</h4><p>Boxplot distribution per sleep stage</p></div>
+        <div class="method-item"><h4>CLEANING</h4><p>RR artifact filtering (range + local-median rule)</p></div>
+        <div class="method-item"><h4>HRV</h4><p>HR and RMSSD in 5-min windows</p></div>
+        <div class="method-item"><h4>SLEEP VS DAY</h4><p>Paired Wilcoxon tests per participant</p></div>
+        <div class="method-item"><h4>OVERNIGHT</h4><p>Profile by hours since sleep onset</p></div>
       </div>
     </div>
   </div>
