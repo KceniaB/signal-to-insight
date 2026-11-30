@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statistics, Visually · Signal to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="learn.css">
+<script src="common.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">← Signal to Insight</a>
+  <nav>
+    <a href="ml_basics.html">Machine Learning</a>
+    <a class="active" href="stats_basics.html">Statistics</a>
+  </nav>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme(this)">🌙</button>
+</div>
+
+<main>
+<div class="hero">
+  <div class="label">// learn · interactive</div>
+  <h1>Statistics, visually</h1>
+  <p>The core ideas behind every data analysis — averages, spread, sampling, confidence intervals, p-values and
+     correlation — explained with animated plots you can play with.</p>
+  <div class="toc">
+    <a href="#pop">1 · Population vs sample</a><a href="#centre">2 · Mean vs median</a><a href="#dist">3 · Distributions</a>
+    <a href="#clt">4 · Central limit theorem</a><a href="#ci">5 · Confidence intervals</a><a href="#test">6 · Hypothesis tests &amp; p-values</a>
+    <a href="#power">7 · Errors &amp; power</a><a href="#corr">8 · Correlation ≠ causation</a><a href="#which">9 · Which test when</a>
+    <a href="#quiz">10 · Quiz</a><a href="#reading">Further reading</a>
+  </div>
+</div>
+
+<!-- 1 -->
+<section class="lesson" id="pop">
+  <div class="label">01 — the starting point</div>
+  <h2>Population vs sample</h2>
+  <p class="lead">We almost never measure everyone (the <strong>population</strong>). We measure some people (a <strong>sample</strong>)
+    and use statistics to say what's probably true for everyone — and <strong>how sure</strong> we can be.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="popDraw(true)">▶ Draw a new sample of 20</button>
+    </div>
+    <canvas id="c-pop"></canvas>
+    <div class="readout"><span>true population average <b id="pop-true">–</b></span><span>this sample's average <b id="pop-samp">–</b></span></div>
+    <div class="caption">Each square is a person's resting heart rate (darker = higher). Every new sample gives a slightly different average —
+      that wobble is <strong>sampling variability</strong>, and most of statistics is about measuring it.</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="lesson" id="centre">
+  <div class="label">02 — describing data</div>
+  <h2>Mean vs median (and spread)</h2>
+  <p class="lead">Monthly salaries in a small team (k€). <strong>Click on the line</strong> to add a salary, or add a millionaire boss
+    and watch what happens to the mean vs the median.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="cenAdd(60)">+ add a very high salary</button>
+      <button class="btn" onclick="cenReset()">↺ Reset</button>
+    </div>
+    <canvas id="c-cen" style="cursor:crosshair"></canvas>
+    <div class="readout"><span style="color:var(--blue)">mean <b id="cen-mean">–</b></span><span style="color:var(--green)">median <b id="cen-med">–</b></span><span>standard deviation <b id="cen-sd">–</b></span><span>n <b id="cen-n">–</b></span></div>
+    <div class="caption">The <strong>mean</strong> gets dragged by extreme values; the <strong>median</strong> (the middle value) barely moves.
+      For skewed data — salaries, house prices, hospital waiting times — report the median.
+      The <strong>standard deviation</strong> measures how spread out the values are.</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="lesson" id="dist">
+  <div class="label">03 — shapes of data</div>
+  <h2>Distributions</h2>
+  <p class="lead">A distribution shows how often each value happens. Pick a shape and watch a histogram build up, one data point at a time.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn on" data-d="normal" onclick="distSet('normal')">Normal</button>
+      <button class="btn" data-d="skew" onclick="distSet('skew')">Right-skewed</button>
+      <button class="btn" data-d="bimodal" onclick="distSet('bimodal')">Two peaks</button>
+      <button class="btn" data-d="uniform" onclick="distSet('uniform')">Uniform</button>
+    </div>
+    <canvas id="c-dist"></canvas>
+    <div class="readout"><span>n <b id="dist-n">0</b></span><span style="color:var(--blue)">mean <b id="dist-mean">–</b></span><span style="color:var(--green)">median <b id="dist-med">–</b></span></div>
+    <div class="caption" id="dist-cap"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="lesson" id="clt">
+  <div class="label">04 — the magic theorem</div>
+  <h2>The central limit theorem</h2>
+  <p class="lead">Start with a very <strong>skewed</strong> population (e.g. time spent waiting in an emergency room).
+    Take a sample of <em>n</em> people, compute their average, and repeat. The averages form a <strong>bell curve</strong> —
+    even though the original data is not bell-shaped.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="cltPlay()">▶ Take samples</button>
+      <button class="btn" onclick="cltReset()">↺ Reset</button>
+      <label>sample size n
+        <select id="clt-n" onchange="cltReset()" class="btn" style="padding:4px 8px">
+          <option>1</option><option>2</option><option selected>5</option><option>10</option><option>30</option>
+        </select></label>
+    </div>
+    <canvas id="c-cltpop"></canvas>
+    <canvas id="c-clt" style="margin-top:10px"></canvas>
+    <div class="readout"><span>samples taken <b id="clt-k">0</b></span><span>spread of averages <b id="clt-sd">–</b></span><span>predicted σ/√n <b id="clt-pred">–</b></span></div>
+    <div class="caption">Top: the population and the current sample (dots). Bottom: the averages pile up. Try n = 1 (no magic: just the
+      population) and n = 30 (a clean bell, and much narrower). This is why so many statistical tests work.</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="lesson" id="ci">
+  <div class="label">05 — how sure are we?</div>
+  <h2>Confidence intervals</h2>
+  <p class="lead">Imagine repeating your study 100 times. Each study gives a 95% confidence interval (a range).
+    About 95 of them catch the true value — about 5 miss it. <strong>That</strong> is what "95% confident" means.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="ciPlay()">▶ Run 100 studies</button>
+      <label>sample size n <input type="range" id="ci-n" min="5" max="100" value="20" oninput="document.getElementById('ci-nv').textContent=this.value;ciPlay()"> <b id="ci-nv" class="mono">20</b></label>
+      <label>confidence
+        <select id="ci-lvl" onchange="ciPlay()" class="btn" style="padding:4px 8px">
+          <option value="0.8">80%</option><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option>
+        </select></label>
+    </div>
+    <canvas id="c-ci"></canvas>
+    <div class="readout"><span>caught the true value <b id="ci-hit">–</b></span></div>
+    <div class="caption">Green = interval contains the true average (dashed line), red = it missed. Bigger n → narrower intervals.
+      Higher confidence → wider intervals. (Simplified: assumes the population spread is known.)</div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="lesson" id="test">
+  <div class="label">06 — is the difference real?</div>
+  <h2>Hypothesis tests &amp; p-values</h2>
+  <p class="lead">Two groups of runners: old training plan vs new plan. The new group improved more — but is that real or just luck?
+    A <strong>permutation test</strong> answers it directly: shuffle the group labels many times and see how often luck alone
+    produces a difference as big as ours.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="htPlay()">▶ Shuffle 1000 times</button>
+      <button class="btn" onclick="htNew()">New experiment</button>
+      <label>true effect <input type="range" id="ht-eff" min="0" max="12" value="5" oninput="document.getElementById('ht-effv').textContent=this.value;htNew()"> <b id="ht-effv" class="mono">5</b>s</label>
+      <label>runners per group <input type="range" id="ht-n" min="5" max="60" value="15" oninput="document.getElementById('ht-nv').textContent=this.value;htNew()"> <b id="ht-nv" class="mono">15</b></label>
+    </div>
+    <canvas id="c-htdata"></canvas>
+    <canvas id="c-ht" style="margin-top:10px"></canvas>
+    <div class="readout"><span>observed difference <b id="ht-obs">–</b></span><span>shuffles <b id="ht-k">0</b></span><span>p-value <b id="ht-p">–</b></span><span id="ht-verdict"></span></div>
+    <div class="caption">Top: improvement (seconds) for each runner. Bottom: differences produced by luck alone (shuffled labels).
+      The <strong>p-value</strong> = share of shuffles at least as extreme as what we observed (red).
+      Small p (usually &lt; 0.05) → luck is an unlikely explanation. Try true effect = 0: you'll still sometimes get p &lt; 0.05!</div>
+  </div>
+  <div class="callout orange"><strong>A p-value is NOT</strong> the probability that the new plan works. It's the probability of seeing a
+    difference this big <em>if there were no real effect</em>. And "significant" ≠ "important": with huge samples, tiny useless
+    differences become significant — always report the <strong>effect size</strong> too.</div>
+</section>
+
+<!-- 7 -->
+<section class="lesson" id="power">
+  <div class="label">07 — two ways to be wrong</div>
+  <h2>Type I &amp; type II errors, and power</h2>
+  <p class="lead">Left curve: results we'd get if there's <strong>no effect</strong>. Right curve: results if the effect is <strong>real</strong>.
+    The dashed line is our decision threshold.</p>
+  <div class="widget">
+    <div class="controls">
+      <label>effect size <input type="range" id="pw-d" min="0" max="15" value="5" oninput="pwDraw()"> <b id="pw-dv" class="mono">5</b></label>
+      <label>sample size n <input type="range" id="pw-n" min="5" max="200" value="30" oninput="pwDraw()"> <b id="pw-nv" class="mono">30</b></label>
+      <label>α
+        <select id="pw-a" onchange="pwDraw()" class="btn" style="padding:4px 8px"><option>0.01</option><option selected>0.05</option><option>0.10</option></select></label>
+    </div>
+    <canvas id="c-pw"></canvas>
+    <div class="readout"><span style="color:var(--red)">type I error (false alarm) <b id="pw-a1">–</b></span><span style="color:var(--orange)">type II error (missed effect) <b id="pw-b">–</b></span><span style="color:var(--green)">power <b id="pw-pow">–</b></span></div>
+    <div class="caption"><strong>Type I</strong>: saying there's an effect when there isn't (red). <strong>Type II</strong>: missing a real effect (orange).
+      <strong>Power</strong> = chance of detecting a real effect (green). More people → narrower curves → more power.
+      Studies usually aim for ≥ 80% power — that's how sample sizes are planned.</div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="lesson" id="corr">
+  <div class="label">08 — relationships</div>
+  <h2>Correlation ≠ causation</h2>
+  <p class="lead">The correlation <em>r</em> goes from −1 (perfect opposite) through 0 (no straight-line link) to +1 (perfect together).
+    Move the slider and watch the cloud reshape.</p>
+  <div class="widget">
+    <div class="controls">
+      <label>correlation r <input type="range" id="cr-r" min="-100" max="100" value="60" oninput="crDraw()"> <b id="cr-rv" class="mono">0.60</b></label>
+      <button class="btn" onclick="crAnimate()">▶ Sweep −1 → +1</button>
+    </div>
+    <canvas id="c-cr"></canvas>
+  </div>
+  <p class="lead">Now a classic trap: ice-cream sales and sunburns are strongly correlated. Does ice cream cause sunburn?
+    Reveal the hidden variable.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" id="cf-btn" onclick="cfToggle()">Reveal the hidden variable</button>
+    </div>
+    <canvas id="c-cf"></canvas>
+    <div class="readout"><span>overall correlation <b id="cf-r">–</b></span><span id="cf-within"></span></div>
+    <div class="caption">A <strong>confounder</strong> (here: temperature) drives both. Within days of similar temperature, the link almost disappears.
+      To claim causation you need an experiment (randomised trial) or careful causal methods (e.g. difference-in-differences).</div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="lesson" id="which">
+  <div class="label">09 — cheat sheet</div>
+  <h2>Which test when?</h2>
+  <div class="table-wrap">
+  <table class="cheat">
+    <tr><th>Your question</th><th>Data</th><th>Test (normal-ish data)</th><th>If not normal / small n</th></tr>
+    <tr><td>Do 2 groups differ?</td><td>number, 2 independent groups</td><td>t-test (Welch)</td><td>Mann–Whitney U, permutation test</td></tr>
+    <tr><td>Did the same people change?</td><td>number, before vs after</td><td>Paired t-test</td><td>Wilcoxon signed-rank</td></tr>
+    <tr><td>Do 3+ groups differ?</td><td>number, 3+ groups</td><td>ANOVA</td><td>Kruskal–Wallis</td></tr>
+    <tr><td>Are two categories linked?</td><td>counts in a table</td><td>Chi-square test</td><td>Fisher's exact test</td></tr>
+    <tr><td>Do two numbers move together?</td><td>two numeric columns</td><td>Pearson correlation</td><td>Spearman correlation</td></tr>
+    <tr><td>Predict a number from several factors?</td><td>numeric outcome</td><td>Linear regression</td><td>Robust / non-parametric regression</td></tr>
+    <tr><td>Predict yes/no from several factors?</td><td>binary outcome</td><td>Logistic regression</td><td>—</td></tr>
+  </table>
+  </div>
+  <div class="callout green"><strong>Rules of thumb:</strong> plot your data first · report effect sizes and confidence intervals, not just p-values ·
+    decide your test before looking at results · running many tests = some "significant" by luck (correct for multiple comparisons).</div>
+</section>
+
+<!-- 10 -->
+<section class="lesson quiz" id="quiz">
+  <div class="label">10 — check yourself</div>
+  <h2>Quick quiz</h2>
+  <div id="st-quiz"></div>
+</section>
+<section class="lesson" id="reading">
+  <div class="label">further reading</div>
+  <h2>Want to go deeper?</h2>
+  <p class="lead">This page was written from standard textbook knowledge; all plots use simulated data. Free resources to learn more:</p>
+  <ul>
+    <li><a href="https://www.openintro.org/book/os/" target="_blank" rel="noopener">OpenIntro Statistics</a> — Diez, Çetinkaya-Rundel &amp; Barr. Free, open-source introductory statistics textbook.</li>
+    <li><a href="https://seeing-theory.brown.edu/" target="_blank" rel="noopener">Seeing Theory</a> — Brown University. A visual, interactive introduction to probability and statistics (archived, still online).</li>
+    <li><a href="https://www.statlearning.com/" target="_blank" rel="noopener">An Introduction to Statistical Learning</a> — James, Witten, Hastie &amp; Tibshirani. Free PDF, with R and Python editions. The classic first ML book.</li>
+  </ul>
+</section>
+</main>
+
+<footer>Part of <a href="../index.html">Signal to Insight</a> · Kcenia Bougrova · All plots are generated live in your browser from simulated data.
+  · See also: <a href="ml_basics.html">Machine Learning, visually →</a><br><span style="font-size:.8rem">Made with the help of Claude Opus 5.5 · Nov 2026</span></footer>
+
+<script>
+// ═════ 1. population vs sample ═════
+const POP = (() => { const r = rng(11); return Array.from({ length: 400 }, () => Math.round(62 + 9 * randn(r))); })();
+let popSample = [];
+function popDraw(newSample) {
+  if (newSample || !popSample.length) popSample = shuffle([...POP.keys()], rng(Math.floor(Math.random() * 1e9))).slice(0, 20);
+  const { ctx, w, h } = fit(document.getElementById('c-pop'), 230);
+  const cols = 40, rows = 10, cell = Math.min((w - 20) / cols, (h - 20) / rows), ox = (w - cell * cols) / 2, oy = (h - cell * rows) / 2;
+  const lo = Math.min(...POP), hi = Math.max(...POP), set = new Set(popSample);
+  POP.forEach((v, i) => { const t = (v - lo) / (hi - lo), x = ox + (i % cols) * cell, y = oy + Math.floor(i / cols) * cell;
+    ctx.fillStyle = alpha(C('blue'), 0.15 + 0.75 * t); ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+    if (set.has(i)) { ctx.strokeStyle = C('orange'); ctx.lineWidth = 2.5; ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3); } });
+  document.getElementById('pop-true').textContent = mean(POP).toFixed(1) + ' bpm';
+  document.getElementById('pop-samp').innerHTML = `<span style="color:var(--orange)">${mean(popSample.map(i => POP[i])).toFixed(1)} bpm</span>`;
+}
+register(popDraw);
+
+// ═════ 2. mean vs median ═════
+const CEN0 = [1.4, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.3, 2.6];
+let cen = [...CEN0], cenP;
+function cenReset() { cen = [...CEN0]; cenDraw(); }
+function cenAdd(v) { cen.push(v); cenDraw(); }
+function cenDraw() {
+  const { ctx, w, h } = fit(document.getElementById('c-cen'), 220);
+  const xmax = Math.max(5, Math.max(...cen) * 1.08);
+  const P = plotArea(w, h, [0, xmax], [0, 1], { l: 20, r: 20, t: 30, b: 34 }); cenP = P;
+  const step = xmax > 30 ? 10 : xmax > 10 ? 2 : 1, ticks = [];
+  for (let v = 0; v <= xmax; v += step) ticks.push([v, v + 'k']);
+  axes(ctx, P, { xticks: ticks, grid: false, xlabel: 'monthly salary (k€) — click to add' });
+  const binW = xmax / 60, stack = {};
+  for (const v of [...cen].sort((a, b) => a - b)) { const b = Math.round(v / binW); stack[b] = (stack[b] || 0) + 1;
+    dot(ctx, P.X(v), P.Y(0) - 8 - (stack[b] - 1) * 13, 6, alpha(C('purple'), 0.85), C('bg')); }
+  const m = mean(cen), md = median(cen);
+  vline(ctx, P, m, C('blue'), 'mean'); vline(ctx, P, md, C('green'), '', [5, 4]);
+  text(ctx, 'median', P.X(md) - 5, P.pad.t + 12, C('green'), 'right');
+  document.getElementById('cen-mean').textContent = m.toFixed(2) + 'k';
+  document.getElementById('cen-med').textContent = md.toFixed(2) + 'k';
+  document.getElementById('cen-sd').textContent = cen.length > 1 ? sd(cen).toFixed(2) + 'k' : '–';
+  document.getElementById('cen-n').textContent = cen.length;
+}
+document.getElementById('c-cen').addEventListener('click', e => {
+  const r = e.target.getBoundingClientRect(), v = cenP.invX(e.clientX - r.left); if (v > 0 && v <= cenP.xr[1]) cenAdd(+v.toFixed(2)); });
+register(cenDraw);
+
+// ═════ 3. distributions ═════
+const DISTS = {
+  normal: { f: r => 0.5 + 0.13 * randn(r), cap: '<strong>Normal</strong> (bell curve): symmetric, mean = median. Heights, measurement errors, many averages.' },
+  skew: { f: r => 0.05 + -Math.log(1 - r()) * 0.16, cap: '<strong>Right-skewed</strong>: long tail to the right, mean &gt; median. Income, waiting times, recovery times.' },
+  bimodal: { f: r => (r() < 0.5 ? 0.3 : 0.7) + 0.08 * randn(r), cap: '<strong>Two peaks</strong>: usually two different groups mixed together (e.g. two types of patients). The mean describes nobody!' },
+  uniform: { f: r => r(), cap: '<strong>Uniform</strong>: every value equally likely. Dice rolls, random IDs.' },
+};
+let dist = { kind: 'normal', vals: [] };
+function distSet(k) { dist.kind = k; dist.vals = []; document.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', b.dataset.d === k));
+  document.getElementById('dist-cap').innerHTML = DISTS[k].cap; const r = rng(Math.floor(Math.random() * 1e9));
+  loop('dist', () => { for (let i = 0; i < 12; i++) dist.vals.push(DISTS[k].f(r)); distDraw(); return dist.vals.length < 3000; }, 16); }
+function distDraw() {
+  const { ctx, w, h } = fit(document.getElementById('c-dist'), 260);
+  const v = dist.vals.filter(x => x >= 0 && x <= 1), H = histogram(v, 0, 1, 40);
+  const P = plotArea(w, h, [0, 1], [0, Math.max(10, ...H.counts) * 1.1], { l: 14, r: 14, t: 14, b: 24 });
+  axes(ctx, P, { grid: false });
+  drawHist(ctx, P, H, C('purple'));
+  if (v.length > 30) { vline(ctx, P, mean(v), C('blue'), 'mean'); vline(ctx, P, median(v), C('green'), '', [5, 4]); }
+  document.getElementById('dist-n').textContent = dist.vals.length;
+  document.getElementById('dist-mean').textContent = v.length ? mean(v).toFixed(3) : '–';
+  document.getElementById('dist-med').textContent = v.length ? median(v).toFixed(3) : '–';
+}
+register(distDraw); distSet('normal');
+
+// ═════ 4. CLT ═════
+const cltDraw1 = r => -Math.log(1 - r()) * 1.0;  // exponential, mean 1, sd 1 (waiting time in hours)
+let clt = { means: [], last: [] };
+function cltReset() { stop('clt'); clt.means = []; clt.last = []; cltDraw(); }
+function cltPlay() { const n = +document.getElementById('clt-n').value, r = rng(Math.floor(Math.random() * 1e9));
+  loop('clt', () => { for (let k = 0; k < 3; k++) { clt.last = Array.from({ length: n }, () => cltDraw1(r)); clt.means.push(mean(clt.last)); }
+    cltDraw(); return clt.means.length < 1500; }, 30); }
+function cltDraw() {
+  const n = +document.getElementById('clt-n').value, xmax = 5;
+  // population
+  let { ctx, w, h } = fit(document.getElementById('c-cltpop'), 150);
+  let P = plotArea(w, h, [0, xmax], [0, 1.05], { l: 44, r: 14, t: 18, b: 28 });
+  axes(ctx, P, { xticks: [[0, '0h'], [1, '1h'], [2, '2h'], [3, '3h'], [4, '4h'], [5, '5h']], grid: false });
+  ctx.fillStyle = alpha(C('purple'), 0.3); ctx.strokeStyle = C('purple'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.X(0), P.Y(0));
+  for (let i = 0; i <= 200; i++) { const x = i / 200 * xmax; ctx.lineTo(P.X(x), P.Y(Math.exp(-x))); } ctx.lineTo(P.X(xmax), P.Y(0)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  text(ctx, 'population: ER waiting time (very skewed)', P.pad.l + 8, P.pad.t + 2, C('muted'), 'left', 11);
+  clt.last.forEach((x, i) => { if (x < xmax) dot(ctx, P.X(x), P.Y(0) - 8 - (i % 4) * 9, 4.5, C('orange'), C('bg')); });
+  if (clt.last.length) { const m = mean(clt.last); if (m < xmax) { ctx.strokeStyle = C('orange'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.X(m), P.Y(0)); ctx.lineTo(P.X(m), P.Y(0.6)); ctx.stroke(); text(ctx, 'sample average', P.X(m) + 5, P.Y(0.55), C('orange'), 'left', 11); } }
+  // means histogram
+  ({ ctx, w, h } = fit(document.getElementById('c-clt'), 230));
+  const H = histogram(clt.means, 0, 3, 60), k = clt.means.length;
+  const ymax = Math.max(1.6, normPdf(1, 1, 1 / Math.sqrt(n)) * 1.15, ...H.counts.map(c => k ? c / (k * H.bw) : 0));
+  P = plotArea(w, h, [0, 3], [0, ymax], { l: 44, r: 14, t: 18, b: 28 });
+  axes(ctx, P, { xticks: [[0, '0h'], [1, '1h'], [2, '2h'], [3, '3h']], grid: false });
+  text(ctx, `averages of samples of n = ${n}`, P.pad.l + 8, P.pad.t + 2, C('muted'), 'left', 11);
+  if (k) drawHist(ctx, P, H, C('blue'), true, k);
+  if (k > 60) { ctx.strokeStyle = C('green'); ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) { const x = i / 100, y = normPdf(x, 1, 1 / Math.sqrt(n)); i ? ctx.lineTo(P.X(x), P.Y(Math.min(y, ymax))) : ctx.moveTo(P.X(x), P.Y(y)); } ctx.stroke();
+    text(ctx, 'bell curve predicted by the CLT', w - 20, P.pad.t + 2, C('green'), 'right', 11); }
+  document.getElementById('clt-k').textContent = k;
+  document.getElementById('clt-sd').textContent = k > 2 ? sd(clt.means).toFixed(3) + 'h' : '–';
+  document.getElementById('clt-pred').textContent = (1 / Math.sqrt(n)).toFixed(3) + 'h';
+}
+register(cltDraw);
+
+// ═════ 5. confidence intervals ═════
+const CI_MU = 50, CI_SIGMA = 10; let ci = [];
+function ciPlay() {
+  const n = +document.getElementById('ci-n').value, lvl = +document.getElementById('ci-lvl').value, z = normInv(1 - (1 - lvl) / 2), r = rng(Math.floor(Math.random() * 1e9));
+  ci = []; loop('ci', () => { for (let k = 0; k < 2; k++) { const s = Array.from({ length: n }, () => CI_MU + CI_SIGMA * randn(r)), m = mean(s), half = z * CI_SIGMA / Math.sqrt(n);
+    ci.push({ lo: m - half, hi: m + half, m, hit: m - half <= CI_MU && CI_MU <= m + half }); } ciDraw(); return ci.length < 100; }, 30);
+}
+function ciDraw() {
+  const { ctx, w, h } = fit(document.getElementById('c-ci'), 360);
+  const P = plotArea(w, h, [36, 64], [0, 101], { l: 20, r: 20, t: 10, b: 30 });
+  axes(ctx, P, { xticks: [[40, '40'], [45, '45'], [50, '50'], [55, '55'], [60, '60']], grid: false, xlabel: 'estimated average' });
+  vline(ctx, P, CI_MU, C('text'), 'true value', [6, 4]);
+  ci.forEach((c, i) => { const y = P.Y(i + 1), col = c.hit ? C('green') : C('red');
+    ctx.strokeStyle = col; ctx.lineWidth = c.hit ? 1.6 : 2.4; ctx.beginPath(); ctx.moveTo(P.X(Math.max(36, c.lo)), y); ctx.lineTo(P.X(Math.min(64, c.hi)), y); ctx.stroke();
+    dot(ctx, P.X(c.m), y, 1.8, col); });
+  const hits = ci.filter(c => c.hit).length;
+  document.getElementById('ci-hit').textContent = ci.length ? `${hits} of ${ci.length} (${(hits / ci.length * 100).toFixed(0)}%)` : '–';
+}
+register(ciDraw);
+
+// ═════ 6. permutation test ═════
+let ht = {};
+function htNew() {
+  stop('ht'); const n = +document.getElementById('ht-n').value, eff = +document.getElementById('ht-eff').value, r = rng(Math.floor(Math.random() * 1e9));
+  ht.a = Array.from({ length: n }, () => 10 + 10 * randn(r)); ht.b = Array.from({ length: n }, () => 10 + eff + 10 * randn(r));
+  ht.obs = mean(ht.b) - mean(ht.a); ht.null = []; htDraw();
+}
+function htPlay() {
+  ht.null = []; const all = [...ht.a, ...ht.b], n = ht.a.length, r = rng(Math.floor(Math.random() * 1e9));
+  loop('ht', () => { for (let k = 0; k < 10; k++) { shuffle(all, r); ht.null.push(mean(all.slice(n)) - mean(all.slice(0, n))); } htDraw(); return ht.null.length < 1000; }, 16);
+}
+function htDraw() {
+  // data dot plot
+  let { ctx, w, h } = fit(document.getElementById('c-htdata'), 150);
+  const lo = Math.min(...ht.a, ...ht.b) - 3, hi = Math.max(...ht.a, ...ht.b) + 3;
+  let P = plotArea(w, h, [lo, hi], [0, 2], { l: 110, r: 14, t: 10, b: 26 });
+  axes(ctx, P, { grid: false, xticks: [[0, '0s'], [10, '10s'], [20, '20s'], [30, '30s']].filter(t => t[0] > lo && t[0] < hi) });
+  const row = (arr, y, col, label) => { arr.forEach((v, i) => dot(ctx, P.X(v), P.Y(y) + ((i * 7) % 15 - 7), 4, alpha(col, 0.75)));
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(P.X(mean(arr)), P.Y(y) - 16); ctx.lineTo(P.X(mean(arr)), P.Y(y) + 16); ctx.stroke();
+    text(ctx, label, 10, P.Y(y) + 4, col, 'left', 12, true); };
+  row(ht.a, 1.45, C('blue'), 'old plan'); row(ht.b, 0.55, C('orange'), 'new plan');
+  // null distribution
+  ({ ctx, w, h } = fit(document.getElementById('c-ht'), 230));
+  const span = Math.max(Math.abs(ht.obs) * 1.3, 12), H = histogram(ht.null, -span, span, 50);
+  P = plotArea(w, h, [-span, span], [0, Math.max(8, ...H.counts) * 1.15], { l: 44, r: 14, t: 18, b: 28 });
+  axes(ctx, P, { grid: false, xlabel: 'difference in average improvement (s) if labels were random', xticks: [[-span, (-span).toFixed(0)], [0, '0'], [span, span.toFixed(0)]] });
+  const extreme = ht.null.filter(d => Math.abs(d) >= Math.abs(ht.obs)), normal = ht.null.filter(d => Math.abs(d) < Math.abs(ht.obs));
+  drawHist(ctx, P, histogram(normal, -span, span, 50), C('muted')); drawHist(ctx, P, histogram(extreme, -span, span, 50), C('red'));
+  vline(ctx, P, ht.obs, C('orange'), 'our result'); vline(ctx, P, -ht.obs, alpha(C('orange'), 0.5), '', [4, 4]);
+  const k = ht.null.length, p = k ? extreme.length / k : null;
+  document.getElementById('ht-obs').textContent = (ht.obs >= 0 ? '+' : '') + ht.obs.toFixed(1) + 's';
+  document.getElementById('ht-k').textContent = k;
+  document.getElementById('ht-p').textContent = p === null ? '–' : (p === 0 ? '< 0.001' : p.toFixed(3));
+  document.getElementById('ht-verdict').innerHTML = k < 1000 ? '' : (p < 0.05 ? '<b style="color:var(--green)">unlikely to be luck (p &lt; 0.05)</b>' : '<b style="color:var(--orange)">could easily be luck (p ≥ 0.05)</b>');
+}
+htNew(); register(htDraw);
+
+// ═════ 7. power ═════
+function pwDraw() {
+  const d = +document.getElementById('pw-d').value, n = +document.getElementById('pw-n').value, a = +document.getElementById('pw-a').value;
+  document.getElementById('pw-dv').textContent = d; document.getElementById('pw-nv').textContent = n;
+  const se = 20 * Math.sqrt(2 / n), crit = normInv(1 - a) * se, beta = normCdf((crit - d) / se);
+  const { ctx, w, h } = fit(document.getElementById('c-pw'), 280);
+  const xr = [-Math.max(4 * se, 6), Math.max(d + 4 * se, 12)], top = normPdf(0, 0, se) * 1.15;
+  const P = plotArea(w, h, xr, [0, top], { l: 20, r: 20, t: 26, b: 30 });
+  axes(ctx, P, { grid: false, xlabel: 'observed difference', xticks: [[0, '0'], [d, d ? String(d) : '']].filter(t => t[1]) });
+  const curve = (mu, x0, x1, fill, strokeCol) => { ctx.beginPath(); ctx.moveTo(P.X(x0), P.Y(0));
+    for (let i = 0; i <= 200; i++) { const x = x0 + (x1 - x0) * i / 200; ctx.lineTo(P.X(x), P.Y(normPdf(x, mu, se))); }
+    ctx.lineTo(P.X(x1), P.Y(0)); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 2; ctx.stroke(); } };
+  curve(d, crit, xr[1], alpha(C('green'), 0.35)); curve(d, xr[0], crit, alpha(C('orange'), 0.45)); curve(0, crit, xr[1], alpha(C('red'), 0.55));
+  curve(0, xr[0], xr[1], null, C('muted')); curve(d, xr[0], xr[1], null, C('blue'));
+  vline(ctx, P, crit, C('text'), 'threshold', [6, 4]);
+  text(ctx, 'no effect', P.X(0), P.Y(normPdf(0, 0, se)) - 8, C('muted'), 'center', 11);
+  text(ctx, 'real effect', P.X(d), P.Y(normPdf(d, d, se)) - 8, C('blue'), d < 1.5 * se ? 'left' : 'center', 11);
+  document.getElementById('pw-a1').textContent = (a * 100).toFixed(0) + '%';
+  document.getElementById('pw-b').textContent = (beta * 100).toFixed(0) + '%';
+  document.getElementById('pw-pow').textContent = ((1 - beta) * 100).toFixed(0) + '%';
+}
+register(pwDraw);
+
+// ═════ 8. correlation ═════
+const CRZ = (() => { const r = rng(5); return Array.from({ length: 160 }, () => [randn(r), randn(r)]); })();
+function crDraw() {
+  const rv = +document.getElementById('cr-r').value / 100; document.getElementById('cr-rv').textContent = rv.toFixed(2);
+  const { ctx, w, h } = fit(document.getElementById('c-cr'), 300); const P = plotArea(w, h, [-3.2, 3.2], [-3.2, 3.2], { l: 20, r: 20, t: 14, b: 20 });
+  axes(ctx, P, { grid: false });
+  for (const [a, b] of CRZ) { const y = rv * a + Math.sqrt(1 - rv * rv) * b; dot(ctx, P.X(a), P.Y(y), 3.8, alpha(rv >= 0 ? C('blue') : C('orange'), 0.8)); }
+  ctx.strokeStyle = C('green'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(P.X(-3.2), P.Y(-3.2 * rv)); ctx.lineTo(P.X(3.2), P.Y(3.2 * rv)); ctx.stroke();
+  const desc = Math.abs(rv) > 0.7 ? 'strong' : Math.abs(rv) > 0.4 ? 'moderate' : Math.abs(rv) > 0.15 ? 'weak' : 'no clear';
+  text(ctx, `r = ${rv.toFixed(2)} → ${desc} ${Math.abs(rv) > 0.15 ? (rv > 0 ? 'positive' : 'negative') + ' ' : ''}link`, P.pad.l + 8, P.pad.t + 12, C('text'), 'left', 12, true);
+  text(ctx, `r² = ${(rv * rv).toFixed(2)} (share of variation explained)`, P.pad.l + 8, P.pad.t + 30, C('muted'), 'left', 11);
+}
+function crAnimate() { const s = document.getElementById('cr-r'); s.value = -100; loop('cr', () => { s.value = +s.value + 2; crDraw(); return +s.value < 100; }, 30); }
+register(crDraw);
+
+let cfShow = false; const CF = (() => { const r = rng(9); return Array.from({ length: 140 }, () => { const t = r(); return { t, ice: t + 0.12 * randn(r), sun: t + 0.12 * randn(r) }; }); })();
+function corr(xs, ys) { const mx = mean(xs), my = mean(ys); let sxy = 0, sxx = 0, syy = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; syy += (ys[i] - my) ** 2; }); return sxy / Math.sqrt(sxx * syy); }
+function cfToggle() { cfShow = !cfShow; document.getElementById('cf-btn').textContent = cfShow ? 'Hide the hidden variable' : 'Reveal the hidden variable'; cfDraw(); }
+function cfDraw() {
+  const { ctx, w, h } = fit(document.getElementById('c-cf'), 300); const P = plotArea(w, h, [-0.3, 1.3], [-0.3, 1.3]);
+  axes(ctx, P, { grid: false, xlabel: 'ice-cream sales →', ylabel: 'sunburn cases →' });
+  const cold = C('blue'), hot = C('red');
+  const mix = t => { const a = parseInt(cold.slice(1), 16), b = parseInt(hot.slice(1), 16), f = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t); return `rgb(${f(16)},${f(8)},${f(0)})`; };
+  for (const p of CF) dot(ctx, P.X(p.ice), P.Y(p.sun), 4.5, cfShow ? mix(p.t) : alpha(C('purple'), 0.8));
+  document.getElementById('cf-r').textContent = corr(CF.map(p => p.ice), CF.map(p => p.sun)).toFixed(2);
+  if (cfShow) {
+    const bands = [[0, 1 / 3], [1 / 3, 2 / 3], [2 / 3, 1]].map(([a, b]) => { const g = CF.filter(p => p.t >= a && p.t < b); return corr(g.map(p => p.ice), g.map(p => p.sun)); });
+    document.getElementById('cf-within').innerHTML = `within cold / mild / hot days: <b>${bands.map(v => v.toFixed(2)).join(' / ')}</b>`;
+    text(ctx, 'colour = temperature (blue cold → red hot)', P.pad.l + 8, P.pad.t + 12, C('muted'), 'left', 11);
+  } else document.getElementById('cf-within').textContent = '';
+}
+register(cfDraw);
+
+// ═════ 10. quiz ═════
+buildQuiz('st-quiz', [
+  { q: 'Hospital waiting times: most people wait 1–2 h, a few wait 15 h. Which number best describes a "typical" wait?',
+    options: ['Mean', 'Median'], answer: 'Median', why: 'Skewed data with extreme values → the median is robust; the mean is dragged up by the 15 h waits.' },
+  { q: 'A study reports p = 0.03. What does that mean?',
+    options: ['3% chance the effect is real', '3% chance of a result this extreme if there were no effect', 'The effect is large'],
+    answer: '3% chance of a result this extreme if there were no effect', why: 'p-values assume "no effect" and ask how surprising the data would be. They say nothing about size.' },
+  { q: 'You compare the same 20 patients before and after physiotherapy. Which test?',
+    options: ['Independent t-test', 'Paired t-test', 'Chi-square'], answer: 'Paired t-test', why: 'Same people measured twice → paired.' },
+  { q: 'You double your confidence from 90% to 99%. Your interval becomes…',
+    options: ['Wider', 'Narrower', 'Unchanged'], answer: 'Wider', why: 'To be more sure of catching the true value you need a bigger net.' },
+  { q: 'Countries that eat more chocolate win more Nobel prizes (r = 0.79). Conclusion?',
+    options: ['Chocolate makes you smarter', 'Probably a confounder (e.g. wealth)'], answer: 'Probably a confounder (e.g. wealth)', why: 'Correlation ≠ causation. Rich countries both buy more chocolate and fund more research.' },
+  { q: 'Your study has 30% power. If the effect is real, you will most likely…',
+    options: ['Detect it', 'Miss it'], answer: 'Miss it', why: 'Power = chance of detecting a real effect. 30% means 70% chance of a type II error — you need more people.' },
+]);
+</script>
+</body>
+</html>

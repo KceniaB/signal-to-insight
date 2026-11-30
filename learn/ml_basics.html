@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine Learning, Visually · Signal to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="learn.css">
+<script src="common.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">← Signal to Insight</a>
+  <nav>
+    <a class="active" href="ml_basics.html">Machine Learning</a>
+    <a href="stats_basics.html">Statistics</a>
+  </nav>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme(this)">🌙</button>
+</div>
+
+<main>
+<div class="hero">
+  <div class="label">// learn · interactive</div>
+  <h1>Machine Learning, visually</h1>
+  <p>What machine learning is, the two main families (supervised and unsupervised), and when to use each —
+     with animated plots you can play with. No maths needed to follow along.</p>
+  <div class="toc">
+    <a href="#what">1 · What is ML</a><a href="#map">2 · The big map</a><a href="#regression">3 · Regression</a>
+    <a href="#classification">4 · Classification</a><a href="#overfit">5 · Overfitting</a><a href="#cv">6 · Testing a model</a>
+    <a href="#kmeans">7 · Clustering</a><a href="#pca">8 · Dimensionality reduction</a><a href="#when">9 · When to use what</a>
+    <a href="#quiz">10 · Quiz</a><a href="#reading">Further reading</a>
+  </div>
+</div>
+
+<!-- 1 -->
+<section class="lesson" id="what">
+  <div class="label">01 — the idea</div>
+  <h2>What is machine learning?</h2>
+  <p class="lead">Normal programming: <strong>you</strong> write the rules. Machine learning: you give the computer
+    <strong>examples</strong>, and it finds the rule itself.</p>
+  <div class="widget">
+    <canvas id="c-idea"></canvas>
+    <div class="caption">Traditional programming vs machine learning. In ML, the "rules" (the model) are the output, not the input.</div>
+  </div>
+  <div class="callout">A <strong>model</strong> is just a rule learned from data — e.g. "if weekly load is high and sleep is low,
+    injury risk is high". <strong>Training</strong> = adjusting the rule until it fits the examples well.</div>
+</section>
+
+<!-- 2 -->
+<section class="lesson" id="map">
+  <div class="label">02 — the big map</div>
+  <h2>Supervised vs unsupervised</h2>
+  <p class="lead">The first question is always the same: <strong>do you have the right answers (labels) for your examples?</strong></p>
+  <div class="flow">
+    <div class="q">Do your examples come with the answer you want to predict?</div>
+    <div class="branches">
+      <div class="branch">
+        <h4 style="color:var(--blue)">✅ Yes → Supervised learning</h4>
+        <span style="color:var(--muted);font-size:.9rem">Learn from examples with answers, then predict the answer for new cases.</span>
+        <span class="leaf"><b>Answer is a number → Regression</b><br>e.g. predict a runner's 10k time from weekly km</span>
+        <span class="leaf"><b>Answer is a category → Classification</b><br>e.g. will this patient drop out of therapy? yes / no</span>
+      </div>
+      <div class="branch">
+        <h4 style="color:var(--orange)">❌ No → Unsupervised learning</h4>
+        <span style="color:var(--muted);font-size:.9rem">No answers — find structure hidden in the data.</span>
+        <span class="leaf"><b>Find groups → Clustering</b><br>e.g. discover types of customers or patients</span>
+        <span class="leaf"><b>Simplify many columns → Dimensionality reduction</b><br>e.g. 50 wearable features → 2 you can plot</span>
+        <span class="leaf"><b>Find odd ones → Anomaly detection</b><br>e.g. flag a strange heart-rate reading</span>
+      </div>
+    </div>
+  </div>
+  <div class="callout purple">There's a third family, <strong>reinforcement learning</strong>: an agent learns by trial and error
+    with rewards (games, robots, recommendation strategies). It's less common in everyday data science.</div>
+</section>
+
+<!-- 3 -->
+<section class="lesson" id="regression">
+  <div class="label">03 — supervised · regression</div>
+  <h2>Regression: predicting a number</h2>
+  <p class="lead">Each dot is a runner: weekly training km vs 10k race time. The model is a line. Press <strong>Train</strong>
+    and watch it adjust itself step by step to reduce the error (this is called <strong>gradient descent</strong>).</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="regTrain()">▶ Train</button>
+      <button class="btn" onclick="regReset()">↺ Reset</button>
+      <button class="btn" onclick="regNewData()">New data</button>
+    </div>
+    <div class="row2">
+      <canvas id="c-reg"></canvas>
+      <canvas id="c-regloss"></canvas>
+    </div>
+    <div class="readout"><span>step <b id="reg-step">0</b></span><span>error (MSE) <b id="reg-mse">–</b></span><span id="reg-eq"></span></div>
+    <div class="caption">Red lines = errors (how far each prediction is from the truth). Training makes them as small as possible overall.
+      Right: the error going down as the model learns.</div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="lesson" id="classification">
+  <div class="label">04 — supervised · classification</div>
+  <h2>Classification: predicting a category</h2>
+  <p class="lead">Each dot is an athlete: training load vs sleep. Orange = got injured, blue = stayed healthy.
+    The model learns a <strong>boundary</strong> that separates them, and the background shows its predicted risk.
+    <strong>Click the plot</strong> to add your own athletes and retrain.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="clsTrain()">▶ Train</button>
+      <button class="btn" onclick="clsReset()">↺ Reset model</button>
+      <span style="color:var(--muted);font-size:.8rem">Click adds:</span>
+      <button class="btn on" id="cls-add0" onclick="clsSetAdd(0)">● healthy</button>
+      <button class="btn" id="cls-add1" onclick="clsSetAdd(1)">● injured</button>
+      <button class="btn" onclick="clsNewData()">New data</button>
+    </div>
+    <canvas id="c-cls" style="cursor:crosshair"></canvas>
+    <div class="readout"><span>step <b id="cls-step">0</b></span><span>accuracy <b id="cls-acc">–</b></span><span>points <b id="cls-n">–</b></span></div>
+    <div class="caption">This model is <strong>logistic regression</strong> — it can only draw straight boundaries.
+      Try adding points that make a straight line impossible: more flexible models (trees, neural networks) are needed then.</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="lesson" id="overfit">
+  <div class="label">05 — the classic trap</div>
+  <h2>Overfitting: memorising instead of learning</h2>
+  <p class="lead">Filled dots = training data (the model sees them). Hollow dots = new test data (it doesn't).
+    Move the slider to make the model more flexible. Too simple <em>underfits</em>; too flexible <em>overfits</em> —
+    it chases noise and fails on new data.</p>
+  <div class="widget">
+    <div class="controls">
+      <label>model flexibility (polynomial degree) <input type="range" id="of-deg" min="1" max="12" value="1" oninput="ofDraw()"> <b id="of-degv" class="mono">1</b></label>
+      <button class="btn" onclick="ofAnimate()">▶ Sweep 1 → 12</button>
+      <button class="btn" onclick="ofNewData()">New data</button>
+    </div>
+    <div class="row2">
+      <canvas id="c-of"></canvas>
+      <canvas id="c-ofcurve"></canvas>
+    </div>
+    <div class="readout"><span>train error <b id="of-tr">–</b></span><span>test error <b id="of-te">–</b></span><span id="of-verdict"></span></div>
+    <div class="caption">Right: the famous U-curve. Training error always drops as the model gets more flexible,
+      but test error goes down and then <strong>up</strong>. The sweet spot is at the bottom of the test curve.</div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="lesson" id="cv">
+  <div class="label">06 — how to trust a model</div>
+  <h2>Train / test split and cross-validation</h2>
+  <p class="lead">Never judge a model on the data it learned from — that's like marking your own exam.
+    Hide part of the data, train on the rest, and test on the hidden part. <strong>Cross-validation</strong>
+    repeats this so every part gets a turn as the test set.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="cvPlay()">▶ Play 5-fold cross-validation</button>
+    </div>
+    <canvas id="c-cv"></canvas>
+    <div class="caption">Blue = training data, orange = test data. Each round gives a score; the final estimate is their average.
+      (Scores shown are an illustrative example.)</div>
+  </div>
+  <div class="callout orange"><strong>Data leakage</strong> is the sneaky version of marking your own exam: information from the
+    test set slips into training (e.g. the same patient appears in both). Split by patient/subject, not by row — like the
+    leave-one-subject-out validation used in the MMASH project.</div>
+</section>
+
+<!-- 7 -->
+<section class="lesson" id="kmeans">
+  <div class="label">07 — unsupervised · clustering</div>
+  <h2>K-means: finding groups without labels</h2>
+  <p class="lead">No colours given — just points. K-means repeats two steps: <strong>(1)</strong> assign each point to the nearest
+    centre, <strong>(2)</strong> move each centre to the middle of its points. Watch it converge.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="kmPlay()">▶ Run</button>
+      <button class="btn" onclick="kmStep()">Step</button>
+      <button class="btn" onclick="kmInit()">↺ New start</button>
+      <button class="btn" onclick="kmNewData()">New data</button>
+      <label>k (number of groups) <input type="range" id="km-k" min="2" max="6" value="3" oninput="document.getElementById('km-kv').textContent=this.value;kmInit()"> <b id="km-kv" class="mono">3</b></label>
+    </div>
+    <canvas id="c-km"></canvas>
+    <div class="readout"><span>iteration <b id="km-it">0</b></span><span>next step <b id="km-phase">assign</b></span><span id="km-status"></span></div>
+    <div class="caption">✕ = cluster centres. Try k = 2 or k = 5 on data that has 3 groups: K-means always returns k groups,
+      even if they don't make sense — choosing k is your job (elbow method, silhouette score, domain knowledge).</div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="lesson" id="pca">
+  <div class="label">08 — unsupervised · dimensionality reduction</div>
+  <h2>PCA: squeezing many columns into fewer</h2>
+  <p class="lead">Two measurements that move together (e.g. heart rate and breathing rate) carry overlapping information.
+    <strong>PCA</strong> finds the direction where the data spreads the most, so one new axis can replace two.
+    Watch the line rotate and the captured spread change.</p>
+  <div class="widget">
+    <div class="controls">
+      <button class="btn primary" onclick="pcaSpin()">▶ Rotate</button>
+      <button class="btn" onclick="pcaBest()">Find best direction</button>
+      <label>angle <input type="range" id="pca-ang" min="0" max="179" value="0" oninput="pcaAngle=+this.value*Math.PI/180;stop('pca');pcaDraw()"></label>
+    </div>
+    <div class="row2">
+      <canvas id="c-pca"></canvas>
+      <canvas id="c-pcabar"></canvas>
+    </div>
+    <div class="readout"><span>variance captured <b id="pca-var">–</b></span></div>
+    <div class="caption">Each point is projected (thin lines) onto the rotating line. The best line (principal component 1)
+      keeps the most information — here one axis keeps most of the variance of two.</div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="lesson" id="when">
+  <div class="label">09 — cheat sheet</div>
+  <h2>When to use what</h2>
+  <div class="table-wrap">
+  <table class="cheat">
+    <tr><th>Your question</th><th>Type</th><th>Start with</th><th>Example</th></tr>
+    <tr><td>How much / how many?</td><td>Supervised · regression</td><td>Linear regression → random forest / gradient boosting</td><td>Predict recovery time after an injury</td></tr>
+    <tr><td>Which category? Yes or no?</td><td>Supervised · classification</td><td>Logistic regression → random forest / gradient boosting</td><td>Will a customer cancel? Is this ECG beat abnormal?</td></tr>
+    <tr><td>Are there natural groups?</td><td>Unsupervised · clustering</td><td>K-means, hierarchical clustering, DBSCAN</td><td>Segment patients by recovery pattern</td></tr>
+    <tr><td>Too many columns to see anything?</td><td>Unsupervised · dim. reduction</td><td>PCA, UMAP, t-SNE</td><td>Plot 50 wearable features in 2D</td></tr>
+    <tr><td>What looks unusual?</td><td>Unsupervised · anomaly detection</td><td>Isolation Forest, z-scores</td><td>Flag a faulty sensor or fraudulent payment</td></tr>
+    <tr><td>Images, audio, text?</td><td>Usually supervised (deep learning)</td><td>Pre-trained neural networks</td><td>Pose tracking from video, skin-photo analysis</td></tr>
+  </table>
+  </div>
+  <div class="callout green"><strong>Rules of thumb:</strong> start with the simplest model as a baseline · always test on unseen data ·
+    more data usually beats a fancier model · a model is only as good as its labels · explain your model's decisions
+    (e.g. feature importance, SHAP) — especially in health.</div>
+</section>
+
+<!-- 10 -->
+<section class="lesson quiz" id="quiz">
+  <div class="label">10 — check yourself</div>
+  <h2>Quick quiz</h2>
+  <div id="ml-quiz"></div>
+</section>
+<section class="lesson" id="reading">
+  <div class="label">further reading</div>
+  <h2>Want to go deeper?</h2>
+  <p class="lead">This page was written from standard textbook knowledge; all plots use simulated data. Free resources to learn more:</p>
+  <ul>
+    <li><a href="https://www.statlearning.com/" target="_blank" rel="noopener">An Introduction to Statistical Learning</a> — James, Witten, Hastie &amp; Tibshirani. Free PDF, with R and Python editions. The classic first ML book.</li>
+    <li><a href="https://www.openintro.org/book/os/" target="_blank" rel="noopener">OpenIntro Statistics</a> — Diez, Çetinkaya-Rundel &amp; Barr. Free, open-source introductory statistics textbook.</li>
+  </ul>
+</section>
+</main>
+
+<footer>Part of <a href="../index.html">Signal to Insight</a> · Kcenia Bougrova · All plots are generated live in your browser from simulated data.
+  · Next: <a href="stats_basics.html">Statistics, visually →</a><br><span style="font-size:.8rem">Made with the help of Claude Opus 5.5 · Nov 2026</span></footer>
+
+<script>
+// ═════ 1. idea diagram ═════
+register(function ideaDraw() {
+  const cv = document.getElementById('c-idea'); const { ctx, w, h } = fit(cv, 210);
+  const rows = [
+    { y: 52, title: 'Traditional programming', items: ['Data', 'Rules (you write)'], out: 'Answers', col: C('muted') },
+    { y: 152, title: 'Machine learning', items: ['Data', 'Answers (examples)'], out: 'Rules = model', col: C('blue') },
+  ];
+  const bw = Math.min(150, (w - 120) / 4), gap = (w - 4 * bw) / 5;
+  rows.forEach(r => {
+    text(ctx, r.title, gap, r.y - 30, r.col, 'left', 12, true);
+    const xs = [gap, gap * 2 + bw, gap * 4 + bw * 3];
+    const box = (x, label, strong) => {
+      ctx.fillStyle = strong ? alpha(r.col, 0.18) : C('surface'); ctx.strokeStyle = strong ? r.col : C('border2'); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(x, r.y - 18, bw, 38, 8); ctx.fill(); ctx.stroke();
+      text(ctx, label, x + bw / 2, r.y + 5, C('text'), 'center', Math.max(10, Math.min(12, bw / 11)));
+    };
+    box(xs[0], r.items[0]); box(xs[1], r.items[1]);
+    const cx = gap * 3 + bw * 2 + bw / 2;
+    ctx.fillStyle = alpha(r.col, 0.25); ctx.beginPath(); ctx.arc(cx, r.y + 1, 22, 0, 2 * Math.PI); ctx.fill();
+    text(ctx, r === rows[0] ? 'run' : 'learn', cx, r.y + 5, C('text'), 'center', 11, true);
+    ctx.strokeStyle = C('muted'); ctx.lineWidth = 1.5;
+    const arrow = (x0, x1) => { ctx.beginPath(); ctx.moveTo(x0, r.y + 1); ctx.lineTo(x1, r.y + 1); ctx.lineTo(x1 - 6, r.y - 4); ctx.moveTo(x1, r.y + 1); ctx.lineTo(x1 - 6, r.y + 6); ctx.stroke(); };
+    arrow(xs[1] + bw + 4, cx - 26); arrow(cx + 26, xs[2] - 4);
+    box(xs[2], r.out, true);
+  });
+});
+
+// ═════ 3. regression ═════
+let reg = {};
+function regNewData() {
+  const r = rng(Math.floor(Math.random() * 1e9));
+  reg.pts = Array.from({ length: 40 }, () => { const x = r(); return { x, y: 0.78 - 0.5 * x + 0.07 * randn(r) }; });
+  regReset();
+}
+function regReset() { stop('reg'); reg.w = 0.55; reg.b = 0.15; reg.step = 0; reg.loss = []; regDraw(); }
+function regMSE() { return mean(reg.pts.map(p => (reg.w * p.x + reg.b - p.y) ** 2)); }
+function regTrain() {
+  if (reg.step >= 400) regReset();
+  loop('reg', () => {
+    const n = reg.pts.length; let gw = 0, gb = 0;
+    for (const p of reg.pts) { const e = reg.w * p.x + reg.b - p.y; gw += 2 * e * p.x / n; gb += 2 * e / n; }
+    reg.w -= 0.3 * gw; reg.b -= 0.3 * gb; reg.step++; reg.loss.push(regMSE()); regDraw();
+    return reg.step < 400;
+  }, 30);
+}
+function regDraw() {
+  const { ctx, w, h } = fit(document.getElementById('c-reg'), 300);
+  const P = plotArea(w, h, [0, 1], [0, 1]);
+  axes(ctx, P, { xlabel: 'weekly km →', ylabel: '10k time →', xticks: [[0, '20'], [0.5, '60'], [1, '100']], yticks: [[0.2, '35′'], [0.5, '45′'], [0.8, '55′']] });
+  for (const p of reg.pts) { const yp = reg.w * p.x + reg.b;
+    ctx.strokeStyle = alpha(C('red'), 0.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P.X(p.x), P.Y(p.y)); ctx.lineTo(P.X(p.x), P.Y(yp)); ctx.stroke(); }
+  for (const p of reg.pts) dot(ctx, P.X(p.x), P.Y(p.y), 4, C('blue'));
+  ctx.strokeStyle = C('green'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(P.X(0), P.Y(reg.b)); ctx.lineTo(P.X(1), P.Y(reg.w + reg.b)); ctx.stroke();
+  document.getElementById('reg-step').textContent = reg.step;
+  document.getElementById('reg-mse').textContent = regMSE().toFixed(4);
+  const secPer10 = reg.w * (100 / 3) / 80 * 10 * 60, mag = Math.abs(Math.round(secPer10));
+  document.getElementById('reg-eq').innerHTML = `model says: every +10 km/week → <b>${Math.floor(mag / 60)}:${String(mag % 60).padStart(2, '0')}</b> ${secPer10 <= 0 ? 'faster' : 'slower'}`;
+  // loss curve
+  const L = fit(document.getElementById('c-regloss'), 300);
+  const l0 = reg.loss.length ? Math.max(...reg.loss) : 0.05;
+  const Q = plotArea(L.w, L.h, [0, 400], [0, l0 * 1.1], { l: 44, r: 10, t: 14, b: 34 });
+  axes(L.ctx, Q, { xlabel: 'training step', ylabel: 'error', xticks: [[0, '0'], [200, '200'], [400, '400']] });
+  if (reg.loss.length) { L.ctx.strokeStyle = C('orange'); L.ctx.lineWidth = 2; L.ctx.beginPath();
+    reg.loss.forEach((v, i) => i ? L.ctx.lineTo(Q.X(i + 1), Q.Y(v)) : L.ctx.moveTo(Q.X(1), Q.Y(v))); L.ctx.stroke(); }
+}
+regNewData(); register(regDraw);
+
+// ═════ 4. classification ═════
+let cls = { add: 0 };
+function clsNewData() {
+  const r = rng(Math.floor(Math.random() * 1e9)); cls.pts = [];
+  for (let i = 0; i < 35; i++) cls.pts.push({ x: 0.33 + 0.13 * randn(r), y: 0.64 + 0.13 * randn(r), c: 0 });
+  for (let i = 0; i < 35; i++) cls.pts.push({ x: 0.68 + 0.13 * randn(r), y: 0.34 + 0.13 * randn(r), c: 1 });
+  cls.pts.forEach(p => { p.x = Math.min(0.98, Math.max(0.02, p.x)); p.y = Math.min(0.98, Math.max(0.02, p.y)); });
+  clsReset();
+}
+function clsReset() { stop('cls'); cls.w = [0, 0, 0]; cls.step = 0; clsDraw(); }
+function clsSetAdd(c) { cls.add = c; document.getElementById('cls-add0').classList.toggle('on', c === 0); document.getElementById('cls-add1').classList.toggle('on', c === 1); }
+const sig = z => 1 / (1 + Math.exp(-z));
+const clsProb = (x, y) => sig(cls.w[0] + cls.w[1] * (x - 0.5) * 4 + cls.w[2] * (y - 0.5) * 4);
+function clsTrain() {
+  if (cls.step >= 300) cls.step = 0;
+  loop('cls', () => {
+    const g = [0, 0, 0], n = cls.pts.length;
+    for (const p of cls.pts) { const e = clsProb(p.x, p.y) - p.c; g[0] += e / n; g[1] += e * (p.x - 0.5) * 4 / n; g[2] += e * (p.y - 0.5) * 4 / n; }
+    for (let k = 0; k < 3; k++) cls.w[k] -= 1.2 * g[k];
+    cls.step++; clsDraw(); return cls.step < 300;
+  }, 16);
+}
+function clsDraw() {
+  const cv = document.getElementById('c-cls'); const { ctx, w, h } = fit(cv, 340);
+  const P = plotArea(w, h, [0, 1], [0, 1]); cls.P = P;
+  const trained = cls.w.some(v => v !== 0);
+  if (trained) { const N = 50, b = C('blue'), o = C('orange');
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const x = (i + 0.5) / N, y = (j + 0.5) / N, p = clsProb(x, y);
+      ctx.fillStyle = alpha(p > 0.5 ? o : b, Math.abs(p - 0.5) * 0.45);
+      ctx.fillRect(P.X(i / N), P.Y((j + 1) / N), P.X((i + 1) / N) - P.X(i / N) + 1, P.Y(j / N) - P.Y((j + 1) / N) + 1);
+    }
+    // boundary: w0 + w1*(x-.5)*4 + w2*(y-.5)*4 = 0
+    if (Math.abs(cls.w[2]) > 1e-6) { const yAt = x => 0.5 - (cls.w[0] + cls.w[1] * (x - 0.5) * 4) / (4 * cls.w[2]);
+      ctx.save(); ctx.beginPath(); ctx.rect(P.pad.l, P.pad.t, w - P.pad.l - P.pad.r, h - P.pad.t - P.pad.b); ctx.clip();
+      ctx.strokeStyle = C('text'); ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(P.X(0), P.Y(yAt(0))); ctx.lineTo(P.X(1), P.Y(yAt(1))); ctx.stroke(); ctx.restore(); }
+  }
+  axes(ctx, P, { xlabel: 'training load →', ylabel: 'sleep →', grid: false });
+  for (const p of cls.pts) dot(ctx, P.X(p.x), P.Y(p.y), 5, p.c ? C('orange') : C('blue'), C('bg'));
+  const acc = trained ? mean(cls.pts.map(p => (clsProb(p.x, p.y) > 0.5 ? 1 : 0) === p.c ? 1 : 0)) : null;
+  document.getElementById('cls-step').textContent = cls.step;
+  document.getElementById('cls-acc').textContent = acc === null ? '–' : (acc * 100).toFixed(0) + '%';
+  document.getElementById('cls-n').textContent = cls.pts.length;
+}
+document.getElementById('c-cls').addEventListener('click', e => {
+  const rect = e.target.getBoundingClientRect(), P = cls.P;
+  const x = P.invX(e.clientX - rect.left), y = P.invY(e.clientY - rect.top);
+  if (x < 0 || x > 1 || y < 0 || y > 1) return;
+  cls.pts.push({ x, y, c: cls.add }); cls.step = 0; clsDraw(); clsTrain();
+});
+clsNewData(); register(clsDraw);
+
+// ═════ 5. overfitting ═════
+let of = {};
+const ofTrue = x => 0.5 + 0.32 * Math.sin(2 * Math.PI * x);
+function ofNewData() {
+  const r = rng(Math.floor(Math.random() * 1e9));
+  const mk = n => Array.from({ length: n }, () => { const x = 0.03 + 0.94 * r(); return { x, y: ofTrue(x) + 0.09 * randn(r) }; });
+  of.train = mk(14); of.test = mk(30); of.curve = [];
+  for (let d = 1; d <= 12; d++) { const c = polyFit(of.train, d); of.curve.push({ d, tr: polyErr(c, of.train), te: polyErr(c, of.test) }); }
+  ofDraw();
+}
+function polyFit(pts, d) {
+  const z = x => 2 * x - 1, n = d + 1, A = Array.from({ length: n }, () => new Array(n).fill(0)), b = new Array(n).fill(0);
+  for (const p of pts) { const pw = Array.from({ length: n }, (_, k) => z(p.x) ** k);
+    for (let i = 0; i < n; i++) { b[i] += pw[i] * p.y; for (let j = 0; j < n; j++) A[i][j] += pw[i] * pw[j]; } }
+  for (let i = 0; i < n; i++) A[i][i] += 1e-7;
+  return solve(A, b);
+}
+const polyEval = (c, x) => c.reduce((s, ck, k) => s + ck * (2 * x - 1) ** k, 0);
+const polyErr = (c, pts) => mean(pts.map(p => (polyEval(c, p.x) - p.y) ** 2));
+function ofDraw() {
+  const d = +document.getElementById('of-deg').value; document.getElementById('of-degv').textContent = d;
+  const c = polyFit(of.train, d);
+  const { ctx, w, h } = fit(document.getElementById('c-of'), 300); const P = plotArea(w, h, [0, 1], [0, 1]);
+  axes(ctx, P, { xlabel: 'x', ylabel: 'y', grid: false });
+  ctx.strokeStyle = alpha(C('muted'), 0.6); ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i <= 200; i++) { const x = i / 200; i ? ctx.lineTo(P.X(x), P.Y(ofTrue(x))) : ctx.moveTo(P.X(x), P.Y(ofTrue(x))); } ctx.stroke(); ctx.setLineDash([]);
+  ctx.save(); ctx.beginPath(); ctx.rect(P.pad.l, P.pad.t, w - P.pad.l - P.pad.r, h - P.pad.t - P.pad.b); ctx.clip();
+  ctx.strokeStyle = C('green'); ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 400; i++) { const x = i / 400; i ? ctx.lineTo(P.X(x), P.Y(polyEval(c, x))) : ctx.moveTo(P.X(x), P.Y(polyEval(c, x))); } ctx.stroke(); ctx.restore();
+  for (const p of of.test) dot(ctx, P.X(p.x), P.Y(p.y), 4, null, C('orange'));
+  for (const p of of.train) dot(ctx, P.X(p.x), P.Y(p.y), 4.5, C('blue'));
+  text(ctx, '● train   ○ test   - - true pattern', P.pad.l + 8, P.pad.t + 12, C('muted'), 'left', 11);
+  const cur = of.curve[d - 1];
+  document.getElementById('of-tr').textContent = cur.tr.toFixed(4); document.getElementById('of-te').textContent = cur.te.toFixed(4);
+  const best = of.curve.reduce((a, b) => b.te < a.te ? b : a);
+  const v = d < best.d - 1 ? ['underfitting — too simple', 'orange'] : (cur.te > best.te * 1.6 && d > best.d ? ['overfitting — chasing noise', 'red'] : ['about right', 'green']);
+  document.getElementById('of-verdict').innerHTML = `<b style="color:var(--${v[1]})">${v[0]}</b>`;
+  // U curve
+  const L = fit(document.getElementById('c-ofcurve'), 300);
+  const ymax = Math.min(0.08, Math.max(...of.curve.map(e => e.te)) * 1.1);
+  const Q = plotArea(L.w, L.h, [1, 12], [0, ymax], { l: 44, r: 10, t: 14, b: 34 });
+  axes(L.ctx, Q, { xlabel: 'flexibility (degree)', ylabel: 'error', xticks: [[1, '1'], [6, '6'], [12, '12']] });
+  const line = (key, col) => { L.ctx.strokeStyle = col; L.ctx.lineWidth = 2; L.ctx.beginPath();
+    of.curve.forEach((e, i) => { const y = Q.Y(Math.min(e[key], ymax)); i ? L.ctx.lineTo(Q.X(e.d), y) : L.ctx.moveTo(Q.X(e.d), y); }); L.ctx.stroke(); };
+  line('tr', C('blue')); line('te', C('orange'));
+  dot(L.ctx, Q.X(d), Q.Y(Math.min(cur.te, ymax)), 6, C('orange')); dot(L.ctx, Q.X(d), Q.Y(Math.min(cur.tr, ymax)), 6, C('blue'));
+  text(L.ctx, 'train', Q.X(12) - 4, Q.Y(Math.min(of.curve[11].tr, ymax)) - 6, C('blue'), 'right', 11);
+  text(L.ctx, 'test', Q.X(best.d), Q.Y(best.te) + 16, C('orange'), 'center', 11);
+}
+function ofAnimate() { const s = document.getElementById('of-deg'); s.value = 1; ofDraw();
+  loop('of', () => { if (+s.value >= 12) return false; s.value = +s.value + 1; ofDraw(); }, 650); }
+ofNewData(); register(ofDraw);
+
+// ═════ 6. cross-validation ═════
+let cvRound = -1; const cvScores = [0.82, 0.78, 0.85, 0.80, 0.83];
+function cvDraw() {
+  const { ctx, w, h } = fit(document.getElementById('c-cv'), 250);
+  const left = 90, right = 120, bw = (w - left - right) / 5, bh = 28;
+  for (let r = 0; r < 5; r++) {
+    const y = 20 + r * 42, active = r <= cvRound;
+    text(ctx, `round ${r + 1}`, 10, y + 19, active ? C('text') : C('muted'), 'left', 12);
+    for (let k = 0; k < 5; k++) { const test = k === r;
+      ctx.fillStyle = !active ? alpha(C('muted'), 0.12) : test ? alpha(C('orange'), 0.75) : alpha(C('blue'), 0.55);
+      ctx.beginPath(); ctx.roundRect(left + k * bw + 2, y, bw - 4, bh, 6); ctx.fill();
+      if (active) text(ctx, test ? 'test' : 'train', left + k * bw + bw / 2, y + 19, C('bg'), 'center', 11, true); }
+    if (active) text(ctx, `score ${cvScores[r].toFixed(2)}`, w - right + 12, y + 19, C('text'), 'left', 12);
+  }
+  if (cvRound >= 4) text(ctx, `average = ${mean(cvScores).toFixed(2)} ± ${sd(cvScores).toFixed(2)}`, w - right + 12, 238, C('green'), 'left', 12, true);
+}
+function cvPlay() { cvRound = -1; cvDraw(); loop('cv', () => { cvRound++; cvDraw(); return cvRound < 4; }, 800); }
+register(cvDraw);
+
+// ═════ 7. k-means ═════
+let km = {};
+function kmNewData() {
+  const r = rng(Math.floor(Math.random() * 1e9)); km.pts = [];
+  const centres = [[0.25, 0.7], [0.72, 0.72], [0.5, 0.25]];
+  centres.forEach(c => { for (let i = 0; i < 50; i++) km.pts.push({ x: c[0] + 0.08 * randn(r), y: c[1] + 0.08 * randn(r), k: -1 }); });
+  kmInit();
+}
+function kmInit() {
+  stop('km'); const k = +document.getElementById('km-k').value;
+  const idx = shuffle([...km.pts.keys()], rng(Math.floor(Math.random() * 1e9))).slice(0, k);
+  km.c = idx.map(i => ({ x: km.pts[i].x, y: km.pts[i].y })); km.pts.forEach(p => p.k = -1);
+  km.it = 0; km.phase = 'assign'; km.done = false; kmDraw();
+}
+function kmStep() {
+  if (km.done) return false;
+  if (km.phase === 'assign') {
+    let changed = false;
+    km.pts.forEach(p => { let best = 0, bd = Infinity; km.c.forEach((c, j) => { const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2; if (d < bd) { bd = d; best = j; } });
+      if (best !== p.k) changed = true; p.k = best; });
+    km.it++; if (!changed) km.done = true; km.phase = 'update';
+  } else {
+    km.c.forEach((c, j) => { const m = km.pts.filter(p => p.k === j); if (m.length) { c.x = mean(m.map(p => p.x)); c.y = mean(m.map(p => p.y)); } });
+    km.phase = 'assign';
+  }
+  kmDraw(); return !km.done;
+}
+function kmPlay() { if (km.done) kmInit(); loop('km', kmStep, 700); }
+function kmDraw() {
+  const { ctx, w, h } = fit(document.getElementById('c-km'), 340); const P = plotArea(w, h, [0, 1], [0, 1], { l: 14, r: 14, t: 14, b: 14 });
+  const pal = PALETTE();
+  for (const p of km.pts) dot(ctx, P.X(p.x), P.Y(p.y), 4.5, p.k < 0 ? C('muted') : alpha(pal[p.k], 0.85));
+  km.c.forEach((c, j) => { const x = P.X(c.x), y = P.Y(c.y); ctx.strokeStyle = C('text'); ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(x - 9, y - 9); ctx.lineTo(x + 9, y + 9); ctx.moveTo(x + 9, y - 9); ctx.lineTo(x - 9, y + 9); ctx.stroke();
+    ctx.strokeStyle = pal[j]; ctx.lineWidth = 3; ctx.stroke(); });
+  document.getElementById('km-it').textContent = km.it;
+  document.getElementById('km-phase').textContent = km.done ? '–' : (km.phase === 'assign' ? 'assign points' : 'move centres');
+  document.getElementById('km-status').innerHTML = km.done ? '<b style="color:var(--green)">converged ✓ (nothing changes any more)</b>' : '';
+}
+kmNewData(); register(kmDraw);
+
+// ═════ 8. PCA ═════
+let pcaPts = [], pcaAngle = 0, pcaBestAng = 0;
+(function () { const r = rng(7);
+  for (let i = 0; i < 120; i++) { const a = randn(r), b = randn(r); pcaPts.push({ x: 0.9 * a, y: 0.62 * a + 0.32 * b }); }
+  const mx = mean(pcaPts.map(p => p.x)), my = mean(pcaPts.map(p => p.y)); pcaPts.forEach(p => { p.x -= mx; p.y -= my; });
+  const sxx = mean(pcaPts.map(p => p.x * p.x)), syy = mean(pcaPts.map(p => p.y * p.y)), sxy = mean(pcaPts.map(p => p.x * p.y));
+  pcaBestAng = 0.5 * Math.atan2(2 * sxy, sxx - syy); if (pcaBestAng < 0) pcaBestAng += Math.PI;
+})();
+const pcaVarAt = a => mean(pcaPts.map(p => (p.x * Math.cos(a) + p.y * Math.sin(a)) ** 2));
+const pcaTotal = () => mean(pcaPts.map(p => p.x * p.x + p.y * p.y));
+function pcaDraw() {
+  const { ctx, w, h } = fit(document.getElementById('c-pca'), 320);
+  const s = Math.min(w, h) / 6.2, cx = w / 2, cy = h / 2, X = x => cx + x * s, Y = y => cy - y * s;
+  ctx.strokeStyle = alpha(C('border2'), 0.6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(10, cy); ctx.lineTo(w - 10, cy); ctx.moveTo(cx, 10); ctx.lineTo(cx, h - 10); ctx.stroke();
+  const ux = Math.cos(pcaAngle), uy = Math.sin(pcaAngle);
+  for (const p of pcaPts) { const t = p.x * ux + p.y * uy; ctx.strokeStyle = alpha(C('purple'), 0.35); ctx.beginPath(); ctx.moveTo(X(p.x), Y(p.y)); ctx.lineTo(X(t * ux), Y(t * uy)); ctx.stroke(); }
+  ctx.strokeStyle = C('green'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(-3.2 * ux), Y(-3.2 * uy)); ctx.lineTo(X(3.2 * ux), Y(3.2 * uy)); ctx.stroke();
+  for (const p of pcaPts) dot(ctx, X(p.x), Y(p.y), 3.5, C('blue'));
+  for (const p of pcaPts) { const t = p.x * ux + p.y * uy; dot(ctx, X(t * ux), Y(t * uy), 2.5, C('orange')); }
+  text(ctx, 'heart rate →', w - 12, cy - 6, C('muted'), 'right', 11); text(ctx, '↑ breathing rate', cx + 6, 22, C('muted'), 'left', 11);
+  const frac = pcaVarAt(pcaAngle) / pcaTotal();
+  document.getElementById('pca-var').textContent = (frac * 100).toFixed(0) + '%';
+  document.getElementById('pca-ang').value = Math.round((pcaAngle * 180 / Math.PI) % 180);
+  // bar
+  const B = fit(document.getElementById('c-pcabar'), 320);
+  const bx = B.w * 0.3, bwid = B.w * 0.4, top = 30, bot = B.h - 40;
+  B.ctx.fillStyle = alpha(C('muted'), 0.15); B.ctx.fillRect(bx, top, bwid, bot - top);
+  B.ctx.fillStyle = frac > 0.9 ? C('green') : C('purple'); B.ctx.fillRect(bx, bot - (bot - top) * frac, bwid, (bot - top) * frac);
+  text(B.ctx, (frac * 100).toFixed(0) + '%', B.w / 2, bot - (bot - top) * frac - 8, C('text'), 'center', 14, true);
+  text(B.ctx, 'information kept', B.w / 2, B.h - 18, C('muted'), 'center', 11);
+  text(B.ctx, 'by 1 axis', B.w / 2, B.h - 4, C('muted'), 'center', 11);
+}
+function pcaSpin() { loop('pca', () => { pcaAngle = (pcaAngle + 0.012) % Math.PI; pcaDraw(); }, 16); }
+function pcaBest() { stop('pca'); let a = pcaAngle, target = pcaBestAng; if (target < a) target += Math.PI;
+  loop('pca', () => { a += Math.min(0.02, target - a); const done = target - a < 1e-4;
+    pcaAngle = done ? pcaBestAng : a % Math.PI; pcaDraw(); return !done; }, 16); }
+register(pcaDraw);
+
+// ═════ 10. quiz ═════
+buildQuiz('ml-quiz', [
+  { q: 'You have 5 years of patient records, each with a column "dropped out of therapy: yes/no". You want to flag new patients at risk.',
+    options: ['Supervised', 'Unsupervised'], answer: 'Supervised', why: 'You have the answer (dropped out yes/no) for past examples → classification.' },
+  { q: 'An app has 2 million users and no labels. Marketing asks: "what types of users do we have?"',
+    options: ['Supervised', 'Unsupervised'], answer: 'Unsupervised', why: 'No answers given, you want to discover groups → clustering.' },
+  { q: 'Predict how many minutes a 10k will take from training data.',
+    options: ['Regression', 'Classification', 'Clustering'], answer: 'Regression', why: 'The answer is a number.' },
+  { q: 'Your model scores 99% on training data and 61% on new data. What is most likely happening?',
+    options: ['Underfitting', 'Overfitting', 'Data is perfect'], answer: 'Overfitting', why: 'Great on seen data, poor on unseen data = it memorised instead of learning.' },
+  { q: 'You have 200 sensor features per person and want to see the data on a 2D plot.',
+    options: ['Classification', 'Dimensionality reduction', 'Regression'], answer: 'Dimensionality reduction', why: 'PCA / UMAP squeeze many columns into 2 you can plot.' },
+  { q: 'Same patient appears in both training and test sets. Your test score is probably…',
+    options: ['Too optimistic', 'Too pessimistic', 'Unaffected'], answer: 'Too optimistic', why: 'That\'s data leakage — the model has partly "seen" the test answers.' },
+]);
+</script>
+</body>
+</html>

@@ -505,6 +505,11 @@
     line-height: 1.65;
   }
 
+  /* images with a light-mode version */
+  .img-light { display: none; }
+  [data-theme="light"] .img-light { display: block; }
+  [data-theme="light"] .img-dark { display: none; }
+
   /* ── STATS BAR ── */
   .stats-bar {
     display: grid;
@@ -709,7 +714,7 @@
       <div class="stat-label">Subjects (MMASH)</div>
     </div>
     <div class="stat">
-      <div class="stat-val" style="color:var(--purple)">4</div>
+      <div class="stat-val" style="color:var(--purple)">6</div>
       <div class="stat-label">Interactive Tools</div>
     </div>
     <div class="stat">
@@ -974,6 +979,42 @@
       </div>
 
 
+      <!-- Card: Machine Learning, Visually -->
+      <div class="card fade-in">
+        <img class="card-img img-dark" src="figures/learn_ml.png" alt="Machine learning explainer — classification boundary">
+        <img class="card-img img-light" src="figures/learn_ml_light.png" alt="Machine learning explainer — classification boundary">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="badge badge-blue">Learn</span>
+            <span class="badge badge-green">ML</span>
+            <span class="badge badge-red">Interactive</span>
+          </div>
+          <div class="card-title">Machine Learning, Visually</div>
+          <div class="card-desc">Supervised vs unsupervised, regression, classification, overfitting, cross-validation, K-means and PCA — each with an animated plot you can play with, plus a when-to-use-what cheat sheet and a quiz.</div>
+          <div class="card-footer">
+            <span>Interactive Explainer</span>
+            <a href="learn/ml_basics.html" target="_blank">Open →</a>
+          </div>
+        </div>
+      </div>
+      <!-- Card: Statistics, Visually -->
+      <div class="card fade-in">
+        <img class="card-img img-dark" src="figures/learn_stats.png" alt="Statistics explainer — central limit theorem">
+        <img class="card-img img-light" src="figures/learn_stats_light.png" alt="Statistics explainer — central limit theorem">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="badge badge-blue">Learn</span>
+            <span class="badge badge-green">Statistics</span>
+            <span class="badge badge-red">Interactive</span>
+          </div>
+          <div class="card-title">Statistics, Visually</div>
+          <div class="card-desc">Mean vs median, distributions, the central limit theorem, confidence intervals, p-values (permutation test), power and correlation vs causation — animated and interactive, with a which-test-when cheat sheet.</div>
+          <div class="card-footer">
+            <span>Interactive Explainer</span>
+            <a href="learn/stats_basics.html" target="_blank">Open →</a>
+          </div>
+        </div>
+      </div>
     </div>
 </section>
 
