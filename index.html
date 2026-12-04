@@ -266,6 +266,13 @@
     line-height: 1.75;
   }
 
+  /* ── WHY SO MANY TOPICS ── */
+  .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .why-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 22px 20px; }
+  .why-icon { font-size: 1.5rem; margin-bottom: 10px; }
+  .why-item h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+  .why-item p { color: var(--muted); font-size: 0.92rem; line-height: 1.65; }
+
   /* ── PROJECT CARDS ── */
   .projects-grid {
     display: grid;
@@ -687,11 +694,12 @@
     <!-- Exploratory analysis of physiological signals — from accelerometers
     and ECG/PPG waveforms to sleep staging, audio processing, and
     evolution analysis of running shoe biomechanics.  -->
-    Exploratory analysis of physiological signals 
+    Data exploration &amp; visualisation — sleep, biosignals, wearables and sports —
+    plus the tools I build along the way.
   </p>
   <div class="hero-links">
     <a href="#projects" class="btn btn-primary">Explore Projects →</a>
-    <a href="https://github.com" target="_blank" class="btn btn-ghost">
+    <a href="https://github.com/KceniaB/signal-to-insight" target="_blank" class="btn btn-ghost">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.74-1.33-1.74-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.25 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.83.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
       View on GitHub
     </a>
@@ -720,6 +728,36 @@
     <div class="stat">
       <div class="stat-val" style="color:var(--orange)">6</div>
       <div class="stat-label">In Progress</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY SO MANY TOPICS -->
+<section id="why" style="padding-top:40px;padding-bottom:40px;">
+  <div class="section-label">// 00 — why so many topics?</div>
+  <h2>A playground for curiosity</h2>
+  <p class="section-desc" style="margin-bottom:28px;">
+    This portfolio is deliberately broad: each project started from something I was curious about,
+    or from a task I used to do by hand.
+  </p>
+  <div class="why-grid">
+    <div class="why-item fade-in">
+      <div class="why-icon">🔎</div>
+      <h3>Exploring what I love</h3>
+      <p>Data exploration and visualisation — especially sleep, biosignals and data from wearable devices —
+         plus sports and prediction.</p>
+    </div>
+    <div class="why-item fade-in">
+      <div class="why-icon">🛠️</div>
+      <h3>Turning manual work into tools</h3>
+      <p>Things I used to calculate by hand became small tools that make me much faster.
+         Built for me first — shared in case others find them useful too.</p>
+    </div>
+    <div class="why-item fade-in">
+      <div class="why-icon">📈</div>
+      <h3>Growing consulting skills</h3>
+      <p>Learning to structure a problem, test what the data can (and can't) say, and turn it into a clear,
+         actionable recommendation for decision-makers.</p>
     </div>
   </div>
 </section>
