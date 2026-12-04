@@ -792,12 +792,13 @@
         <div class="card-title">Expected Goals (xG) Model: World Cup 2022</div>
         <div class="card-desc">
           Shot-quality model trained on 64 matches of World Cup 2022 event and 360
-          freeze-frame data. XGBoost reaches AUC 0.841, benchmarked directly
-          against StatsBomb's own proprietary xG (AUC 0.865 on the same test set). Extended to
+          freeze-frame data (StatsBomb Open Data). Cross-validated AUC ≈ 0.79 (logistic regression and
+          XGBoost perform alike) vs ≈ 0.83 for StatsBomb's own xG on the same shots. Extended to
           team-level xG totals and match win probabilities via a Poisson model.
         </div>
         <div class="card-footer">
-          <span>Notebook 09 · StatsBomb Open Data</span>
+          <span style="display:flex;align-items:center;gap:6px;">Notebook 09 · Data:
+            <img src="notebooks/09_xg_worldcup2022/09_figures/statsbomb_logo.svg" alt="StatsBomb" style="height:14px;background:#fff;border-radius:3px;padding:1px 3px;"></span>
           <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/09_xg_model_worldcup2022.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
