@@ -1,17 +1,20 @@
+![StatsBomb](09_figures/statsbomb_logo.svg)
+
 # Expected Goals (xG) Model — World Cup 2022
 
 ![Summary Dashboard](09_figures/09_summary_dashboard.png)
 
 ## Results
 
-| Metric | XGBoost + 360 freeze-frame | StatsBomb xG (benchmark) |
-|---|---|---|
-| AUC | **0.814** | 0.887 |
-| Log-loss | **0.225** | 0.218 |
-| Brier score | **0.062** | 0.065 |
+5-fold stratified cross-validation × 10 repeats (mean ± SD over 50 test folds; same folds for every model):
 
-Built from public data only — no proprietary tracking feed — and lands within ~0.07 AUC of
-StatsBomb's own commercial model, with comparable calibration.
+| Model | AUC | Log-loss | Brier |
+|---|---|---|---|
+| Logistic regression (no 360) | 0.791 ± 0.047 | 0.293 ± 0.022 | 0.084 ± 0.006 |
+| XGBoost + 360 freeze-frame | 0.789 ± 0.040 | 0.295 ± 0.022 | 0.084 ± 0.006 |
+| StatsBomb xG (benchmark) | 0.829 ± 0.039 | 0.271 ± 0.021 | 0.078 ± 0.006 |
+
+Built from public data only. My models perform similarly to each other; StatsBomb's commercial model is ≈ 0.04 AUC better.
 
 ## Problem
 
@@ -20,7 +23,7 @@ at the moment of the shot: location, body part, shot context, and defender posit
 
 ## Dataset
 
-FIFA World Cup 2022 — 64 matches, 1,494 shots. StatsBomb Open Data (CC BY-NC-SA 4.0), pulled
+FIFA World Cup 2022 — 64 matches, 1,453 shots (penalty shoot-outs excluded). **Data: StatsBomb Open Data**, used under the StatsBomb Public Data User Agreement, pulled
 via the `statsbombpy` API client. Includes full 360 freeze-frame player-tracking data for
 ~96% of shots.
 
@@ -29,7 +32,7 @@ via the `statsbombpy` API client. Includes full 360 freeze-frame player-tracking
 1. **Data acquisition** — `statsbombpy` API pull, all 64 matches
 2. **Feature engineering** — shot geometry (distance, angle to goal), shot context (body part, technique, pressure, type), and a custom 360-derived feature: defenders positioned in the shooter's angular cone to goal
 3. **Modeling** — Logistic Regression baseline → XGBoost, with and without 360 features
-4. **Evaluation** — ROC-AUC, log-loss, Brier score, calibration curve, benchmarked directly against StatsBomb's own published xG
+4. **Evaluation** — repeated stratified cross-validation; ROC-AUC, log-loss, Brier score, calibration curve, benchmarked against StatsBomb's own xG on the same folds
 5. **Visualization** — shot maps, feature importance, calibration plots
 
 Full code and step-by-step narrative: [`09_xg_model_worldcup2022.ipynb`](09_xg_model_worldcup2022.ipynb)
@@ -100,9 +103,9 @@ Python · pandas · NumPy · scikit-learn · XGBoost · statsbombpy · Matplotli
 ## Data attribution
 
 This project uses [StatsBomb Open Data ↗](https://github.com/statsbomb/open-data)
-(CC BY-NC-SA 4.0). As required by StatsBomb's usage terms, the data source is credited
+under the StatsBomb Public Data User Agreement (non-commercial use). As required by StatsBomb's usage terms, the data source is credited
 here as **StatsBomb**, with their logo (see [StatsBomb Media Pack ↗](https://statsbomb.com/media-pack/))
 displayed below.
 
-![StatsBomb](statsbomb_logo.svg) 
+![StatsBomb](09_figures/statsbomb_logo.svg)
 
