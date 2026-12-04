@@ -1096,24 +1096,24 @@
       </div>
     </div>
 
-    <!-- Building: Running Shoe Biomechanics -->
+    <!-- Building: Super-Shoes & World Records -->
     <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal6')">
       <img class="card-img" src="figures/06_running_shoes_performance.png" alt="Running" style="filter:grayscale(30%)">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-red">Sports</span>
           <span class="badge badge-orange">Biomechanics</span>
-          <span class="badge badge-green">50 Years</span>
+          <span class="badge badge-green">Real records</span>
           <span class="badge" style="color:var(--muted);border-color:var(--border2);background:rgba(139,148,158,0.08)">🔧 In Progress</span>
         </div>
-        <div class="card-title">Running Shoe Drop vs Race Performance (1975–2024)</div>
+        <div class="card-title">Super-Shoes &amp; World Records</div>
         <div class="card-desc">
-          Heel-to-toe drop and cushion thickness correlated with marathon, 10K, and 5K
-          world records across three eras — including the super-shoe revolution.
+          Did carbon-plate super-shoes speed up record-breaking? Real marathon and 10,000 m
+          world-record progressions (World Athletics) plus the lab evidence — and why records alone can't prove it.
         </div>
         <div class="card-footer">
-          <span>Notebook 06</span>
-          <a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub →</a>
+          <span>Notebook 06 · World Athletics data</span>
+          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/06_running_shoes_performance.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
     </div>
@@ -1431,27 +1431,26 @@
         <div class="card-meta" style="margin-bottom:8px">
           <span class="badge badge-red">Sports</span>
           <span class="badge badge-orange">Biomechanics</span>
-          <span class="badge badge-green">50 Years</span>
+          <span class="badge badge-green">Real records</span>
         </div>
-        <div class="modal-title">Running Shoe Drop vs Race Performance (1975–2024)</div>
+        <div class="modal-title">Super-Shoes &amp; World Records</div>
       </div>
       <button class="modal-close" onclick="closeModal('modal6')">×</button>
     </div>
     <div class="modal-body">
       <img class="modal-img" src="figures/06_running_shoes_performance.png" alt="">
       <p class="modal-desc">
-        50 years of running shoe design data (heel-to-toe drop, midsole cushion thickness)
-        correlated against world records in the marathon, half marathon, 10K, 5K, 1500m,
-        and 400m. The analysis captures three eras: the maximalist 1970s/80s, the minimalist
-        wave triggered by <em>Born to Run</em> (2009), and the carbon-plate super-shoe revolution
-        (Vaporfly, 2016+) — which is strongly correlated with the most dramatic WR improvements
-        in road running history.
+        Real men's marathon (1969–2026) and track 10,000 m (1972–2020) record progressions, as ratified by
+        World Athletics (via Wikipedia's progression tables). The marathon record improved ~21 s per year in the
+        2017–2026 super-shoe window vs ~10–14 s per year in earlier decades — consistent with, but not proof of,
+        a shoe effect. Lab evidence (Hoogkamer et al., 2018, <em>Sports Medicine</em>; Nike-funded) found ~4% lower
+        energy cost of running in the prototype super-shoe.
       </p>
       <div class="method-grid">
-        <div class="method-item"><h4>SHOE DATA</h4><p>Drop height (mm), cushion thickness, carbon plate era flags</p></div>
-        <div class="method-item"><h4>RECORDS</h4><p>Marathon, HM, 10K, 5K, 1500m, 400m WR progression</p></div>
-        <div class="method-item"><h4>ANALYSIS</h4><p>Pearson correlation matrix, scatter trend lines</p></div>
-        <div class="method-item"><h4>ERA FLAGS</h4><p>Born to Run (2009), Vaporfly launch (2016)</p></div>
+        <div class="method-item"><h4>RECORDS</h4><p>Verified marathon &amp; 10,000 m progressions (World Athletics)</p></div>
+        <div class="method-item"><h4>ANALYSIS</h4><p>Record improvement per year by time window</p></div>
+        <div class="method-item"><h4>TIMELINE</h4><p>Vaporfly 4% (2017), World Athletics shoe rules (2020)</p></div>
+        <div class="method-item"><h4>CAVEATS</h4><p>Few records, many confounders — not causal</p></div>
       </div>
     </div>
   </div>
