@@ -806,12 +806,12 @@
         </div>
         <div class="card-title">Sport Biomechanics Literature Navigator</div>
         <div class="card-desc">
-          AI-powered research assistant combining PubMed abstracts, semantic retrieval (all-MiniLM-L6-v2),
-          knowledge graphs (NetworkX), and Groq LLM synthesis. Ask any biomechanics
-          question and get evidence-grounded answers with citation trails.
+          Research assistant over real PubMed abstracts on running biomechanics: semantic retrieval
+          (all-MiniLM-L6-v2), a NetworkX knowledge graph, and an LLM (gpt-oss-120b via Groq) that answers
+          with PubMed citations, plus an automatic check that flags sentences its sources don't support.
         </div>
         <div class="card-footer">
-          <span>Notebook 08 · PubMed · Groq</span>
+          <span>Notebook 08 · PubMed (NLM) · Groq</span>
           <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/08_sport_bio_navigator/08_sport_biomechanics_navigator.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
@@ -1569,18 +1569,20 @@
     </div>
     <div class="modal-body">
       <p class="modal-desc">
-        An AI-powered research assistant that retrieves, synthesises, and visualises evidence from 
+        An AI-powered research assistant that retrieves, synthesises, and visualises evidence from
         real PubMed abstracts on running biomechanics. The pipeline combines <strong>semantic retrieval
-        (all-MiniLM-L6-v2 sentence embeddings)</strong>, a <strong>NetworkX knowledge graph</strong> 
-        of concept co-occurrences, 
-        and <strong>Groq LLM (llama-3.3-70b)</strong> to generate grounded, citation-backed answers 
-        to biomechanics questions — no hallucinations, only evidence from the literature.
+        (all-MiniLM-L6-v2 sentence embeddings)</strong>, a <strong>NetworkX knowledge graph</strong>
+        of concept co-occurrences,
+        and an <strong>LLM (OpenAI gpt-oss-120b via Groq)</strong> that answers only from the retrieved
+        abstracts, citing a PubMed ID in every sentence. Grounding reduces errors but doesn't remove them,
+        so every answer is then <strong>checked</strong>: are the cited papers really among the sources,
+        and does each sentence match the excerpt it cites?
       </p>
       <div class="method-grid">
-        <div class="method-item"><h4>DATA</h4><p>PubMed E-utilities API — real abstracts, no auth required</p></div>
+        <div class="method-item"><h4>DATA</h4><p>PubMed E-utilities API (U.S. National Library of Medicine). The repo stores only PubMed IDs; abstracts are downloaded at run time</p></div>
         <div class="method-item"><h4>RETRIEVAL</h4><p>all-MiniLM-L6-v2 sentence embeddings + cosine similarity</p></div>
-        <div class="method-item"><h4>KNOWLEDGE GRAPH</h4><p>NetworkX — concept nodes, co-occurrence edges, community detection</p></div>
-        <div class="method-item"><h4>LLM SYNTHESIS</h4><p>Groq llama-3.3-70b-versatile — RAG-grounded answer generation</p></div>
+        <div class="method-item"><h4>KNOWLEDGE GRAPH</h4><p>NetworkX — keyword-based concept nodes and co-occurrence edges</p></div>
+        <div class="method-item"><h4>LLM + ANSWER CHECK</h4><p>gpt-oss-120b via Groq, then a citation &amp; sentence-support check that flags what a human should review</p></div>
       </div>
     </div>
   </div>

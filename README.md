@@ -14,23 +14,19 @@ Exploratory analysis of the [MMASH dataset](https://physionet.org/content/mmash/
 **Tools:** pandas, numpy, matplotlib, seaborn, scipy
 
 ### NB08 · Sport Biomechanics Literature Navigator
-AI-powered research assistant that fetches real PubMed abstracts, builds a knowledge graph, and uses RAG + LLM synthesis to answer biomechanics questions with cited evidence.
+AI-powered research assistant that fetches real PubMed abstracts, builds a knowledge graph, and uses RAG + LLM synthesis to answer biomechanics questions with cited evidence. A final check flags answer sentences that aren't supported by the papers they cite.
 
-**Pipeline:** PubMed E-utilities API → overlapping chunk windows → `all-MiniLM-L6-v2` embeddings → NetworkX knowledge graph → cosine similarity retrieval → LLaMA 3.3 70B via Groq API
+**Pipeline:** PubMed E-utilities API → overlapping chunk windows → `all-MiniLM-L6-v2` embeddings → NetworkX knowledge graph → cosine similarity retrieval → OpenAI `gpt-oss-120b` via Groq → citation & sentence-support check
 
 **Tools:** sentence-transformers, NetworkX, Groq API, pandas
 
-#### Running NB08
-The repo includes pre-computed files so you can skip the PubMed fetch:
-- `notebooks/data/chunks.csv` — chunked abstracts
-- `notebooks/data/embeddings.npy` — pre-computed sentence embeddings
+**Data:** abstracts from PubMed (U.S. National Library of Medicine). Abstracts can be protected by their publishers' copyright, so the repo stores only the list of PubMed IDs (`08_pmids.csv`); the notebook downloads the abstracts from PubMed each time it runs.
 
-The only API key required is **Groq** (free at [console.groq.com](https://console.groq.com)) for the LLM synthesis step. Create a `.env` file in the `notebooks/` folder:
+#### Running NB08
+The only API key required is **Groq** (free at [console.groq.com](https://console.groq.com)) for the LLM step. Create a `.env` file next to the notebook (it is git-ignored):
 ```
 GROQ_API_KEY=your_key_here
 ```
-
-(add the `.env` file in the .gitignore) 
 
 Install dependencies:
 ```bash

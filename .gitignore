@@ -6,9 +6,10 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store 
 
-# Notebook cache files (too large for GitHub)
-# 08_embeddings.npy
-# 08_chunks.parquet
+# NB08: never commit PubMed abstract text or embeddings made from it (copyright) — only 08_pmids.csv
+notebooks/08_sport_bio_navigator/08_chunks.csv
+notebooks/08_sport_bio_navigator/08_chunks.parquet
+notebooks/08_sport_bio_navigator/08_embeddings.npy
 
 # just notes
 notebooks/my_notes.txt
