@@ -195,6 +195,58 @@
     background: var(--border2);
   }
 
+  /* ── HERO LAYOUT + LIVE PACE WIDGET ── */
+  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+    gap: 5vw; align-items: center; }
+  .pw { background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border2); border-radius: 16px;
+    padding: 18px 20px 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); backdrop-filter: blur(6px); }
+  .pw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--muted); }
+  .pw-live { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-weight: 600; }
+  .pw-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    animation: pwBlink 1.6s ease-in-out infinite; }
+  @keyframes pwBlink { 50% { opacity: 0.25; } }
+  .pw-track { display: block; width: 100%; height: auto; margin: 2px 0 6px; }
+  .pw-track .band { fill: none; stroke: var(--orange); stroke-opacity: 0.16; stroke-width: 22; }
+  .pw-track .edge { fill: none; stroke: var(--border2); stroke-width: 1; }
+  .pw-track .lane { fill: none; stroke: var(--muted); stroke-opacity: 0.45; stroke-width: 1; stroke-dasharray: 3 5; }
+  .pw-track .finish { stroke: var(--text); stroke-width: 2; stroke-opacity: 0.6; }
+  .pw-track .runner { fill: var(--orange); }
+  .pw-track .runner-glow { fill: var(--orange); opacity: 0.22; }
+  .pw-track .lap-big { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+  .pw-track .lap-small, .pw-track .tl { font-family: 'JetBrains Mono', monospace; font-size: 9px; fill: var(--muted); text-anchor: middle; }
+  .pw-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
+  .pw-row label { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--muted); }
+  .pw-pace { font-family: 'JetBrains Mono', monospace; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+  .pw-pace small { font-size: 0.72rem; color: var(--muted); font-weight: 400; margin-left: 3px; }
+  .pw input[type=range] { width: 100%; height: 32px; margin: 2px 0 8px; accent-color: var(--orange); cursor: pointer; }
+  .pw-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pw-stat { border: 1px solid var(--border); border-radius: 10px; padding: 8px 9px 7px; background: var(--bg); min-width: 0; }
+  .pw-stat .v { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .pw-stat .l { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .pw-beat { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); opacity: 0.25; flex: none; }
+  .pw-beat.on { opacity: 1; box-shadow: 0 0 0 4px color-mix(in srgb, var(--purple) 25%, transparent); }
+  .pw-music { margin-top: 10px; font-size: 0.86rem; color: var(--muted); line-height: 1.55; }
+  .pw-music b { color: var(--purple); font-family: 'JetBrains Mono', monospace; }
+  .pw-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .pw-sound { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border2); background: transparent; color: var(--text); }
+  .pw-sound:hover, .pw-sound[aria-pressed=true] { border-color: var(--purple); color: var(--purple); }
+  .pw-link { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--blue); text-decoration: none; }
+  .pw-link:hover { text-decoration: underline; }
+  .pw-note { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 0.68rem; line-height: 1.5; color: var(--muted); }
+  @media (max-width: 980px) {
+    .hero { padding-top: 110px; padding-bottom: 60px; }
+    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+    .hero .scroll-hint { display: none; }
+    .pw { max-width: 480px; }
+  }
+  @media (max-width: 420px) {
+    .pw { padding: 14px 14px 12px; }
+    .pw-stat .v { font-size: 0.95rem; }
+  }
+
   /* ── NAV ── */
   nav {
     position: fixed;
@@ -684,6 +736,8 @@
 <section class="hero">
   <div class="hero-glow"></div>
   <div class="hero-glow2"></div>
+  <div class="hero-inner">
+  <div class="hero-main">
   <div class="tag">// physiological · signal · data science</div>
   <h1>
     Signal<br>
@@ -703,6 +757,48 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.74-1.33-1.74-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.25 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.83.58C20.56 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
       View on GitHub
     </a>
+  </div>
+  </div>
+
+  <!-- LIVE: pace → step rate → music tempo, with a runner on a 400 m track -->
+  <aside class="pw" id="pace-widget" aria-label="Interactive: running pace to step rate and music tempo">
+    <div class="pw-head">
+      <span class="pw-live">LIVE</span>
+      <span>pace → steps → beat</span>
+    </div>
+    <svg class="pw-track" viewBox="0 0 300 160" role="img" aria-labelledby="pw-track-title">
+      <title id="pw-track-title">A runner going round a 400 m track at the chosen pace</title>
+      <path class="band" d="M 213 135 A 55 55 0 0 0 213 25 L 87 25 A 55 55 0 0 0 87 135 Z"/>
+      <path class="edge" d="M 213 146 A 66 66 0 0 0 213 14 L 87 14 A 66 66 0 0 0 87 146 Z"/>
+      <path class="edge" d="M 213 124 A 44 44 0 0 0 213 36 L 87 36 A 44 44 0 0 0 87 124 Z"/>
+      <path class="lane" id="pw-lane" d="M 213 135 A 55 55 0 0 0 213 25 L 87 25 A 55 55 0 0 0 87 135 Z"/>
+      <line class="finish" x1="213" y1="123" x2="213" y2="147"/>
+      <text class="lap-big" x="150" y="84" id="pw-lap">2:12</text>
+      <text class="lap-small" x="150" y="100">per 400 m lap</text>
+      <text class="tl" x="150" y="158" id="pw-tl">time-lapse ×20</text>
+      <circle class="runner-glow" id="pw-glow" r="9" cx="213" cy="135"/>
+      <circle class="runner" id="pw-dot" r="5" cx="213" cy="135"/>
+    </svg>
+    <div class="pw-row">
+      <label for="pw-pace">Your pace</label>
+      <span class="pw-pace" id="pw-pace-out">5:30<small>/km</small></span>
+    </div>
+    <input type="range" id="pw-pace" min="215" max="600" step="5" value="330" aria-describedby="pw-note">
+    <div class="pw-stats">
+      <div class="pw-stat"><div class="v" id="pw-kmh">10.9</div><div class="l">km/h</div></div>
+      <div class="pw-stat"><div class="v"><span id="pw-spm">168</span><span class="pw-beat" id="pw-beat"></span></div><div class="l">steps/min (est.)</div></div>
+      <div class="pw-stat"><div class="v" id="pw-steps">≈370</div><div class="l">steps per lap</div></div>
+    </div>
+    <p class="pw-music">🎵 Music at <b id="pw-bpm">168 BPM</b> gives one beat per step, or <b id="pw-half">84 BPM</b> one beat every two steps.</p>
+    <div class="pw-actions">
+      <button type="button" class="pw-sound" id="pw-sound" aria-pressed="false">🔊 Hear the beat</button>
+      <a class="pw-link" href="notebooks/pace_and_beats/session_builder.html" target="_blank">Use your own cadence →</a>
+    </div>
+    <p class="pw-note" id="pw-note">
+      Step rate is a <b>group average</b>: stride frequency = 75.01 + 3.006 × speed (m/s), from Garmin data of 256 runners
+      (Van Oeveren et al., 2019, <i>J Sports Sci</i> 37:1996–2006). Your own cadence can differ a lot from it.
+    </p>
+  </aside>
   </div>
   <div class="scroll-hint">
     <div class="scroll-line"></div>
@@ -1621,6 +1717,111 @@
       document.querySelectorAll('.modal-overlay.open').forEach(el => closeModal(el.id));
     }
   });
+</script>
+<script>
+// ── LIVE pace widget: pace → speed → step rate (group equation) → music tempo; runner on a 400 m track ──
+(function () {
+  const root = document.getElementById('pace-widget');
+  if (!root) return;
+  const $ = id => document.getElementById(id);
+  const slider = $('pw-pace'), lane = $('pw-lane'), dot = $('pw-dot'), glow = $('pw-glow'), beatEl = $('pw-beat');
+  const TIMELAPSE = 20;                       // the runner moves 20× faster than real time so a lap takes seconds
+  const LANE_LEN = lane.getTotalLength();
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Van Oeveren et al. (2019) J Sports Sci 37(17):1996–2006, group relationship from 256 runners' Garmin data:
+  // stride frequency (strides/min) = 75.01 + 3.006 × speed (m/s), for 1.64–4.68 m/s. Steps/min = 2 × strides/min.
+  function model(secPerKm) {
+    const v = 1000 / secPerKm;
+    const spm = 2 * (75.01 + 3.006 * v);
+    const lapSec = 400 / v;
+    return { v, kmh: v * 3.6, spm, lapSec, stepsPerLap: lapSec * spm / 60 };
+  }
+  const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  let m = model(+slider.value);
+  function render() {
+    m = model(+slider.value);
+    const spm = Math.round(m.spm);
+    $('pw-pace-out').innerHTML = mmss(+slider.value) + '<small>/km</small>';
+    slider.setAttribute('aria-valuetext', mmss(+slider.value) + ' per kilometre');
+    $('pw-kmh').textContent = m.kmh.toFixed(1);
+    $('pw-spm').textContent = spm;
+    $('pw-steps').textContent = '≈' + Math.round(m.stepsPerLap / 10) * 10;
+    $('pw-lap').textContent = mmss(m.lapSec);
+    $('pw-bpm').textContent = spm + ' BPM';
+    $('pw-half').textContent = Math.round(spm / 2) + ' BPM';
+    if (sound.on) sound.interval = 60 / m.spm;
+  }
+
+  // ── runner position ──
+  let dist = 0;                                // metres into the current lap
+  function place() {
+    const p = lane.getPointAtLength((dist / 400) * LANE_LEN);
+    dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+    glow.setAttribute('cx', p.x); glow.setAttribute('cy', p.y);
+  }
+
+  // ── optional click track (Web Audio), scheduled ahead so it stays steady ──
+  const sound = { on: false, ctx: null, next: 0, timer: null, interval: 60 / m.spm, n: 0 };
+  function click(t, accent) {
+    const o = sound.ctx.createOscillator(), g = sound.ctx.createGain();
+    o.frequency.value = accent ? 1500 : 1000;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g).connect(sound.ctx.destination);
+    o.start(t); o.stop(t + 0.06);
+  }
+  function schedule() {
+    while (sound.next < sound.ctx.currentTime + 0.12) {
+      click(sound.next, sound.n % 2 === 0);
+      sound.next += sound.interval; sound.n++;
+    }
+  }
+  $('pw-sound').addEventListener('click', function () {
+    sound.on = !sound.on;
+    this.setAttribute('aria-pressed', sound.on);
+    this.textContent = sound.on ? '🔇 Stop the beat' : '🔊 Hear the beat';
+    if (sound.on) {
+      try {
+        sound.ctx = sound.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        sound.ctx.resume();
+        sound.interval = 60 / m.spm; sound.next = sound.ctx.currentTime + 0.05; sound.n = 0;
+        sound.timer = setInterval(schedule, 25);
+      } catch (e) { sound.on = false; this.textContent = '🔇 Sound not available'; }
+    } else {
+      clearInterval(sound.timer);
+    }
+  });
+
+  // ── animation loop (pauses when the widget is off-screen or the tab is hidden) ──
+  let visible = true, last = null, beatPhase = 0, beatOffAt = 0, rafId = null;
+  function frame(t) {
+    if (last !== null) {
+      const dt = Math.min((t - last) / 1000, 0.1);
+      dist = (dist + m.v * dt * TIMELAPSE) % 400;
+      beatPhase += dt * m.spm / 60;            // the beat light blinks at the real step rate
+      if (beatPhase >= 1) { beatPhase %= 1; beatEl.classList.add('on'); beatOffAt = t + 70; }
+      if (beatOffAt && t > beatOffAt) { beatEl.classList.remove('on'); beatOffAt = 0; }
+      place();
+    }
+    last = t;
+    if (visible && !document.hidden) rafId = requestAnimationFrame(frame);
+    else { rafId = null; last = null; }
+  }
+  function start() { if (!reduceMotion && rafId === null) rafId = requestAnimationFrame(frame); }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) start(); }).observe(root);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+
+  slider.addEventListener('input', render);
+  render();
+  if (reduceMotion) { $('pw-tl').textContent = 'animation off (reduced motion)'; dist = 100; }
+  place();
+  start();
+})();
 </script>
 </body>
 </html>
