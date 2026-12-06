@@ -806,6 +806,112 @@
   </div>
 </section>
 
+<script>
+// ── LIVE pace widget: pace → speed → step rate (group equation) → music tempo; runner on a 400 m track ──
+(function () {
+  const root = document.getElementById('pace-widget');
+  if (!root) return;
+  const $ = id => document.getElementById(id);
+  const slider = $('pw-pace'), lane = $('pw-lane'), dot = $('pw-dot'), glow = $('pw-glow'), beatEl = $('pw-beat');
+  const TIMELAPSE = 20;                       // the runner moves 20× faster than real time so a lap takes seconds
+  const LANE_LEN = lane.getTotalLength();
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Van Oeveren et al. (2019) J Sports Sci 37(17):1996–2006, group relationship from 256 runners' Garmin data:
+  // stride frequency (strides/min) = 75.01 + 3.006 × speed (m/s), for 1.64–4.68 m/s. Steps/min = 2 × strides/min.
+  function model(secPerKm) {
+    const v = 1000 / secPerKm;
+    const spm = 2 * (75.01 + 3.006 * v);
+    const lapSec = 400 / v;
+    return { v, kmh: v * 3.6, spm, lapSec, stepsPerLap: lapSec * spm / 60 };
+  }
+  const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  let m = model(+slider.value);
+  function render() {
+    m = model(+slider.value);
+    const spm = Math.round(m.spm);
+    $('pw-pace-out').innerHTML = mmss(+slider.value) + '<small>/km</small>';
+    slider.setAttribute('aria-valuetext', mmss(+slider.value) + ' per kilometre');
+    $('pw-kmh').textContent = m.kmh.toFixed(1);
+    $('pw-spm').textContent = spm;
+    $('pw-steps').textContent = '≈' + Math.round(m.stepsPerLap / 10) * 10;
+    $('pw-lap').textContent = mmss(m.lapSec);
+    $('pw-bpm').textContent = spm + ' BPM';
+    $('pw-half').textContent = Math.round(spm / 2) + ' BPM';
+    if (sound.on) sound.interval = 60 / m.spm;
+  }
+
+  // ── runner position ──
+  let dist = 0;                                // metres into the current lap
+  function place() {
+    const p = lane.getPointAtLength((dist / 400) * LANE_LEN);
+    dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+    glow.setAttribute('cx', p.x); glow.setAttribute('cy', p.y);
+  }
+
+  // ── optional click track (Web Audio), scheduled ahead so it stays steady ──
+  const sound = { on: false, ctx: null, next: 0, timer: null, interval: 60 / m.spm, n: 0 };
+  function click(t, accent) {
+    const o = sound.ctx.createOscillator(), g = sound.ctx.createGain();
+    o.frequency.value = accent ? 1500 : 1000;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g).connect(sound.ctx.destination);
+    o.start(t); o.stop(t + 0.06);
+  }
+  function schedule() {
+    while (sound.next < sound.ctx.currentTime + 0.12) {
+      click(sound.next, sound.n % 2 === 0);
+      sound.next += sound.interval; sound.n++;
+    }
+  }
+  $('pw-sound').addEventListener('click', function () {
+    sound.on = !sound.on;
+    this.setAttribute('aria-pressed', sound.on);
+    this.textContent = sound.on ? '🔇 Stop the beat' : '🔊 Hear the beat';
+    if (sound.on) {
+      try {
+        sound.ctx = sound.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        sound.ctx.resume();
+        sound.interval = 60 / m.spm; sound.next = sound.ctx.currentTime + 0.05; sound.n = 0;
+        sound.timer = setInterval(schedule, 25);
+      } catch (e) { sound.on = false; this.textContent = '🔇 Sound not available'; }
+    } else {
+      clearInterval(sound.timer);
+    }
+  });
+
+  // ── animation loop (pauses when the widget is off-screen or the tab is hidden) ──
+  let visible = true, last = null, beatPhase = 0, beatOffAt = 0, rafId = null;
+  function frame(t) {
+    if (last !== null) {
+      const dt = Math.min((t - last) / 1000, 0.1);
+      dist = (dist + m.v * dt * TIMELAPSE) % 400;
+      beatPhase += dt * m.spm / 60;            // the beat light blinks at the real step rate
+      if (beatPhase >= 1) { beatPhase %= 1; beatEl.classList.add('on'); beatOffAt = t + 70; }
+      if (beatOffAt && t > beatOffAt) { beatEl.classList.remove('on'); beatOffAt = 0; }
+      place();
+    }
+    last = t;
+    if (visible && !document.hidden) rafId = requestAnimationFrame(frame);
+    else { rafId = null; last = null; }
+  }
+  function start() { if (!reduceMotion && rafId === null) rafId = requestAnimationFrame(frame); }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) start(); }).observe(root);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+
+  slider.addEventListener('input', render);
+  render();
+  if (reduceMotion) { $('pw-tl').textContent = 'animation off (reduced motion)'; dist = 100; }
+  place();
+  start();
+})();
+</script>
+
 <!-- STATS -->
 <section>
   <div class="stats-bar fade-in">
@@ -1717,111 +1823,6 @@
       document.querySelectorAll('.modal-overlay.open').forEach(el => closeModal(el.id));
     }
   });
-</script>
-<script>
-// ── LIVE pace widget: pace → speed → step rate (group equation) → music tempo; runner on a 400 m track ──
-(function () {
-  const root = document.getElementById('pace-widget');
-  if (!root) return;
-  const $ = id => document.getElementById(id);
-  const slider = $('pw-pace'), lane = $('pw-lane'), dot = $('pw-dot'), glow = $('pw-glow'), beatEl = $('pw-beat');
-  const TIMELAPSE = 20;                       // the runner moves 20× faster than real time so a lap takes seconds
-  const LANE_LEN = lane.getTotalLength();
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Van Oeveren et al. (2019) J Sports Sci 37(17):1996–2006, group relationship from 256 runners' Garmin data:
-  // stride frequency (strides/min) = 75.01 + 3.006 × speed (m/s), for 1.64–4.68 m/s. Steps/min = 2 × strides/min.
-  function model(secPerKm) {
-    const v = 1000 / secPerKm;
-    const spm = 2 * (75.01 + 3.006 * v);
-    const lapSec = 400 / v;
-    return { v, kmh: v * 3.6, spm, lapSec, stepsPerLap: lapSec * spm / 60 };
-  }
-  const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-
-  let m = model(+slider.value);
-  function render() {
-    m = model(+slider.value);
-    const spm = Math.round(m.spm);
-    $('pw-pace-out').innerHTML = mmss(+slider.value) + '<small>/km</small>';
-    slider.setAttribute('aria-valuetext', mmss(+slider.value) + ' per kilometre');
-    $('pw-kmh').textContent = m.kmh.toFixed(1);
-    $('pw-spm').textContent = spm;
-    $('pw-steps').textContent = '≈' + Math.round(m.stepsPerLap / 10) * 10;
-    $('pw-lap').textContent = mmss(m.lapSec);
-    $('pw-bpm').textContent = spm + ' BPM';
-    $('pw-half').textContent = Math.round(spm / 2) + ' BPM';
-    if (sound.on) sound.interval = 60 / m.spm;
-  }
-
-  // ── runner position ──
-  let dist = 0;                                // metres into the current lap
-  function place() {
-    const p = lane.getPointAtLength((dist / 400) * LANE_LEN);
-    dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
-    glow.setAttribute('cx', p.x); glow.setAttribute('cy', p.y);
-  }
-
-  // ── optional click track (Web Audio), scheduled ahead so it stays steady ──
-  const sound = { on: false, ctx: null, next: 0, timer: null, interval: 60 / m.spm, n: 0 };
-  function click(t, accent) {
-    const o = sound.ctx.createOscillator(), g = sound.ctx.createGain();
-    o.frequency.value = accent ? 1500 : 1000;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.25, t + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    o.connect(g).connect(sound.ctx.destination);
-    o.start(t); o.stop(t + 0.06);
-  }
-  function schedule() {
-    while (sound.next < sound.ctx.currentTime + 0.12) {
-      click(sound.next, sound.n % 2 === 0);
-      sound.next += sound.interval; sound.n++;
-    }
-  }
-  $('pw-sound').addEventListener('click', function () {
-    sound.on = !sound.on;
-    this.setAttribute('aria-pressed', sound.on);
-    this.textContent = sound.on ? '🔇 Stop the beat' : '🔊 Hear the beat';
-    if (sound.on) {
-      try {
-        sound.ctx = sound.ctx || new (window.AudioContext || window.webkitAudioContext)();
-        sound.ctx.resume();
-        sound.interval = 60 / m.spm; sound.next = sound.ctx.currentTime + 0.05; sound.n = 0;
-        sound.timer = setInterval(schedule, 25);
-      } catch (e) { sound.on = false; this.textContent = '🔇 Sound not available'; }
-    } else {
-      clearInterval(sound.timer);
-    }
-  });
-
-  // ── animation loop (pauses when the widget is off-screen or the tab is hidden) ──
-  let visible = true, last = null, beatPhase = 0, beatOffAt = 0, rafId = null;
-  function frame(t) {
-    if (last !== null) {
-      const dt = Math.min((t - last) / 1000, 0.1);
-      dist = (dist + m.v * dt * TIMELAPSE) % 400;
-      beatPhase += dt * m.spm / 60;            // the beat light blinks at the real step rate
-      if (beatPhase >= 1) { beatPhase %= 1; beatEl.classList.add('on'); beatOffAt = t + 70; }
-      if (beatOffAt && t > beatOffAt) { beatEl.classList.remove('on'); beatOffAt = 0; }
-      place();
-    }
-    last = t;
-    if (visible && !document.hidden) rafId = requestAnimationFrame(frame);
-    else { rafId = null; last = null; }
-  }
-  function start() { if (!reduceMotion && rafId === null) rafId = requestAnimationFrame(frame); }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) start(); }).observe(root);
-  }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
-
-  slider.addEventListener('input', render);
-  render();
-  if (reduceMotion) { $('pw-tl').textContent = 'animation off (reduced motion)'; dist = 100; }
-  place();
-  start();
-})();
 </script>
 </body>
 </html>
