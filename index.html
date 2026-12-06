@@ -196,6 +196,8 @@
   }
 
   /* ── HERO LAYOUT + LIVE PACE WIDGET ── */
+  .hero { padding-top: 72px; }   /* centre the hero below the fixed nav, so the widget never touches it */
+  @media (max-height: 760px) { .hero .scroll-hint { display: none; } }   /* short laptop screens: no room for it */
   .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
     gap: 5vw; align-items: center; }
   .pw { background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border2); border-radius: 16px;
