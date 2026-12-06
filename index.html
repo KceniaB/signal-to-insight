@@ -267,7 +267,7 @@
   }
 
   /* ── TOPIC FILTER ── */
-  .topic-filter { position: sticky; top: 68px; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  .topic-filter { position: sticky; top: var(--nav-h, 68px); z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
     padding: 14px 8vw; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px);
     border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .tf-label { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-right: 4px; }
@@ -277,6 +277,20 @@
   .tf-btn.on { color: var(--bg); background: var(--blue); border-color: var(--blue); font-weight: 600; }
   .tf-btn .tf-n { opacity: .7; margin-left: 4px; }
   .card.tf-hidden, section.tf-hidden { display: none !important; }
+  @media (max-width: 760px) {
+    .topic-filter { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 10px 6vw; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+              mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+    .topic-filter::-webkit-scrollbar { display: none; }
+    .topic-filter::after { content: ''; flex: 0 0 24px; }   /* lets the last tab scroll clear of the fade */
+    .tf-label { display: none; }
+    .tf-btn { flex: none; white-space: nowrap; padding: 7px 12px; font-size: 0.74rem; }
+  }
+  /* nav: keep links on one line; hide them where they would wrap (logo + theme button remain) */
+  .nav-links a, .nav-logo { white-space: nowrap; }
+  @media (max-width: 1100px) { .nav-links { gap: 18px; } }
+  @media (max-width: 960px)  { .nav-links { display: none; } }
 
   /* ── WHY SO MANY TOPICS ── */
   .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
@@ -1670,9 +1684,12 @@
     sections.forEach(sec => sec.classList.toggle('tf-hidden', !sec.querySelector('.card:not(.tf-hidden)')));
     try { sessionStorage.setItem('topic', topic); } catch (e) {}
   }
+  const nav = document.querySelector('nav'), bar = document.getElementById('topic-filter');
+  const setNavH = () => document.documentElement.style.setProperty('--nav-h', (nav.offsetHeight - 1) + 'px');
+  setNavH(); window.addEventListener('resize', setNavH);
   btns.forEach(b => b.addEventListener('click', () => { apply(b.dataset.topic);
     const first = document.querySelector('.card:not(.tf-hidden)');
-    if (first) window.scrollTo({ top: first.closest('section').offsetTop - 140, behavior: 'smooth' }); }));
+    if (first) window.scrollTo({ top: first.closest('section').offsetTop - (nav.offsetHeight + bar.offsetHeight + 8), behavior: 'smooth' }); }));
   let saved = 'all'; try { saved = sessionStorage.getItem('topic') || 'all'; } catch (e) {}
   apply(saved);
 })();
