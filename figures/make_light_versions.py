@@ -58,8 +58,8 @@ def convert(src, dst, protect=()):
 #   python figures/make_light_versions.py
 # Each creates <name>_light.png next to the original. The heatmap in 07_genre_bpm_zones
 # keeps its original colours (protected rectangle) so its colour scale stays correct.
-# Not converted on purpose: 08_training_layout.png and exercise_chat_parser_fig.png are
-# screenshots of tools that are still dark-only, so their previews stay dark.
+# Not converted: 08_training_layout_light.png and exercise_chat_parser_fig_light.png are real
+# screenshots of those tools in light mode.
 JOBS = [
     ('figures/01_activity_timeline.png', []),
     ('notebooks/08_sport_bio_navigator/08_figures/08_kg_injury_risk.png', []),
