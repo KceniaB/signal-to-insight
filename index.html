@@ -1882,15 +1882,20 @@
         real PubMed abstracts on running biomechanics. The pipeline combines <strong>semantic retrieval
         (all-MiniLM-L6-v2 sentence embeddings)</strong>, a <strong>NetworkX knowledge graph</strong> 
         of concept co-occurrences, 
-        and <strong>Groq LLM (llama-3.3-70b)</strong> to generate grounded, citation-backed answers 
-        to biomechanics questions — no hallucinations, only evidence from the literature.
+        and <strong>Groq LLM (llama-3.3-70b)</strong> to generate citation-backed answers 
+        to biomechanics questions, grounded in the retrieved abstracts. Answers can still contain
+        mistakes, so each one cites the PubMed IDs of its sources for checking.
       </p>
       <div class="method-grid">
-        <div class="method-item"><h4>DATA</h4><p>PubMed E-utilities API — real abstracts, no auth required</p></div>
+        <div class="method-item"><h4>DATA</h4><p>PubMed E-utilities API — 70 real abstracts, no auth required</p></div>
         <div class="method-item"><h4>RETRIEVAL</h4><p>all-MiniLM-L6-v2 sentence embeddings + cosine similarity</p></div>
-        <div class="method-item"><h4>KNOWLEDGE GRAPH</h4><p>NetworkX — concept nodes, co-occurrence edges, community detection</p></div>
+        <div class="method-item"><h4>KNOWLEDGE GRAPH</h4><p>NetworkX — concept nodes and co-occurrence edges</p></div>
         <div class="method-item"><h4>LLM SYNTHESIS</h4><p>Groq llama-3.3-70b-versatile — RAG-grounded answer generation</p></div>
       </div>
+      <p class="data-credit">
+        Data: abstracts from <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed ↗</a>,
+        U.S. National Library of Medicine (E-utilities API).
+      </p>
     </div>
   </div>
 </div>
