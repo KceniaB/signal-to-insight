@@ -6,6 +6,7 @@
 <title>Session Builder · Cadence × Rhythm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}</script>
 <style>
 :root {
   --bg:      #0d1117;
@@ -21,6 +22,28 @@
   --purple:  #d2a8ff;
   --orange:  #ffa657;
   --yellow:  #e3b341;
+}
+/* light mode: same palette as the homepage and Learn pages; follows the site-wide toggle (localStorage 'theme') */
+[data-theme="light"] {
+  --bg:      #f6f8fa;
+  --surf:    #ffffff;
+  --surf2:   #f0f3f6;
+  --border:  #d0d7de;
+  --border2: #b3bcc4;
+  --text:    #1c2128;
+  --muted:   #636c76;
+  --blue:    #0969da;
+  --green:   #1a7f37;
+  --red:     #cf222e;
+  --purple:  #8250df;
+  --orange:  #bc4c00;
+  --yellow:  #9a6700;
+}
+.theme-btn {
+  position: fixed; top: 16px; right: 16px; z-index: 20;
+  width: 36px; height: 36px; border-radius: 8px; font-size: 1rem; cursor: pointer;
+  background: var(--surf); border: 1px solid var(--border2); color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -97,7 +120,7 @@ h1 {
   display: flex; align-items: center; gap: 10px;
   padding: 12px 14px; cursor: pointer; user-select: none;
 }
-.seg-header:hover { background: rgba(255,255,255,0.03); }
+.seg-header:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
 
 .seg-type-badge {
   font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
@@ -153,14 +176,14 @@ h1 {
   padding: 5px 12px; cursor: pointer; font-family: 'Syne', sans-serif;
   transition: background 0.15s;
 }
-.btn-del:hover { background: rgba(247,129,102,0.1); }
+.btn-del:hover { background: color-mix(in srgb, var(--red) 10%, transparent); }
 .btn-dup {
   background: none; border: 1px solid var(--border2);
   border-radius: 6px; color: var(--muted); font-size: 0.75rem;
   padding: 5px 12px; cursor: pointer; font-family: 'Syne', sans-serif;
   transition: background 0.15s;
 }
-.btn-dup:hover { background: rgba(255,255,255,0.05); }
+.btn-dup:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
 
 /* ── Add segment buttons ── */
 .add-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
@@ -241,6 +264,7 @@ h1 {
 </style>
 </head>
 <body>
+<button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between dark and light mode" onclick="toggleTheme(this)">🌙</button>
 <div class="container">
 
   <div class="header">
@@ -336,12 +360,24 @@ let segments = [];
 let segId = 0;
 
 const TYPE_META = {
-  progressive: { label: 'Warmup',    color: '#3fb950', bgAlpha: '22' },
-  steady:      { label: 'Steady',    color: '#58a6ff', bgAlpha: '22' },
-  interval:    { label: 'Interval',  color: '#f78166', bgAlpha: '22' },
-  tempo:       { label: 'Tempo',     color: '#ffa657', bgAlpha: '22' },
-  cooldown:    { label: 'Cooldown',  color: '#8b949e', bgAlpha: '22' },
+  progressive: { label: 'Warmup',    color: 'var(--green)' },
+  steady:      { label: 'Steady',    color: 'var(--blue)' },
+  interval:    { label: 'Interval',  color: 'var(--red)' },
+  tempo:       { label: 'Tempo',     color: 'var(--orange)' },
+  cooldown:    { label: 'Cooldown',  color: 'var(--muted)' },
 };
+// tinted background for a segment colour (works for CSS variables, so it follows light/dark mode)
+const tint = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+
+// ── light / dark mode (shared with the rest of the site through localStorage 'theme') ──
+function toggleTheme(btn) {
+  const r = document.documentElement, light = r.getAttribute('data-theme') === 'light';
+  r.setAttribute('data-theme', light ? 'dark' : 'light');
+  try { localStorage.setItem('theme', light ? 'dark' : 'light'); } catch (e) {}
+  btn.textContent = light ? '🌙' : '☀️';
+}
+document.getElementById('theme-btn').textContent =
+  document.documentElement.getAttribute('data-theme') === 'light' ? '☀️' : '🌙';
 
 const GENRES = [
   { genre: 'Acoustic / folk',    lo: 60,  hi: 90  },
@@ -471,7 +507,7 @@ function render() {
     card.innerHTML = `
       <div class="seg-header" onclick="toggleCard(${idx})">
         <span class="drag-handle" title="Drag to reorder">⠿</span>
-        <span class="seg-type-badge" style="background:${meta.color}${meta.bgAlpha};color:${meta.color};">${meta.label}</span>
+        <span class="seg-type-badge" style="background:${tint(meta.color, 13)};color:${meta.color};">${meta.label}</span>
         <span class="seg-name-display">${seg.name}</span>
         <span class="seg-summary">${computed.summary}</span>
         <span class="seg-bpm-badge">${bpmDisplay}</span>
@@ -603,7 +639,7 @@ function updatePreview() {
       const div = document.createElement('div');
       div.className = 'tl-seg';
       div.style.flex = Math.max(c.totalKm || 1, 0.5);
-      div.style.background = c.meta.color + '33';
+      div.style.background = tint(c.meta.color, 20);
       div.style.borderLeft = `2px solid ${c.meta.color}`;
       div.innerHTML = `<span style="color:${c.meta.color};">${c.name}</span>`;
       tl.appendChild(div);
