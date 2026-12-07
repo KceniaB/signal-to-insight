@@ -7,10 +7,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/7.0.0/fuse.min.js"></script>
+<script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}</script>
 <style>
 :root{--bg:#0d1117;--surface:#161b22;--border:#21262d;--border2:#30363d;
   --text:#e6edf3;--muted:#8b949e;--blue:#58a6ff;--green:#3fb950;
   --red:#f78166;--purple:#d2a8ff;--orange:#ffa657}
+:root { color-scheme: dark; }
+/* light mode: same palette as the homepage; follows the site-wide toggle (localStorage 'theme') */
+[data-theme="light"] {
+  --bg: #f6f8fa; --surface: #ffffff; --border: #d0d7de; --border2: #b3bcc4;
+  --text: #1c2128; --muted: #636c76; --blue: #0969da; --green: #1a7f37;
+  --red: #cf222e; --purple: #8250df; --orange: #bc4c00;
+  color-scheme: light;
+}
+.theme-btn { position: absolute; top: 16px; right: 16px; z-index: 20; width: 36px; height: 36px; border-radius: 8px;
+  font-size: 1rem; cursor: pointer; background: var(--surface); border: 1px solid var(--border2); color: var(--muted);
+  display: flex; align-items: center; justify-content: center; }
+[data-theme="light"] body::before{opacity:0.15}
+[data-theme="light"] body::after{opacity:0.12}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;
   line-height:1.6;padding:32px 20px 80px;min-height:100vh}
@@ -37,7 +51,7 @@ h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;
   padding:5px 14px;border-radius:20px;border:1px solid var(--border2);
   background:transparent;color:var(--muted);cursor:pointer;transition:all 0.15s;letter-spacing:0.05em}
 .cat-btn:hover{border-color:var(--text);color:var(--text)}
-.cat-btn.active{background:var(--green);border-color:var(--green);color:#0d1117;font-weight:600}
+.cat-btn.active{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:600}
 .input-section{background:var(--surface);border:1px solid var(--border);
   border-radius:12px;padding:22px;margin-bottom:28px}
 .input-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;
@@ -68,19 +82,19 @@ textarea::placeholder{color:var(--muted);opacity:0.55}
 .img-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:0.7rem;text-align:center;padding:16px;width:100%}
 .img-placeholder .icon{font-size:2rem;opacity:0.35}
 .match-badge{position:absolute;top:7px;right:7px;font-family:'JetBrains Mono',monospace;font-size:0.58rem;padding:2px 7px;border-radius:20px;letter-spacing:0.05em}
-.match-exact{background:rgba(63,185,80,0.2);color:var(--green);border:1px solid rgba(63,185,80,0.4)}
-.match-close{background:rgba(255,166,87,0.2);color:var(--orange);border:1px solid rgba(255,166,87,0.4)}
-.match-fuzzy{background:rgba(247,129,102,0.2);color:var(--red);border:1px solid rgba(247,129,102,0.4)}
-.cat-badge{position:absolute;top:7px;left:7px;font-family:'JetBrains Mono',monospace;font-size:0.55rem;padding:2px 7px;border-radius:20px;background:rgba(13,17,23,0.75);color:var(--muted);border:1px solid var(--border2)}
+.match-exact{background:color-mix(in srgb,var(--green) 20%,var(--surface));color:var(--green);border:1px solid color-mix(in srgb,var(--green) 40%,transparent)}
+.match-close{background:color-mix(in srgb,var(--orange) 20%,var(--surface));color:var(--orange);border:1px solid color-mix(in srgb,var(--orange) 40%,transparent)}
+.match-fuzzy{background:color-mix(in srgb,var(--red) 20%,var(--surface));color:var(--red);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+.cat-badge{position:absolute;top:7px;left:7px;font-family:'JetBrains Mono',monospace;font-size:0.55rem;padding:2px 7px;border-radius:20px;background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--muted);border:1px solid var(--border2)}
 .card-body{padding:14px 14px 12px;flex:1;display:flex;flex-direction:column}
 .card-name{font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.3}
 .card-matched{font-family:'JetBrains Mono',monospace;font-size:0.62rem;color:var(--muted);margin-bottom:8px}
 .card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
 .tag{font-family:'JetBrains Mono',monospace;font-size:0.62rem;padding:2px 8px;border-radius:20px;border:1px solid}
-.tag-sets{color:var(--blue);border-color:rgba(88,166,255,0.3);background:rgba(88,166,255,0.08)}
-.tag-reps{color:var(--orange);border-color:rgba(255,166,87,0.3);background:rgba(255,166,87,0.08)}
-.tag-time{color:var(--purple);border-color:rgba(210,168,255,0.3);background:rgba(210,168,255,0.08)}
-.tag-body{color:var(--green);border-color:rgba(63,185,80,0.3);background:rgba(63,185,80,0.08)}
+.tag-sets{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 30%,transparent);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.tag-reps{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 30%,transparent);background:color-mix(in srgb,var(--orange) 8%,transparent)}
+.tag-time{color:var(--purple);border-color:color-mix(in srgb,var(--purple) 30%,transparent);background:color-mix(in srgb,var(--purple) 8%,transparent)}
+.tag-body{color:var(--green);border-color:color-mix(in srgb,var(--green) 30%,transparent);background:color-mix(in srgb,var(--green) 8%,transparent)}
 .card-tip{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);line-height:1.6;margin-top:auto;padding-top:8px;border-top:1px solid var(--border)}
 .unmatched-section{margin-top:20px;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:8px}
 .unmatched-section h3{font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--orange);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
@@ -93,6 +107,7 @@ textarea::placeholder{color:var(--muted);opacity:0.55}
 </style>
 </head>
 <body>
+<button class="theme-btn" id="theme-btn" type="button" aria-label="Switch between dark and light mode" onclick="toggleTheme(this)">🌙</button>
 <div class="container">
 <div class="header">
   <div class="eyebrow">Signal to Insight · Exercise Tool</div>
@@ -155,6 +170,16 @@ or paste a full list:
 </div>
 
 <script>
+
+// ── light / dark mode (shared with the rest of the site through localStorage 'theme') ──
+function toggleTheme(btn) {
+  const r = document.documentElement, light = r.getAttribute('data-theme') === 'light';
+  r.setAttribute('data-theme', light ? 'dark' : 'light');
+  try { localStorage.setItem('theme', light ? 'dark' : 'light'); } catch (e) {}
+  btn.textContent = light ? '🌙' : '☀️';
+}
+document.getElementById('theme-btn').textContent =
+  document.documentElement.getAttribute('data-theme') === 'light' ? '☀️' : '🌙';
 document.getElementById('lastMod').textContent='Updated: '+document.lastModified.split(' ')[0];
 const IMG_BASE='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 function imgPath(id){return id?IMG_BASE+id+'/0.jpg':null;}

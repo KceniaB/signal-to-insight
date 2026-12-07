@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Signal to Insight · Portfolio</title>
+<link rel="icon" type="image/png" href="https://avatars.githubusercontent.com/u/44700870?v=4&amp;s=64">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/44700870?v=4&amp;s=180">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -195,6 +197,66 @@
     background: var(--border2);
   }
 
+  /* ── HERO LAYOUT + LIVE PACE WIDGET ── */
+  .hero { padding-top: 72px; }   /* centre the hero below the fixed nav, so the widget never touches it */
+  @media (max-height: 760px) { .hero .scroll-hint { display: none; } }   /* short laptop screens: no room for it */
+  .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+    gap: 5vw; align-items: center; }
+  .pw { background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border2); border-radius: 16px;
+    padding: 18px 20px 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); backdrop-filter: blur(6px); }
+  .pw-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em; color: var(--muted); }
+  .pw-live { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-weight: 600; }
+  .pw-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    animation: pwBlink 1.6s ease-in-out infinite; }
+  @keyframes pwBlink { 50% { opacity: 0.25; } }
+  .pw-track { display: block; width: 100%; height: auto; margin: 2px 0 6px; }
+  .pw-track .band { fill: none; stroke: var(--orange); stroke-opacity: 0.16; stroke-width: 22; }
+  .pw-track .edge { fill: none; stroke: var(--border2); stroke-width: 1; }
+  .pw-track .lane { fill: none; stroke: var(--muted); stroke-opacity: 0.45; stroke-width: 1; stroke-dasharray: 3 5; }
+  .pw-track .finish { stroke: var(--text); stroke-width: 2; stroke-opacity: 0.6; }
+  .pw-track .runner { fill: var(--orange); }
+  .pw-track .runner-glow { fill: var(--orange); opacity: 0.22; }
+  .pw-track .lap-big { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+  .pw-track .lap-small, .pw-track .tl { font-family: 'JetBrains Mono', monospace; font-size: 9px; fill: var(--muted); text-anchor: middle; }
+  .pw-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 4px; }
+  .pw-row label { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--muted); }
+  .pw-pace { font-family: 'JetBrains Mono', monospace; font-size: 1.35rem; font-weight: 700; color: var(--text); }
+  .pw-pace small { font-size: 0.72rem; color: var(--muted); font-weight: 400; margin-left: 3px; }
+  .pw input[type=range] { width: 100%; height: 32px; margin: 2px 0 8px; accent-color: var(--orange); cursor: pointer; }
+  .pw-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pw-stat { border: 1px solid var(--border); border-radius: 10px; padding: 8px 9px 7px; background: var(--bg); min-width: 0; }
+  .pw-stat .v { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .pw-stat .l { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .pw-beat { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); opacity: 0.25; flex: none; }
+  .pw-beat.on { opacity: 1; box-shadow: 0 0 0 4px color-mix(in srgb, var(--purple) 25%, transparent); }
+  .pw-music { margin-top: 10px; font-size: 0.86rem; color: var(--muted); line-height: 1.55; }
+  .pw-music b { color: var(--purple); font-family: 'JetBrains Mono', monospace; }
+  .pw-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .pw-sound { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border2); background: transparent; color: var(--text); }
+  .pw-sound:hover, .pw-sound[aria-pressed=true] { border-color: var(--purple); color: var(--purple); }
+  .pw-link { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--blue); text-decoration: none; }
+  .pw-link:hover { text-decoration: underline; }
+  .pw-note { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 0.68rem; line-height: 1.5; color: var(--muted); }
+  /* faster than the study's data (> 4.68 m/s): flag the step rate as extrapolated */
+  .pw-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--orange); margin-left: 6px; }
+  .pw-fast { display: none; margin-top: 8px; padding: 7px 9px; border-radius: 8px; font-size: 0.68rem; line-height: 1.5;
+    color: var(--text); background: color-mix(in srgb, var(--orange) 10%, transparent); border: 1px solid color-mix(in srgb, var(--orange) 35%, transparent); }
+  .pw.extrap .pw-fast { display: block; }
+  .pw.extrap #pw-spm-l { color: var(--orange); }
+  @media (max-width: 980px) {
+    .hero { padding-top: 110px; padding-bottom: 60px; }
+    .hero-inner { grid-template-columns: 1fr; gap: 40px; }
+    .hero .scroll-hint { display: none; }
+    .pw { max-width: 480px; }
+  }
+  @media (max-width: 420px) {
+    .pw { padding: 14px 14px 12px; }
+    .pw-stat .v { font-size: 0.95rem; }
+  }
+
   /* ── NAV ── */
   nav {
     position: fixed;
@@ -216,7 +278,11 @@
     color: var(--blue);
     text-decoration: none;
     letter-spacing: 0.05em;
+    display: inline-flex; align-items: center; gap: 10px;
   }
+  /* Kcenia's GitHub avatar, loaded from GitHub so it stays in sync with her profile picture */
+  .nav-avatar { width: 36px; height: 36px; border-radius: 50%; flex: none; background: #fff;
+    border: 1px solid var(--border2); object-fit: cover; }
 
   .nav-links {
     display: flex;
@@ -265,6 +331,32 @@
     margin-bottom: 64px;
     line-height: 1.75;
   }
+
+  /* ── TOPIC FILTER ── */
+  .topic-filter { position: sticky; top: var(--nav-h, 68px); z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 14px 8vw; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .tf-label { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-right: 4px; }
+  .tf-btn { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; padding: 7px 14px; border-radius: 20px; cursor: pointer;
+    border: 1px solid var(--border2); background: var(--surface); color: var(--muted); transition: all .15s; }
+  .tf-btn:hover { color: var(--text); border-color: var(--blue); }
+  .tf-btn.on { color: var(--bg); background: var(--blue); border-color: var(--blue); font-weight: 600; }
+  .tf-btn .tf-n { opacity: .7; margin-left: 4px; }
+  .card.tf-hidden, section.tf-hidden { display: none !important; }
+  @media (max-width: 760px) {
+    .topic-filter { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 10px 6vw; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+              mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+    .topic-filter::-webkit-scrollbar { display: none; }
+    .topic-filter::after { content: ''; flex: 0 0 24px; }   /* lets the last tab scroll clear of the fade */
+    .tf-label { display: none; }
+    .tf-btn { flex: none; white-space: nowrap; padding: 7px 12px; font-size: 0.74rem; }
+  }
+  /* nav: keep links on one line; hide them where they would wrap (logo + theme button remain) */
+  .nav-links a, .nav-logo { white-space: nowrap; }
+  @media (max-width: 1100px) { .nav-links { gap: 18px; } }
+  @media (max-width: 960px)  { .nav-links { display: none; } }
 
   /* ── WHY SO MANY TOPICS ── */
   .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
@@ -430,6 +522,11 @@
     line-height: 1.8;
     margin-bottom: 24px;
   }
+
+  .data-credit { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 0.78rem; line-height: 1.6; color: var(--muted); }
+  .data-credit a { color: var(--blue); text-decoration: none; }
+  .data-credit a:hover { text-decoration: underline; }
 
   .method-grid {
     display: grid;
@@ -668,7 +765,7 @@
 
 <!-- NAV -->
 <nav>
-  <a class="nav-logo" href="#">~/signal-to-insight</a>
+  <a class="nav-logo" href="#"><img class="nav-avatar" src="https://avatars.githubusercontent.com/u/44700870?v=4&amp;s=96" alt="" width="36" height="36">~/signal-to-insight</a>
   <ul class="nav-links">
     <li><a href="#projects">Projects</a></li>
     <li><a href="#tools-projects">Interactive Tools</a></li>
@@ -684,7 +781,9 @@
 <section class="hero">
   <div class="hero-glow"></div>
   <div class="hero-glow2"></div>
-  <div class="tag">// physiological · signal · data science</div>
+  <div class="hero-inner">
+  <div class="hero-main">
+  <div class="tag">// wandering around data · following curiosity</div>
   <h1>
     Signal<br>
     <span class="accent">to</span><br>
@@ -704,11 +803,170 @@
       View on GitHub
     </a>
   </div>
+  </div>
+
+  <!-- LIVE: pace → step rate → music tempo, with a runner on a 400 m track -->
+  <aside class="pw" id="pace-widget" aria-label="Interactive: running pace to step rate and music tempo">
+    <div class="pw-head">
+      <span class="pw-live">LIVE</span>
+      <span>pace → steps → beat</span>
+    </div>
+    <svg class="pw-track" viewBox="0 0 300 160" role="img" aria-labelledby="pw-track-title">
+      <title id="pw-track-title">A runner going round a 400 m track at the chosen pace</title>
+      <path class="band" d="M 213 135 A 55 55 0 0 0 213 25 L 87 25 A 55 55 0 0 0 87 135 Z"/>
+      <path class="edge" d="M 213 146 A 66 66 0 0 0 213 14 L 87 14 A 66 66 0 0 0 87 146 Z"/>
+      <path class="edge" d="M 213 124 A 44 44 0 0 0 213 36 L 87 36 A 44 44 0 0 0 87 124 Z"/>
+      <path class="lane" id="pw-lane" d="M 213 135 A 55 55 0 0 0 213 25 L 87 25 A 55 55 0 0 0 87 135 Z"/>
+      <line class="finish" x1="213" y1="123" x2="213" y2="147"/>
+      <text class="lap-big" x="150" y="84" id="pw-lap">2:12</text>
+      <text class="lap-small" x="150" y="100">per 400 m lap</text>
+      <text class="tl" x="150" y="158" id="pw-tl">time-lapse ×20</text>
+      <circle class="runner-glow" id="pw-glow" r="9" cx="213" cy="135"/>
+      <circle class="runner" id="pw-dot" r="5" cx="213" cy="135"/>
+    </svg>
+    <div class="pw-row">
+      <label for="pw-pace">Your pace<span class="pw-hint" id="pw-hint"></span></label>
+      <span class="pw-pace" id="pw-pace-out">5:30<small>/km</small></span>
+    </div>
+    <input type="range" id="pw-pace" min="170" max="600" step="5" value="330" aria-describedby="pw-note">
+    <div class="pw-stats">
+      <div class="pw-stat"><div class="v" id="pw-kmh">10.9</div><div class="l">km/h</div></div>
+      <div class="pw-stat"><div class="v"><span id="pw-spm">168</span><span class="pw-beat" id="pw-beat"></span></div><div class="l" id="pw-spm-l">steps/min (est.)</div></div>
+      <div class="pw-stat"><div class="v" id="pw-steps">≈370</div><div class="l">steps per lap</div></div>
+    </div>
+    <p class="pw-music">🎵 Music at <b id="pw-bpm">168 BPM</b> gives one beat per step, or <b id="pw-half">84 BPM</b> one beat every two steps.</p>
+    <p class="pw-fast" id="pw-fast">
+      ⚡ Faster than 3:34/km is beyond the study's data (up to 4.68 m/s), so this step rate is <b>extrapolated</b>.
+      For comparison, Tokyo 2020 Olympic marathon finalists averaged 185.5 steps/min (Gamez-Paya et al., 2023, <i>Appl Sci</i> 13:6620).
+    </p>
+    <div class="pw-actions">
+      <button type="button" class="pw-sound" id="pw-sound" aria-pressed="false">🔊 Hear the beat</button>
+      <a class="pw-link" href="notebooks/pace_and_beats/session_builder.html" target="_blank">Use your own cadence →</a>
+    </div>
+    <p class="pw-note" id="pw-note">
+      Step rate is a <b>group average</b>: stride frequency = 75.01 + 3.006 × speed (m/s), from Garmin data of 256 runners
+      (Van Oeveren et al., 2019, <i>J Sports Sci</i> 37:1996–2006). Your own cadence can differ a lot from it.
+    </p>
+  </aside>
+  </div>
   <div class="scroll-hint">
     <div class="scroll-line"></div>
     scroll to explore
   </div>
 </section>
+
+<script>
+// ── LIVE pace widget: pace → speed → step rate (group equation) → music tempo; runner on a 400 m track ──
+(function () {
+  const root = document.getElementById('pace-widget');
+  if (!root) return;
+  const $ = id => document.getElementById(id);
+  const slider = $('pw-pace'), lane = $('pw-lane'), dot = $('pw-dot'), glow = $('pw-glow'), beatEl = $('pw-beat');
+  const TIMELAPSE = 20;                       // the runner moves 20× faster than real time so a lap takes seconds
+  const LANE_LEN = lane.getTotalLength();
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Van Oeveren et al. (2019) J Sports Sci 37(17):1996–2006, group relationship from 256 runners' Garmin data:
+  // stride frequency (strides/min) = 75.01 + 3.006 × speed (m/s), for 1.64–4.68 m/s. Steps/min = 2 × strides/min.
+  function model(secPerKm) {
+    const v = 1000 / secPerKm;
+    const spm = 2 * (75.01 + 3.006 * v);
+    const lapSec = 400 / v;
+    return { v, kmh: v * 3.6, spm, lapSec, stepsPerLap: lapSec * spm / 60 };
+  }
+  const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+  let m = model(+slider.value);
+  function render() {
+    m = model(+slider.value);
+    const spm = Math.round(m.spm);
+    $('pw-pace-out').innerHTML = mmss(+slider.value) + '<small>/km</small>';
+    slider.setAttribute('aria-valuetext', mmss(+slider.value) + ' per kilometre');
+    $('pw-kmh').textContent = m.kmh.toFixed(1);
+    $('pw-spm').textContent = spm;
+    $('pw-steps').textContent = '≈' + Math.round(m.stepsPerLap / 10) * 10;
+    $('pw-lap').textContent = mmss(m.lapSec);
+    $('pw-bpm').textContent = spm + ' BPM';
+    $('pw-half').textContent = Math.round(spm / 2) + ' BPM';
+    // the group equation was fitted on 1.64–4.68 m/s; above that the step rate is an extrapolation
+    const extrap = m.v > 4.68;
+    root.classList.toggle('extrap', extrap);
+    $('pw-spm-l').textContent = extrap ? 'steps/min (extrapolated)' : 'steps/min (est.)';
+    // 2:50/km ≈ Sabastian Sawe's 1:59:30 marathon (London, 26 Apr 2026): 7170 s / 42.195 km = 169.9 s/km
+    $('pw-hint').textContent = +slider.value <= 170 ? '· sub-2 h marathon pace' : '';
+    $('pw-hint').title = +slider.value <= 170 ? 'Sabastian Sawe ran the London Marathon in 1:59:30 on 26 April 2026, about 2:50 per km' : '';
+    if (sound.on) sound.interval = 60 / m.spm;
+  }
+
+  // ── runner position ──
+  let dist = 0;                                // metres into the current lap
+  function place() {
+    const p = lane.getPointAtLength((dist / 400) * LANE_LEN);
+    dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+    glow.setAttribute('cx', p.x); glow.setAttribute('cy', p.y);
+  }
+
+  // ── optional click track (Web Audio), scheduled ahead so it stays steady ──
+  const sound = { on: false, ctx: null, next: 0, timer: null, interval: 60 / m.spm, n: 0 };
+  function click(t, accent) {
+    const o = sound.ctx.createOscillator(), g = sound.ctx.createGain();
+    o.frequency.value = accent ? 1500 : 1000;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g).connect(sound.ctx.destination);
+    o.start(t); o.stop(t + 0.06);
+  }
+  function schedule() {
+    while (sound.next < sound.ctx.currentTime + 0.12) {
+      click(sound.next, sound.n % 2 === 0);
+      sound.next += sound.interval; sound.n++;
+    }
+  }
+  $('pw-sound').addEventListener('click', function () {
+    sound.on = !sound.on;
+    this.setAttribute('aria-pressed', sound.on);
+    this.textContent = sound.on ? '🔇 Stop the beat' : '🔊 Hear the beat';
+    if (sound.on) {
+      try {
+        sound.ctx = sound.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        sound.ctx.resume();
+        sound.interval = 60 / m.spm; sound.next = sound.ctx.currentTime + 0.05; sound.n = 0;
+        sound.timer = setInterval(schedule, 25);
+      } catch (e) { sound.on = false; this.textContent = '🔇 Sound not available'; }
+    } else {
+      clearInterval(sound.timer);
+    }
+  });
+
+  // ── animation loop (pauses when the widget is off-screen or the tab is hidden) ──
+  let visible = true, last = null, beatPhase = 0, beatOffAt = 0, rafId = null;
+  function frame(t) {
+    if (last !== null) {
+      const dt = Math.min((t - last) / 1000, 0.1);
+      dist = (dist + m.v * dt * TIMELAPSE) % 400;
+      beatPhase += dt * m.spm / 60;            // the beat light blinks at the real step rate
+      if (beatPhase >= 1) { beatPhase %= 1; beatEl.classList.add('on'); beatOffAt = t + 70; }
+      if (beatOffAt && t > beatOffAt) { beatEl.classList.remove('on'); beatOffAt = 0; }
+      place();
+    }
+    last = t;
+    if (visible && !document.hidden) rafId = requestAnimationFrame(frame);
+    else { rafId = null; last = null; }
+  }
+  function start() { if (!reduceMotion && rafId === null) rafId = requestAnimationFrame(frame); }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) start(); }).observe(root);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
+
+  slider.addEventListener('input', render);
+  render();
+  if (reduceMotion) { $('pw-tl').textContent = 'animation off (reduced motion)'; dist = 100; }
+  place();
+  start();
+})();
+</script>
 
 <!-- STATS -->
 <section>
@@ -716,10 +974,6 @@
     <div class="stat">
       <div class="stat-val" style="color:var(--blue)">4</div>
       <div class="stat-label">Live Projects</div>
-    </div>
-    <div class="stat">
-      <div class="stat-val" style="color:var(--green)">22</div>
-      <div class="stat-label">Subjects (MMASH)</div>
     </div>
     <div class="stat">
       <div class="stat-val" style="color:var(--purple)">6</div>
@@ -732,13 +986,12 @@
   </div>
 </section>
 
-<!-- WHY SO MANY TOPICS -->
+<!-- ABOUT THIS PORTFOLIO -->
 <section id="why" style="padding-top:40px;padding-bottom:40px;">
-  <div class="section-label">// 00 — why so many topics?</div>
-  <h2>A playground for curiosity</h2>
+  <h2>Ideas into Pixels</h2>
   <p class="section-desc" style="margin-bottom:28px;">
-    This portfolio is deliberately broad: each project started from something I was curious about,
-    or from a task I used to do by hand.
+    A little pixel corner where I explore a bit of everything that comes to mind:
+    what feeds my curiosity, and simple tools that save me time.
   </p>
   <div class="why-grid">
     <div class="why-item fade-in">
@@ -750,17 +1003,26 @@
     <div class="why-item fade-in">
       <div class="why-icon">🛠️</div>
       <h3>Turning manual work into tools</h3>
-      <p>Things I used to calculate by hand became small tools that make me much faster.
-         Built for me first — shared in case others find them useful too.</p>
+      <p>Small automated tools for things I used to calculate by hand, to save time and work.</p>
     </div>
     <div class="why-item fade-in">
-      <div class="why-icon">📈</div>
-      <h3>Growing consulting skills</h3>
-      <p>Learning to structure a problem, test what the data can (and can't) say, and turn it into a clear,
-         actionable recommendation for decision-makers.</p>
+      <div class="why-icon">📚</div>
+      <h3>Learning by building</h3>
+      <p>Every project is a chance to learn something new: a method, a library, or a more rigorous way
+         to check what the data can and can't say.</p>
     </div>
   </div>
 </section>
+
+<!-- TOPIC FILTER -->
+<div class="topic-filter" id="topic-filter" role="tablist" aria-label="Filter projects by topic">
+  <span class="tf-label">Show:</span>
+  <button class="tf-btn on" data-topic="all">All</button>
+  <button class="tf-btn" data-topic="health">💓 Health &amp; wearables</button>
+  <button class="tf-btn" data-topic="sports">🏃 Sports</button>
+  <button class="tf-btn" data-topic="business">📊 Business</button>
+  <button class="tf-btn" data-topic="learn">📚 Learn</button>
+</div>
 
 <!-- PROJECTS -->
 <section id="projects">
@@ -775,7 +1037,8 @@
 
     <!-- Card 1 — MMASH -->
     <div class="card fade-in" onclick="openModal('modal1')">
-      <img class="card-img" src="figures/01_activity_timeline.png" alt="MMASH Exploration">
+      <img class="card-img img-dark" src="figures/01_activity_timeline.png" alt="MMASH Exploration" loading="lazy">
+      <img class="card-img img-light" src="figures/01_activity_timeline_light.png" alt="MMASH Exploration" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-blue">Wearable</span>
@@ -789,7 +1052,7 @@
           dynamics, RMSSD-based HRV, and consulting-framed insights.
         </div>
         <div class="card-footer">
-          <span>Notebook 01 · PhysioNet</span>
+          <span>Notebook 01 · MMASH (PhysioNet, ODbL)</span>
           <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/01_mmash_exploration_v2.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
@@ -797,7 +1060,8 @@
 
     <!-- Card NB08 — Sport Biomechanics Navigator -->
     <div class="card fade-in" onclick="openModal('modal8')">
-      <img class="card-img" src="notebooks/08_sport_bio_navigator/08_figures/08_kg_injury_risk.png" alt="Sport Biomechanics Knowledge Graph">
+      <img class="card-img img-dark" src="notebooks/08_sport_bio_navigator/08_figures/08_kg_injury_risk.png" alt="Sport Biomechanics Knowledge Graph" loading="lazy">
+      <img class="card-img img-light" src="notebooks/08_sport_bio_navigator/08_figures/08_kg_injury_risk_light.png" alt="Sport Biomechanics Knowledge Graph" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-red">Sports Science</span>
@@ -818,7 +1082,8 @@
     </div>
     <!-- Card — Sleep, HRV & self-reports (MMASH) -->
     <div class="card fade-in">
-      <img class="card-img" src="figures/sleep_mmash_scatter.png" alt="Overnight HRV and sleep efficiency vs self-reported sleep quality (MMASH)">
+      <img class="card-img img-dark" src="figures/sleep_mmash_scatter.png" alt="Overnight HRV and sleep efficiency vs self-reported sleep quality (MMASH)" loading="lazy">
+      <img class="card-img img-light" src="figures/sleep_mmash_scatter_light.png" alt="Overnight HRV and sleep efficiency vs self-reported sleep quality (MMASH)" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-blue">Wearable</span>
@@ -840,9 +1105,12 @@
 
     <!-- Card 09 — xG Model -->
     <div class="card fade-in">
-      <img class="card-img"
+      <img class="card-img img-dark"
           src="notebooks/09_xg_worldcup2022/09_figures/09_shot_map_all.png"
-          alt="World Cup 2022 xG Shot Map">
+          alt="World Cup 2022 xG Shot Map" loading="lazy">
+      <img class="card-img img-light"
+          src="notebooks/09_xg_worldcup2022/09_figures/09_shot_map_all_light.png"
+          alt="World Cup 2022 xG Shot Map" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-red">Sports</span>
@@ -873,8 +1141,11 @@
     <div class="projects-grid">
       <!-- Card 8 -->
       <div class="card fade-in">
-        <img class="card-img"
+        <img class="card-img img-dark" loading="lazy"
             src="figures/08_training_layout.png"
+            alt="Training Planner">
+        <img class="card-img img-light" loading="lazy"
+            src="figures/08_training_layout_light.png"
             alt="Training Planner">
 
         <div class="card-body">
@@ -907,9 +1178,12 @@
 
       <!-- Card 9 -->
       <div class="card fade-in">
-        <img class="card-img"
+        <img class="card-img img-dark"
             src="figures/session_cadence_bpm.png"
-            alt="Training Planner">
+            alt="From Beat to Pace: a session's speed and music BPM plan" loading="lazy">
+        <img class="card-img img-light"
+            src="figures/session_cadence_bpm_light.png"
+            alt="From Beat to Pace: a session's speed and music BPM plan" loading="lazy">
 
         <div class="card-body">
           <div class="card-meta">
@@ -975,9 +1249,12 @@
       </div>  -->
       <!-- Card: Team xG Explorer -->
       <div class="card fade-in">
-        <img class="card-img"
+        <img class="card-img img-dark"
           src="notebooks/09_xg_worldcup2022/team_xg_expl_fig.png"
-          alt="Team xG Explorer — interactive shot map, World Cup 2022">
+          alt="Team xG Explorer — interactive shot map, World Cup 2022" loading="lazy">
+        <img class="card-img img-light"
+          src="notebooks/09_xg_worldcup2022/team_xg_expl_fig_light.png"
+          alt="Team xG Explorer — interactive shot map, World Cup 2022" loading="lazy">
 
         <div class="card-body">
           <div class="card-meta">
@@ -1011,7 +1288,8 @@
       
       <!-- Card: Workout Chat Parser -->
       <div class="card fade-in">
-        <img class="card-img" src="figures/exercise_chat_parser_fig.png" alt="Visualize Your Exercise">
+        <img class="card-img img-dark" src="figures/exercise_chat_parser_fig.png" alt="Visualize Your Exercise" loading="lazy">
+        <img class="card-img img-light" src="figures/exercise_chat_parser_fig_light.png" alt="Visualize Your Exercise" loading="lazy">
 
         <div class="card-body">
           <div class="card-meta">
@@ -1093,7 +1371,8 @@
 
     <!-- Building: Activity Detection ML -->
     <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal2')">
-      <img class="card-img" src="figures/02_model_comparison.png" alt="Activity Detection" style="filter:grayscale(30%)">
+      <img class="card-img img-dark" src="figures/02_model_comparison.png" alt="Activity Detection" style="filter:grayscale(30%)" loading="lazy">
+      <img class="card-img img-light" src="figures/02_model_comparison_light.png" alt="Activity Detection" style="filter:grayscale(30%)" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-green">ML</span>
@@ -1107,7 +1386,7 @@
           Random Forest and SVM on MMASH accelerometry. LOSO cross-validation.
         </div>
         <div class="card-footer">
-          <span>Notebook 02</span>
+          <span>Notebook 02 · MMASH (PhysioNet, ODbL)</span>
           <a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub →</a>
         </div>
       </div>
@@ -1115,7 +1394,8 @@
 
     <!-- Building: ECG & PPG -->
     <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal3')">
-      <img class="card-img" src="figures/03_ecg_ppg_processing.png" alt="ECG PPG" style="filter:grayscale(30%)">
+      <img class="card-img img-dark" src="figures/03_ecg_ppg_processing.png" alt="ECG PPG" style="filter:grayscale(30%)" loading="lazy">
+      <img class="card-img img-light" src="figures/03_ecg_ppg_processing_light.png" alt="ECG PPG" style="filter:grayscale(30%)" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-red">ECG</span>
@@ -1137,7 +1417,8 @@
 
     <!-- Building: Sleep & Cardiac Dynamics (MMASH) -->
     <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal4')">
-      <img class="card-img" src="figures/04_sleep_hr_analysis.png" alt="Sleep" style="filter:grayscale(30%)">
+      <img class="card-img img-dark" src="figures/04_sleep_hr_analysis.png" alt="Sleep" style="filter:grayscale(30%)" loading="lazy">
+      <img class="card-img img-light" src="figures/04_sleep_hr_analysis_light.png" alt="Sleep" style="filter:grayscale(30%)" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-purple">Sleep</span>
@@ -1151,7 +1432,7 @@
           RMSSD-based HRV during sleep vs day, and across the night.
         </div>
         <div class="card-footer">
-          <span>Notebook 04 · MMASH (PhysioNet)</span>
+          <span>Notebook 04 · MMASH (PhysioNet, ODbL)</span>
           <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/04_sleep_hr_analysis.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
@@ -1159,7 +1440,8 @@
 
     <!-- Building: Super-Shoes & World Records -->
     <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal6')">
-      <img class="card-img" src="figures/06_running_shoes_performance.png" alt="Running" style="filter:grayscale(30%)">
+      <img class="card-img img-dark" src="figures/06_running_shoes_performance.png" alt="Running" style="filter:grayscale(30%)" loading="lazy">
+      <img class="card-img img-light" src="figures/06_running_shoes_performance_light.png" alt="Running" style="filter:grayscale(30%)" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-red">Sports</span>
@@ -1181,7 +1463,8 @@
 
     <!-- Building: Music BPM x Running -->
     <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal7')">
-      <img class="card-img" src="figures/07_bpm_by_zone.png" alt="Music x Running" style="filter:grayscale(30%)">
+      <img class="card-img img-dark" src="figures/07_bpm_by_zone.png" alt="Music x Running" style="filter:grayscale(30%)" loading="lazy">
+      <img class="card-img img-light" src="figures/07_bpm_by_zone_light.png" alt="Music x Running" style="filter:grayscale(30%)" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
           <span class="badge badge-orange">Audio</span>
@@ -1317,7 +1600,7 @@
 <!-- FOOTER -->
 <footer>
   <p>© 2026 · Signal to Insight · MIT License</p>
-  <p>Dataset: <a href="https://physionet.org/content/mmash/1.0.0/" target="_blank" style="color:var(--blue);text-decoration:none">MMASH via PhysioNet ↗</a></p>
+  <p>Built with the help of Claude. Datasets are credited on each project.</p>
 </footer>
 
 <!-- ══ MODALS ══ -->
@@ -1337,9 +1620,12 @@
       <button class="modal-close" onclick="closeModal('modal1')">×</button>
     </div>
     <div class="modal-body">
-      <!-- <img class="modal-img" src="figures/01_behavior_distribution.png" alt=""> -->
-      <img class="modal-img" src="figures/01_activity_timeline.png" alt=""> 
-      <img class="modal-img" src="figures/01_rr_hrv.png" alt="">
+      <!-- <img class="modal-img img-dark" src="figures/01_behavior_distribution.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/01_behavior_distribution_light.png" alt="" loading="lazy"> -->
+      <img class="modal-img img-dark" src="figures/01_activity_timeline.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/01_activity_timeline_light.png" alt="" loading="lazy"> 
+      <img class="modal-img img-dark" src="figures/01_rr_hrv.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/01_rr_hrv_light.png" alt="" loading="lazy">
       <p class="modal-desc">
         The <strong>MMASH dataset</strong> (PhysioNet) contains multi-day recordings from 22 healthy
         participants: triaxial accelerometry, RR intervals, sleep diaries, and activity labels.
@@ -1352,6 +1638,11 @@
         <div class="method-item"><h4>HRV METRIC</h4><p>RMSSD computed over sliding windows</p></div>
         <div class="method-item"><h4>LABELS</h4><p>12 activity types (sleeping → vigorous activity)</p></div>
       </div>
+      <p class="data-credit">
+        Data: <a href="https://physionet.org/content/mmash/1.0.0/" target="_blank" rel="noopener">MMASH ↗</a>,
+        Rossi et al. (2020), <i>Multilevel Monitoring of Activity and Sleep in Healthy People</i> (v1.0.0), PhysioNet ·
+        Open Database License (ODbL) v1.0
+      </p>
     </div>
   </div>
 </div>
@@ -1370,8 +1661,10 @@
       <button class="modal-close" onclick="closeModal('modal2')">×</button>
     </div>
     <div class="modal-body">
-      <img class="modal-img" src="figures/02_kmeans_vs_groundtruth.png" alt="">
-      <img class="modal-img" src="figures/02_model_comparison.png" alt="">
+      <img class="modal-img img-dark" src="figures/02_kmeans_vs_groundtruth.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/02_kmeans_vs_groundtruth_light.png" alt="" loading="lazy">
+      <img class="modal-img img-dark" src="figures/02_model_comparison.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/02_model_comparison_light.png" alt="" loading="lazy">
       <p class="modal-desc">
         Binary activity classification (active vs. not active) comparing three paradigms.
         K-Means (k=2) and Isolation Forest represent the unsupervised approach — no labels required.
@@ -1385,6 +1678,11 @@
         <div class="method-item"><h4>SUPERVISED</h4><p>Random Forest (100 trees), SVM (RBF kernel)</p></div>
         <div class="method-item"><h4>EVALUATION</h4><p>F1 score, confusion matrix, feature importance</p></div>
       </div>
+      <p class="data-credit">
+        Data: <a href="https://physionet.org/content/mmash/1.0.0/" target="_blank" rel="noopener">MMASH ↗</a>,
+        Rossi et al. (2020), <i>Multilevel Monitoring of Activity and Sleep in Healthy People</i> (v1.0.0), PhysioNet ·
+        Open Database License (ODbL) v1.0
+      </p>
     </div>
   </div>
 </div>
@@ -1404,7 +1702,8 @@
       <button class="modal-close" onclick="closeModal('modal3')">×</button>
     </div>
     <div class="modal-body">
-      <img class="modal-img" src="figures/03_ecg_ppg_processing.png" alt="">
+      <img class="modal-img img-dark" src="figures/03_ecg_ppg_processing.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/03_ecg_ppg_processing_light.png" alt="" loading="lazy">
       <p class="modal-desc">
         Raw physiological signals from wearable sensors are corrupted by motion artifacts, 
         baseline wander, and powerline interference. This notebook implements a full
@@ -1436,7 +1735,8 @@
       <button class="modal-close" onclick="closeModal('modal4')">×</button>
     </div>
     <div class="modal-body">
-      <img class="modal-img" src="figures/04_sleep_hr_analysis.png" alt="">
+      <img class="modal-img img-dark" src="figures/04_sleep_hr_analysis.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/04_sleep_hr_analysis_light.png" alt="" loading="lazy">
       <p class="modal-desc">
         Uses real beat-to-beat (RR) data from the MMASH dataset (Multilevel Monitoring of Activity
         and Sleep in Healthy People, PhysioNet; 22 healthy young men, ODbL licence). Sleep timing comes
@@ -1449,6 +1749,11 @@
         <div class="method-item"><h4>SLEEP VS DAY</h4><p>Paired Wilcoxon tests per participant</p></div>
         <div class="method-item"><h4>OVERNIGHT</h4><p>Profile by hours since sleep onset</p></div>
       </div>
+      <p class="data-credit">
+        Data: <a href="https://physionet.org/content/mmash/1.0.0/" target="_blank" rel="noopener">MMASH ↗</a>,
+        Rossi et al. (2020), <i>Multilevel Monitoring of Activity and Sleep in Healthy People</i> (v1.0.0), PhysioNet ·
+        Open Database License (ODbL) v1.0
+      </p>
     </div>
   </div>
 </div>
@@ -1499,7 +1804,8 @@
       <button class="modal-close" onclick="closeModal('modal6')">×</button>
     </div>
     <div class="modal-body">
-      <img class="modal-img" src="figures/06_running_shoes_performance.png" alt="">
+      <img class="modal-img img-dark" src="figures/06_running_shoes_performance.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/06_running_shoes_performance_light.png" alt="" loading="lazy">
       <p class="modal-desc">
         Real men's marathon (1969–2026) and track 10,000 m (1972–2020) record progressions, as ratified by
         World Athletics (via Wikipedia's progression tables). The marathon record improved ~21 s per year in the
@@ -1532,9 +1838,12 @@
       <button class="modal-close" onclick="closeModal('modal7')">×</button>
     </div>
     <div class="modal-body">
-      <img class="modal-img" src="figures/07_pace_bpm_model.png" alt="">
-      <img class="modal-img" src="figures/07_genre_bpm_zones.png" alt="">
-      <img class="modal-img" src="figures/07_bpm_by_zone.png" alt="">
+      <img class="modal-img img-dark" src="figures/07_pace_bpm_model.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/07_pace_bpm_model_light.png" alt="" loading="lazy">
+      <img class="modal-img img-dark" src="figures/07_genre_bpm_zones.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/07_genre_bpm_zones_light.png" alt="" loading="lazy">
+      <img class="modal-img img-dark" src="figures/07_bpm_by_zone.png" alt="" loading="lazy">
+      <img class="modal-img img-light" src="figures/07_bpm_by_zone_light.png" alt="" loading="lazy">
       <p class="modal-desc">
         Music tempo acts as an <strong>external pacemaker</strong> — runners unconsciously synchronise
         their stride to the beat. This module models the full pace → cadence → BPM relationship,
@@ -1584,6 +1893,10 @@
         <div class="method-item"><h4>KNOWLEDGE GRAPH</h4><p>NetworkX — keyword-based concept nodes and co-occurrence edges</p></div>
         <div class="method-item"><h4>LLM + ANSWER CHECK</h4><p>gpt-oss-120b via Groq, then a citation &amp; sentence-support check that flags what a human should review</p></div>
       </div>
+      <p class="data-credit">
+        Data: abstracts from <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubMed ↗</a>,
+        U.S. National Library of Medicine (E-utilities API).
+      </p>
     </div>
   </div>
 </div>
@@ -1623,6 +1936,43 @@
       document.querySelectorAll('.modal-overlay.open').forEach(el => closeModal(el.id));
     }
   });
+</script>
+<script>
+// ── Topic filter: tag each card by its title, then show/hide cards and empty sections ──
+(function () {
+  const TOPICS = {
+    'MMASH: Activity': 'health', 'Sleep, Overnight HRV': 'health', 'Visualize Your Exercise': 'health',
+    'Activity Detection': 'health', 'ECG & PPG': 'health', 'Sleep & Cardiac': 'health',
+    'Biomechanics Literature': 'sports', 'Expected Goals': 'sports', 'Training Planner': 'sports',
+    'Beat to Pace': 'sports', 'Team xG': 'sports', 'Super-Shoes': 'sports', 'Music BPM': 'sports',
+    'Banking Churn': 'business',
+    'Machine Learning, Visually': 'learn', 'Statistics, Visually': 'learn',
+  };
+  const cards = [...document.querySelectorAll('.card')];
+  cards.forEach(c => {
+    const t = (c.querySelector('.card-title') || {}).textContent || '';
+    const key = Object.keys(TOPICS).find(k => t.includes(k));
+    c.dataset.topic = key ? TOPICS[key] : 'other';
+  });
+  const btns = [...document.querySelectorAll('.tf-btn')];
+  btns.forEach(b => { const n = b.dataset.topic === 'all' ? cards.length : cards.filter(c => c.dataset.topic === b.dataset.topic).length;
+    b.insertAdjacentHTML('beforeend', `<span class="tf-n">${n}</span>`); });
+  const sections = ['projects', 'tools-projects', 'building'].map(id => document.getElementById(id)).filter(Boolean);
+  function apply(topic) {
+    btns.forEach(b => b.classList.toggle('on', b.dataset.topic === topic));
+    cards.forEach(c => c.classList.toggle('tf-hidden', topic !== 'all' && c.dataset.topic !== topic));
+    sections.forEach(sec => sec.classList.toggle('tf-hidden', !sec.querySelector('.card:not(.tf-hidden)')));
+    try { sessionStorage.setItem('topic', topic); } catch (e) {}
+  }
+  const nav = document.querySelector('nav'), bar = document.getElementById('topic-filter');
+  const setNavH = () => document.documentElement.style.setProperty('--nav-h', (nav.offsetHeight - 1) + 'px');
+  setNavH(); window.addEventListener('resize', setNavH);
+  btns.forEach(b => b.addEventListener('click', () => { apply(b.dataset.topic);
+    const first = document.querySelector('.card:not(.tf-hidden)');
+    if (first) window.scrollTo({ top: first.closest('section').offsetTop - (nav.offsetHeight + bar.offsetHeight + 8), behavior: 'smooth' }); }));
+  let saved = 'all'; try { saved = sessionStorage.getItem('topic') || 'all'; } catch (e) {}
+  apply(saved);
+})();
 </script>
 </body>
 </html>
