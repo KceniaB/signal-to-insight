@@ -523,6 +523,11 @@
     margin-bottom: 24px;
   }
 
+  .data-credit { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 0.78rem; line-height: 1.6; color: var(--muted); }
+  .data-credit a { color: var(--blue); text-decoration: none; }
+  .data-credit a:hover { text-decoration: underline; }
+
   .method-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -1051,7 +1056,7 @@
           dynamics, RMSSD-based HRV, and consulting-framed insights.
         </div>
         <div class="card-footer">
-          <span>Notebook 01 · PhysioNet</span>
+          <span>Notebook 01 · MMASH (PhysioNet, ODbL)</span>
           <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/01_mmash_exploration_v2.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
@@ -1385,7 +1390,7 @@
           Random Forest and SVM on MMASH accelerometry. LOSO cross-validation.
         </div>
         <div class="card-footer">
-          <span>Notebook 02</span>
+          <span>Notebook 02 · MMASH (PhysioNet, ODbL)</span>
           <a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub →</a>
         </div>
       </div>
@@ -1431,7 +1436,7 @@
           RMSSD-based HRV during sleep vs day, and across the night.
         </div>
         <div class="card-footer">
-          <span>Notebook 04 · MMASH (PhysioNet)</span>
+          <span>Notebook 04 · MMASH (PhysioNet, ODbL)</span>
           <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/04_sleep_hr_analysis.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
@@ -1599,7 +1604,7 @@
 <!-- FOOTER -->
 <footer>
   <p>© 2026 · Signal to Insight · MIT License</p>
-  <p>Dataset: <a href="https://physionet.org/content/mmash/1.0.0/" target="_blank" style="color:var(--blue);text-decoration:none">MMASH via PhysioNet ↗</a></p>
+  <p>Built with the help of Claude, Anthropic's AI assistant. Datasets are credited on each project.</p>
 </footer>
 
 <!-- ══ MODALS ══ -->
@@ -1637,6 +1642,11 @@
         <div class="method-item"><h4>HRV METRIC</h4><p>RMSSD computed over sliding windows</p></div>
         <div class="method-item"><h4>LABELS</h4><p>12 activity types (sleeping → vigorous activity)</p></div>
       </div>
+      <p class="data-credit">
+        Data: <a href="https://physionet.org/content/mmash/1.0.0/" target="_blank" rel="noopener">MMASH ↗</a>,
+        Rossi et al. (2020), <i>Multilevel Monitoring of Activity and Sleep in Healthy People</i> (v1.0.0), PhysioNet ·
+        Open Database License (ODbL) v1.0
+      </p>
     </div>
   </div>
 </div>
@@ -1672,6 +1682,11 @@
         <div class="method-item"><h4>SUPERVISED</h4><p>Random Forest (100 trees), SVM (RBF kernel)</p></div>
         <div class="method-item"><h4>EVALUATION</h4><p>F1 score, confusion matrix, feature importance</p></div>
       </div>
+      <p class="data-credit">
+        Data: <a href="https://physionet.org/content/mmash/1.0.0/" target="_blank" rel="noopener">MMASH ↗</a>,
+        Rossi et al. (2020), <i>Multilevel Monitoring of Activity and Sleep in Healthy People</i> (v1.0.0), PhysioNet ·
+        Open Database License (ODbL) v1.0
+      </p>
     </div>
   </div>
 </div>
@@ -1738,6 +1753,11 @@
         <div class="method-item"><h4>SLEEP VS DAY</h4><p>Paired Wilcoxon tests per participant</p></div>
         <div class="method-item"><h4>OVERNIGHT</h4><p>Profile by hours since sleep onset</p></div>
       </div>
+      <p class="data-credit">
+        Data: <a href="https://physionet.org/content/mmash/1.0.0/" target="_blank" rel="noopener">MMASH ↗</a>,
+        Rossi et al. (2020), <i>Multilevel Monitoring of Activity and Sleep in Healthy People</i> (v1.0.0), PhysioNet ·
+        Open Database License (ODbL) v1.0
+      </p>
     </div>
   </div>
 </div>
