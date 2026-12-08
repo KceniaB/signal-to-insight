@@ -260,7 +260,31 @@
   /* ── LIVE SHOT CHANCE WIDGET (World Cup 2022, StatsBomb Open Data) ── */
   .card.sc { grid-column: 1 / -1; cursor: default; }
   .card.sc:hover { transform: none; }
-  .sc-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+  .sc-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start;
+    grid-template-areas: "pitch side" "habits side"; }
+  .sc-pitch-wrap { grid-area: pitch; } .sc-side { grid-area: side; } .sc-habits { grid-area: habits; }
+  .sc-habits { margin: 4px 10px 18px 20px; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+  .sc-habits h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 8px; }
+  .sc-hab-cap { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--muted); line-height: 1.45; margin: 8px 0 5px; }
+  .sc-goal { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+  .sc-goal .net { fill: color-mix(in srgb, var(--muted) 7%, transparent); }
+  .sc-goal .frame { fill: none; stroke: var(--text); stroke-width: 0.09; stroke-linejoin: round; }
+  .sc-goal .ground { stroke: var(--border2); stroke-width: 0.04; }
+  .sc-goal .div { stroke: var(--muted); stroke-width: 0.025; stroke-dasharray: 0.12 0.1; opacity: 0.7; }
+  .sc-goal .gd { stroke: var(--bg); stroke-width: 0.03; }
+  .sc-goal .gd.o0 { fill: var(--green); } .sc-goal .gd.o1 { fill: var(--blue); }
+  .sc-thirds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-top: 6px; }
+  .sc-thirds .lab { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--muted); line-height: 1.35; }
+  .sc-thirds .v { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; color: var(--text); }
+  .sc-thirds .all, .sc-lanes .all { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--muted); }
+  .sc-lanes { display: grid; gap: 6px; }
+  .sc-lane { display: grid; grid-template-columns: 58px 1fr 92px; align-items: center; gap: 8px; }
+  .sc-lane .lab { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted); }
+  .sc-lane .track { position: relative; height: 12px; border-radius: 6px; background: var(--border); }
+  .sc-lane .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--purple); transition: width 0.3s ease; }
+  .sc-lane .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); opacity: 0.75; transition: left 0.3s ease; }
+  .sc-lane .v { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text); text-align: right; }
+  .sc-pitch .lane { stroke: var(--purple); stroke-width: 0.25; stroke-dasharray: 0.8 1.2; opacity: 0.45; }
   .sc-pitch-wrap { padding: 18px 10px 12px 20px; }
   .sc-pitch { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; border-radius: 8px; }
   .sc-pitch:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
@@ -319,7 +343,8 @@
   .sc-note a:hover { text-decoration: underline; }
   .sc-sb { height: 15px; vertical-align: -3px; background: #1c2128; border-radius: 3px; padding: 2px 4px; }   /* the logo is white */
   @media (max-width: 900px) {
-    .sc-grid { grid-template-columns: 1fr; }
+    .sc-grid { grid-template-columns: 1fr; grid-template-areas: "pitch" "side" "habits"; }
+    .sc-habits { margin: 0 16px 18px; }
     .sc-pitch-wrap { padding: 16px 16px 0; }
     .sc-side { padding: 14px 18px 18px; }
   }
@@ -1226,6 +1251,7 @@
               <rect class="ln" x="18" y="0" width="44" height="18"/>
               <rect class="ln" x="30" y="0" width="20" height="6"/>
               <path class="ln" d="M 32 18 A 10 10 0 0 0 48 18"/>
+              <line class="lane" x1="30" y1="0" x2="30" y2="42"/><line class="lane" x1="50" y1="0" x2="50" y2="42"/>
               <circle class="spot" cx="40" cy="12" r="0.4"/>
               <rect class="goal" x="36" y="-2" width="8" height="2"/>
               <circle class="near" id="sc-near" cx="40" cy="12" r="3"/>
@@ -1281,6 +1307,24 @@
               <span id="sc-model-note"></span>
               <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/09_xg_worldcup2022/shot_chance/build_shot_chance.py" target="_blank">How it's built →</a>
             </p>
+          </div>
+
+          <div class="sc-habits" id="sc-habits">
+            <h4>Team habits: <span id="sc-hab-team">the team</span> vs all teams</h4>
+            <div class="sc-hab-cap">Where its shots on target crossed the goal line, as the shooter sees it (<span id="sc-hab-n">0</span> shots: goals and saves)</div>
+            <svg class="sc-goal" viewBox="-0.5 -0.45 9 3.35" role="img" aria-label="Goal mouth with the team's shots on target">
+              <rect class="net" x="0" y="0" width="8" height="2.67"/>
+              <line class="div" x1="2.667" y1="0" x2="2.667" y2="2.67"/><line class="div" x1="5.333" y1="0" x2="5.333" y2="2.67"/>
+              <line class="div" x1="0" y1="1.335" x2="8" y2="1.335"/>
+              <line class="ground" x1="-0.5" y1="2.67" x2="8.5" y2="2.67"/>
+              <g id="sc-goal-dots"></g>
+              <path class="frame" d="M 0 2.67 L 0 0 L 8 0 L 8 2.67"/>
+            </svg>
+            <div class="sc-thirds" id="sc-thirds"></div>
+            <div class="sc-hab-cap" id="sc-high"></div>
+            <div class="sc-hab-cap">Where its open-play shots were taken from (dashed lines on the pitch; centre = six-yard-box width)</div>
+            <div class="sc-lanes" id="sc-lanes"></div>
+            <p class="sc-why" id="sc-hab-note"></p>
           </div>
         </div>
       </div>
@@ -2217,7 +2261,34 @@
     head = h; $('sc-foot').setAttribute('aria-pressed', String(!h)); $('sc-head').setAttribute('aria-pressed', String(!!h));
     drawHeat(); drawShots(); update();
   }
-  function setTeam(ti) { team = ti; drawShots(); teamText(); update(); }
+  // team habits: where shots on target went in the goal, and which lane shots came from (vs all teams)
+  function habits() {
+    const name = D.teams[team], A = D.habits_all, mine = D.shots.filter(s => s[4] === team);
+    const ot = mine.filter(s => s[8] != null), pc = (a, n) => n ? Math.round(100 * a / n) + '%' : '–';
+    $('sc-hab-team').textContent = name; $('sc-hab-n').textContent = ot.length;
+    const g = $('sc-goal-dots'), third = [0, 0, 0]; let high = 0; g.textContent = '';
+    ot.forEach(s => {                       // goal mouth drawn as the shooter sees it: end y 36→44 left to right, height 0→2.67 yards
+      third[s[8] < 36 + 8 / 3 ? 0 : s[8] > 44 - 8 / 3 ? 2 : 1]++; if (s[9] >= 2.67 / 2) high++;
+      const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'gd o' + (s[2] === 0 ? 0 : 1));
+      c.setAttribute('cx', clamp(s[8] - 36, 0.12, 7.88)); c.setAttribute('cy', clamp(2.67 - s[9], 0.12, 2.55)); c.setAttribute('r', 0.15);
+      const t = document.createElementNS(NS, 'title'); t.textContent = shotLabel(s); c.appendChild(t); g.appendChild(c);
+    });
+    const labs = [['Left', "keeper's right"], ['Middle', 'near the keeper'], ['Right', "keeper's left"]];
+    $('sc-thirds').innerHTML = labs.map(([l, k], i) => `<div><div class="lab">${l}<br>(${k})</div><div class="v">${pc(third[i], ot.length)}</div>
+      <div class="all">all teams ${pc(A.thirds[i], A.on_target)}</div></div>`).join('');
+    $('sc-high').textContent = `Green = goal, blue = saved. Top half of the goal: ${pc(high, ot.length)} of ${name}'s shots on target (all teams ${pc(A.high, A.on_target)}).`;
+    const lane = [0, 0, 0]; mine.forEach(s => lane[s[1] < 30 ? 0 : s[1] > 50 ? 2 : 1]++);
+    const allN = A.lanes.reduce((a, b) => a + b, 0);
+    $('sc-lanes').innerHTML = ['Left', 'Centre', 'Right'].map((l, i) => {
+      const v = mine.length ? 100 * lane[i] / mine.length : 0, w = 100 * A.lanes[i] / allN;
+      return `<div class="sc-lane"><span class="lab">${l}</span><span class="track"><span class="fill" style="width:${v}%"></span>
+        <span class="tick" style="left:calc(${w}% - 1px)" title="all teams ${Math.round(w)}%"></span></span>
+        <span class="v">${Math.round(v)}% <span class="all">(all ${Math.round(w)}%)</span></span></div>`;
+    }).join('');
+    $('sc-hab-note').textContent = `Purple bar = ${name}, thin line = all teams. Based on ${mine.length} open-play shots and ${ot.length} shots on target,
+      so differences of 10 to 20 points can easily be luck.`;
+  }
+  function setTeam(ti) { team = ti; drawShots(); teamText(); habits(); update(); }
 
   function init() {
     D = window.SHOT_CHANCE; if (!D) return;

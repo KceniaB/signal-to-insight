@@ -22,6 +22,10 @@ What it does
    (b) a simulation test of the over-dispersion of goals around expected goals.
 6. Exports every shot with its team, so the browser can show a team's own record near any
    spot (blended with the all-team model; see the widget code in index.html).
+7. Team habits: where each team shoots from (left / centre / right lane) and where its shots on
+   target (goals + saves) crossed the goal line (left / middle / right third, low / high half).
+   StatsBomb's y axis runs from the attacker's left (0) to right (80), checked against the average
+   position of left and right backs; so "left" here is the shooter's left = the keeper's right.
 
 Run:  python build_shot_chance.py            (writes shot_chance_data.js next to this file)
 """
@@ -68,6 +72,7 @@ def shots_of(m):
         rows.append(dict(match_id=m["match_id"], period=e["period"], minute=e["minute"],
                          team=e["team"]["name"], player_id=e["player"]["id"],
                          x=e["location"][0], y=e["location"][1],
+                         end_y=s["end_location"][1], end_z=(s["end_location"][2] if len(s["end_location"]) > 2 else None),
                          body_part=s["body_part"]["name"], shot_type=s["type"]["name"],
                          outcome=s["outcome"]["name"], sb_xg=s.get("statsbomb_xg")))
     return rows
@@ -150,7 +155,18 @@ def spread_test(col, n_sim=5000, seed=0):
 _, player_test = spread_test("player_id")
 team_g, team_test = spread_test("team")
 
-# ── 5. Export for the browser ────────────────────────────────────────────────
+# ── 5. Team habits (shooting lanes and where shots on target went) ──────────
+ON_TARGET = {"Goal", "Saved", "Saved to Post"}
+d["lane"] = np.select([d.y < 30, d.y > 50], [0, 2], 1)                 # 0 left · 1 centre · 2 right (six-yard-box width)
+ot = d[d.outcome.isin(ON_TARGET) & d.end_z.notna()].copy()
+ot["third"] = np.select([ot.end_y < 36 + 8 / 3, ot.end_y > 44 - 8 / 3], [0, 2], 1)
+ot["high"] = (ot.end_z >= 2.67 / 2).astype(int)                         # goal is 8 x 2.67 yards
+habits_all = {"lanes": np.bincount(d.lane, minlength=3).tolist(), "thirds": np.bincount(ot.third, minlength=3).tolist(),
+              "high": int(ot.high.sum()), "on_target": int(len(ot))}
+print("all teams: lanes L/C/R", habits_all["lanes"], "| on target", len(ot), "thirds L/M/R", habits_all["thirds"],
+      f"| high {ot.high.mean():.0%}")
+
+# ── 6. Export for the browser ────────────────────────────────────────────────
 OUT = {"Goal": 0, "Saved": 1, "Saved to Post": 1, "Saved Off Target": 1,
        "Off T": 2, "Wayward": 2, "Post": 2, "Blocked": 3}   # 0 goal · 1 saved by keeper · 2 missed · 3 blocked
 teams = sorted(d.team.unique())
@@ -161,14 +177,18 @@ data = {
     "model": {"coef": coef, "features": "distance (m), goal-mouth angle (rad), header (0/1)",
               "n_shots": int(len(d)), "n_goals": int(d.goal.sum()), "cv": metrics},
     "team_test": team_test,
+    "habits_all": habits_all,
     "player_test": player_test,
     "teams": teams,
     # per team: open-play shots, goals, model-expected goals
     "team_totals": [[int(team_g.loc[t, "n"]), int(team_g.loc[t, "G"]), round(float(team_g.loc[t, "E"]), 2)] for t in teams],
     "matches": [[m["home_team"]["home_team_name"], m["away_team"]["away_team_name"], m["competition_stage"]["name"]] for m in matches],
-    # one row per shot: x, y (yards), outcome code, header, team index, match index, minute, model chance x1000
+    # one row per shot: x, y (yards), outcome code, header, team index, match index, minute, model chance x1000,
+    # and for shots on target: where the ball crossed the goal line (end y, end z in yards), else null
     "shots": [[round(r.x, 1), round(r.y, 1), OUT[r.outcome], int(r.head), tidx[r.team], midx[r.match_id],
-               int(r.minute), int(round(r.xg * 1000))] for r in d.itertuples()],
+               int(r.minute), int(round(r.xg * 1000)),
+               *((round(r.end_y, 2), round(r.end_z, 2)) if (r.outcome in ON_TARGET and pd.notna(r.end_z)) else (None, None))]
+              for r in d.itertuples()],
 }
 missing = set(d.outcome) - set(OUT)
 assert not missing, missing
