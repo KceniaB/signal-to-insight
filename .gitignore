@@ -25,3 +25,6 @@ venv/
 
 # Spotify / API token caches (never commit)
 .cache
+
+# StatsBomb download cache for the Shot Chance build script
+notebooks/09_xg_worldcup2022/shot_chance/_statsbomb_cache/

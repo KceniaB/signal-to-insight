@@ -257,6 +257,77 @@
     .pw-stat .v { font-size: 0.95rem; }
   }
 
+  /* ── LIVE SHOT CHANCE WIDGET (World Cup 2022, StatsBomb Open Data) ── */
+  .card.sc { grid-column: 1 / -1; cursor: default; }
+  .card.sc:hover { transform: none; }
+  .sc-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+  .sc-pitch-wrap { padding: 18px 10px 12px 20px; }
+  .sc-pitch { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; border-radius: 8px; }
+  .sc-pitch:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .sc-pitch .turf { fill: color-mix(in srgb, var(--green) 4%, var(--bg)); }
+  .sc-pitch .ln { fill: none; stroke: var(--border2); stroke-width: 0.35; }
+  .sc-pitch .goal { fill: none; stroke: var(--text); stroke-opacity: 0.7; stroke-width: 0.6; }
+  .sc-pitch .spot { fill: var(--border2); }
+  .sc-pitch .ray { stroke: var(--text); stroke-opacity: 0.45; stroke-width: 0.3; stroke-dasharray: 0.8 0.8; }
+  .sc-pitch .ball { fill: var(--text); stroke: var(--bg); stroke-width: 0.45; }
+  .sc-pitch .ball-glow { fill: var(--text); opacity: 0.14; }
+  .sc-pitch .near { fill: none; stroke: var(--purple); stroke-width: 0.35; stroke-dasharray: 1 0.8; opacity: 0.8; }
+  .sc-pitch .shot { stroke: var(--bg); stroke-width: 0.3; cursor: pointer; }
+  .sc-pitch .shot.o0 { fill: var(--green); }
+  .sc-pitch .shot.o1 { fill: var(--blue); }
+  .sc-pitch .shot.o2 { fill: var(--muted); }
+  .sc-pitch .shot.o3 { fill: var(--orange); }
+  .sc-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem; color: var(--muted); }
+  .sc-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+  .sc-legend .heat { border-radius: 2px; width: 14px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--green) 55%, transparent)); }
+  .o0-bg { background: var(--green); } .o1-bg { background: var(--blue); } .o2-bg { background: var(--muted); } .o3-bg { background: var(--orange); }
+  .sc-side { padding: 20px 22px 18px 14px; min-width: 0; }
+  .sc-side .card-title { margin-bottom: 4px; }
+  .sc-lead { font-size: 0.86rem; color: var(--muted); line-height: 1.55; margin-bottom: 12px; }
+  .sc-controls { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+  .sc-controls label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--muted);
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 3px; }
+  .sc-controls select { width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; padding: 7px 8px; border-radius: 8px;
+    border: 1px solid var(--border2); background: var(--bg); color: var(--text); }
+  .sc-body { display: inline-flex; margin-top: 10px; border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; }
+  .sc-body button { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 6px 12px; border: 0; cursor: pointer;
+    background: transparent; color: var(--muted); }
+  .sc-body button[aria-pressed=true] { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--text); }
+  .sc-out { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .sc-pct { font-family: 'JetBrains Mono', monospace; font-size: 2.3rem; font-weight: 700; color: var(--green); line-height: 1; }
+  .sc-pct-l { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--muted); }
+  .sc-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+  .sc-box { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; background: var(--bg); margin-top: 12px; }
+  .sc-box h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 400; color: var(--muted); margin-bottom: 7px; line-height: 1.45; }
+  .sc-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--border); }
+  .sc-bar span { display: block; height: 100%; transition: width 0.25s ease; }
+  .sc-counts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px 8px; margin-top: 7px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted); }
+  .sc-counts b { color: var(--text); font-weight: 700; }
+  .sc-counts i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+  .sc-controls.one { grid-template-columns: 1fr; max-width: 300px; }
+  .sc-avg { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  .sc-avg b { color: var(--text); }
+  .sc-pitch .shot.other { opacity: 0.22; }
+  .sc-legend .ring { width: 10px; height: 10px; border: 1px dashed var(--purple); background: none; }
+  .sc-player { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
+  .sc-player .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .sc-why { font-size: 0.74rem; color: var(--muted); line-height: 1.55; margin-top: 6px; }
+  .sc-note { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 0.68rem; line-height: 1.55; color: var(--muted); }
+  .sc-note a { color: var(--blue); text-decoration: none; }
+  .sc-note a:hover { text-decoration: underline; }
+  .sc-sb { height: 15px; vertical-align: -3px; background: #1c2128; border-radius: 3px; padding: 2px 4px; }   /* the logo is white */
+  @media (max-width: 900px) {
+    .sc-grid { grid-template-columns: 1fr; }
+    .sc-pitch-wrap { padding: 16px 16px 0; }
+    .sc-side { padding: 14px 18px 18px; }
+  }
+  @media (max-width: 420px) {
+    .sc-controls { grid-template-columns: 1fr; }
+    .sc-counts { grid-template-columns: repeat(2, auto); }
+  }
+
   /* ── NAV ── */
   nav {
     position: fixed;
@@ -355,7 +426,9 @@
   }
   /* nav: keep links on one line; hide them where they would wrap (logo + theme button remain) */
   .nav-links a, .nav-logo { white-space: nowrap; }
-  @media (max-width: 1100px) { .nav-links { gap: 18px; } }
+  /* 7 nav links: tighten, then drop the two least-used links, before the 960px cut-off */
+  @media (max-width: 1300px) { .nav-links { gap: 18px; } .nav-links a { letter-spacing: 0.03em; } }
+  @media (max-width: 1180px) { .nav-links .nav-opt { display: none; } }
   @media (max-width: 960px)  { .nav-links { display: none; } }
 
   /* ── WHY SO MANY TOPICS ── */
@@ -769,9 +842,10 @@
   <ul class="nav-links">
     <li><a href="#projects">Projects</a></li>
     <li><a href="#tools-projects">Interactive Tools</a></li>
+    <li><a href="#learning">Learning</a></li>
     <li><a href="#building">Project Building</a></li>
-    <li><a href="#pipeline">Pipeline</a></li>
-    <li><a href="#tools">Tools</a></li>
+    <li class="nav-opt"><a href="#pipeline">Pipeline</a></li>
+    <li class="nav-opt"><a href="#tools">Tools</a></li>
     <li><a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub ↗</a></li>
   </ul>
   <button onclick="(function(){var r=document.documentElement,l=r.getAttribute('data-theme')==='light';r.setAttribute('data-theme',l?'dark':'light');this.textContent=l?'🌙':'☀️';localStorage.setItem('theme',l?'dark':'light')}).call(this)" style="width:36px;height:36px;border-radius:8px;background:var(--surface);border:1px solid var(--border2);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;color:var(--muted)">🌙</button>
@@ -976,7 +1050,7 @@
       <div class="stat-label">Live Projects</div>
     </div>
     <div class="stat">
-      <div class="stat-val" style="color:var(--purple)">6</div>
+      <div class="stat-val" style="color:var(--purple)">5</div>
       <div class="stat-label">Interactive Tools</div>
     </div>
     <div class="stat">
@@ -1139,6 +1213,78 @@
     <h2>Interactive Tools</h2>
 
     <div class="projects-grid">
+      <!-- LIVE: Shot Chance, World Cup 2022 (StatsBomb Open Data). Data + model: notebooks/09_xg_worldcup2022/shot_chance/ -->
+      <div class="card sc fade-in" id="shot-chance">
+        <div class="sc-grid">
+          <div class="sc-pitch-wrap">
+            <svg class="sc-pitch" id="sc-pitch" viewBox="-2 -4 84 47" tabindex="0" role="img"
+                 aria-labelledby="sc-pitch-title" aria-describedby="sc-pct-wrap">
+              <title id="sc-pitch-title">The last 42 yards of a football pitch in front of the goal. Tap or click a spot to see the chance a shot from there is a goal. Arrow keys move the ball.</title>
+              <rect class="turf" x="0" y="0" width="80" height="42"/>
+              <image id="sc-heat" x="0" y="0" width="80" height="42" preserveAspectRatio="none"/>
+              <path class="ln" d="M 0 42 L 0 0 L 80 0 L 80 42"/>
+              <rect class="ln" x="18" y="0" width="44" height="18"/>
+              <rect class="ln" x="30" y="0" width="20" height="6"/>
+              <path class="ln" d="M 32 18 A 10 10 0 0 0 48 18"/>
+              <circle class="spot" cx="40" cy="12" r="0.4"/>
+              <rect class="goal" x="36" y="-2" width="8" height="2"/>
+              <circle class="near" id="sc-near" cx="40" cy="12" r="3"/>
+              <line class="ray" id="sc-ray1" x1="40" y1="12" x2="36" y2="0"/>
+              <line class="ray" id="sc-ray2" x1="40" y1="12" x2="44" y2="0"/>
+              <g id="sc-shots"></g>
+              <circle class="ball-glow" id="sc-glow" cx="40" cy="12" r="2.2"/>
+              <circle class="ball" id="sc-ball" cx="40" cy="12" r="1.1"/>
+            </svg>
+            <div class="sc-legend" aria-hidden="true">
+              <span><i class="heat"></i>chance, all teams</span><span><i class="ring"></i>"near here" (5 m)</span>
+              <span>dots = <b id="sc-leg-team">the team</b>'s real shots:</span>
+              <span><i class="o0-bg"></i>goal</span><span><i class="o1-bg"></i>saved by keeper</span>
+              <span><i class="o2-bg"></i>missed</span><span><i class="o3-bg"></i>blocked</span>
+            </div>
+          </div>
+
+          <div class="sc-side">
+            <div class="pw-head"><span class="pw-live">LIVE · TAP THE PITCH</span><span>World Cup 2022</span></div>
+            <div class="card-title">Shot Chance: World Cup 2022</div>
+            <p class="sc-lead">Pick a national team, then tap anywhere on the pitch: how often did that team's shots from there
+              end up in the net, compared with all 32 teams?</p>
+
+            <div class="sc-controls one">
+              <div><label for="sc-team">National team</label><select id="sc-team"></select></div>
+            </div>
+            <div class="sc-body" role="group" aria-label="Body part">
+              <button type="button" id="sc-foot" aria-pressed="true">⚽ Foot</button>
+              <button type="button" id="sc-head" aria-pressed="false">🗣️ Header</button>
+            </div>
+
+            <div id="sc-pct-wrap" aria-live="polite">
+              <div class="sc-out"><span class="sc-pct" id="sc-pct">–</span><span class="sc-pct-l" id="sc-pct-l">chance of a goal</span></div>
+              <div class="sc-avg">All 32 teams: <b id="sc-avg">–</b> (model)</div>
+              <div class="sc-sub" id="sc-sub">Loading the World Cup shots…</div>
+            </div>
+
+            <div class="sc-box">
+              <h4 id="sc-near-h">What happened to the closest real shots</h4>
+              <div class="sc-bar" id="sc-bar" aria-hidden="true"><span class="o0-bg"></span><span class="o1-bg"></span><span class="o2-bg"></span><span class="o3-bg"></span></div>
+              <div class="sc-counts" id="sc-counts"></div>
+              <p class="sc-why" id="sc-how"></p>
+            </div>
+
+            <div class="sc-box">
+              <div class="sc-player" id="sc-team-line"></div>
+              <p class="sc-why" id="sc-why"></p>
+            </div>
+
+            <p class="sc-note" id="sc-note">
+              Data: <img class="sc-sb" src="notebooks/09_xg_worldcup2022/09_figures/statsbomb_logo.svg" alt="StatsBomb"> Open Data,
+              FIFA World Cup 2022 (64 matches), used under the StatsBomb Public Data User Agreement.
+              <span id="sc-model-note"></span>
+              <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/09_xg_worldcup2022/shot_chance/build_shot_chance.py" target="_blank">How it's built →</a>
+            </p>
+          </div>
+        </div>
+      </div>
+
       <!-- Card 8 -->
       <div class="card fade-in">
         <img class="card-img img-dark" loading="lazy"
@@ -1316,8 +1462,19 @@
 
         </div>
       </div>
+    </div>
+</section>
 
+<!-- LEARNING -->
+<section id="learning">
+  <div class="section-label">// 03 — learning</div>
+  <h2>Learning</h2>
+  <p class="section-desc">
+    Visual, interactive explainers of the statistics and machine learning behind the projects above,
+    each with plots you can play with, plus a small memory gym to try on yourself.
+  </p>
 
+    <div class="projects-grid">
       <!-- Card: Machine Learning, Visually -->
       <div class="card fade-in">
         <img class="card-img img-dark" src="figures/learn_ml.png" alt="Machine learning explainer — classification boundary">
@@ -1354,12 +1511,31 @@
           </div>
         </div>
       </div>
+      <!-- Card: Memory Gym -->
+      <div class="card fade-in">
+        <img class="card-img img-dark" src="figures/learn_memory.png" alt="Memory Gym: draw it vs write it" loading="lazy">
+        <img class="card-img img-light" src="figures/learn_memory_light.png" alt="Memory Gym: draw it vs write it" loading="lazy">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="badge badge-blue">Learn</span>
+            <span class="badge badge-green">Memory</span>
+            <span class="badge badge-red">Interactive</span>
+          </div>
+          <div class="card-title">Memory Gym</div>
+          <div class="card-desc">Three memory games: drawing vs writing words (Wammes et al., 2016), quizzing yourself vs re-reading with a
+            next-day test (Roediger &amp; Karpicke, 2006), and an object-memory workout with adjustable difficulty and your own score record.</div>
+          <div class="card-footer">
+            <span>Interactive Games</span>
+            <a href="learn/memory_gym.html" target="_blank">Open →</a>
+          </div>
+        </div>
+      </div>
     </div>
 </section>
 
 <!-- PROJECT BUILDING -->
 <section id="building">
-  <div class="section-label">// 03 — in progress</div>
+  <div class="section-label">// 04 — in progress</div>
   <h2>Project Building</h2>
   <p class="section-desc">
     Work in progress — notebooks being refined, validated, and prepared for the portfolio.
@@ -1516,7 +1692,7 @@
 
 <!-- PIPELINE -->
 <section id="pipeline">
-  <div class="section-label">// 04 — methodology</div>
+  <div class="section-label">// 05 — methodology</div>
   <h2>Analysis Pipeline</h2>
   <p class="section-desc">
     A reproducible end-to-end workflow from raw sensor data to
@@ -1578,7 +1754,7 @@
 
 <!-- TOOLS -->
 <section id="tools">
-  <div class="section-label">// 05 — stack</div>
+  <div class="section-label">// 06 — stack</div>
   <h2>Tools & Libraries</h2>
   <p class="section-desc">Open-source Python stack built for reproducible biomedical signal processing.</p>
   <div class="tools-grid fade-in">
@@ -1938,15 +2114,175 @@
   });
 </script>
 <script>
+// ── LIVE Shot Chance by national team: a small logistic-regression xG model (all teams) + each team's real World Cup 2022 shots ──
+// Data and model come from notebooks/09_xg_worldcup2022/shot_chance/build_shot_chance.py (loaded when the card comes into view).
+(function () {
+  const root = document.getElementById('shot-chance');
+  if (!root) return;
+  const SRC = 'notebooks/09_xg_worldcup2022/shot_chance/shot_chance_data.js';
+  const $ = id => document.getElementById(id);
+  const svg = $('sc-pitch'), NS = 'http://www.w3.org/2000/svg';
+  const YD = 0.9144, DEPTH = 42;                               // StatsBomb units are yards; yards shown from goal
+  const NEAR_M = 5, PRIOR = 4;     // 'near here' radius in metres; the all-team chance counts as this many average shots
+  const OUT = ['goal', 'saved by keeper', 'missed', 'blocked'];
+  let D, coef, ball = { x: 108, y: 40 }, head = 0, team = 0;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // StatsBomb coordinates (x: 0→120 towards the goal, y: 0→80) → pitch drawing with the goal at the top
+  const toSvg = (x, y) => [y, 120 - x];
+  function geom(x, y) {
+    const dx = 120 - x;
+    return { dist: Math.hypot(dx, y - 40) * YD, angle: Math.abs(Math.atan2(44 - y, dx) - Math.atan2(36 - y, dx)) };
+  }
+  function chance(x, y, h) {
+    const g = geom(x, y), z = coef.intercept + coef.dist_m * g.dist + coef.angle * g.angle + coef.head * h;
+    return 1 / (1 + Math.exp(-z));
+  }
+  function rgb(css) {
+    const v = css.trim(), m = v.match(/^#([0-9a-f]{6})$/i);
+    if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+    const n = v.match(/\d+/g); return n ? n.slice(0, 3).map(Number) : [63, 185, 80];
+  }
+
+  // shading: the model's chance for every spot (2 pixels per yard)
+  function drawHeat() {
+    const S = 2, W = 80 * S, H = DEPTH * S, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d'), img = ctx.createImageData(W, H);
+    const [r, g, b] = rgb(getComputedStyle(document.documentElement).getPropertyValue('--green'));
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const p = chance(120 - (j + 0.5) / S, (i + 0.5) / S, head), k = 4 * (j * W + i);
+      img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b;
+      img.data[k + 3] = Math.round(255 * 0.6 * Math.min(1, Math.pow(p / 0.45, 0.6)));
+    }
+    ctx.putImageData(img, 0, 0);
+    $('sc-heat').setAttribute('href', c.toDataURL());
+  }
+
+  function shotLabel(s) {
+    const tm = D.teams[s[4]], m = D.matches[s[5]], opp = m[0] === tm ? m[1] : m[0];
+    return `vs ${opp} (${m[2]}), ${s[6]}' · ${OUT[s[2]]}${s[3] ? ' · header' : ''} · model chance ${Math.round(s[7] / 10)}%`;
+  }
+  function drawShots() {
+    const g = $('sc-shots'); g.textContent = '';
+    D.shots.map((s, i) => [s, i]).filter(([s]) => s[4] === team && s[0] >= 120 - DEPTH)   // 2 of 1,382 shots were from further out
+      .sort((a, b) => (a[0][2] === 0) - (b[0][2] === 0))          // goals drawn last, on top
+      .forEach(([s, i]) => {
+        const [cx, cy] = toSvg(s[0], s[1]), el = document.createElementNS(NS, 'circle');
+        el.setAttribute('class', 'shot o' + s[2] + (s[3] !== head ? ' other' : ''));   // other body part: faded
+        el.setAttribute('cx', cx); el.setAttribute('cy', cy); el.setAttribute('r', s[2] === 0 ? 1.3 : 0.95);
+        el.dataset.i = i;
+        const t = document.createElementNS(NS, 'title'); t.textContent = shotLabel(s); el.appendChild(t);
+        g.appendChild(el);
+      });
+  }
+  function teamText() {
+    const [n, g, e] = D.team_totals[team], F = D.team_test, name = D.teams[team];
+    $('sc-leg-team').textContent = name;
+    $('sc-team-line').innerHTML = `<b>${esc(name)}</b>: <span class="num">${n}</span> open-play shots, <span class="num">${g}</span> goal${g === 1 ? '' : 's'},
+      <span class="num">${e.toFixed(1)}</span> expected by the model.`;
+    const d = g - e, verdict = d >= 1 ? 'More goals than expected.' : d <= -1 ? 'Fewer goals than expected.' : 'About as many goals as expected.';
+    const hint = F.p_spread < 0.05 ? 'a clear sign' : F.p_spread < 0.2 ? 'only a weak hint' : 'no sign';
+    $('sc-why').textContent = `${verdict} Skill or luck? Across the 32 teams there is ${hint} that some finished better than luck alone
+      would give (simulation test, p = ${F.p_spread.toFixed(2)}). With about ${Math.round(F.median_shots)} open-play shots per team, luck plays a big part,
+      so read team differences with care.`;
+  }
+
+  function update() {
+    const pAll = chance(ball.x, ball.y, head), g = geom(ball.x, ball.y), [bx, by] = toSvg(ball.x, ball.y);
+    ['sc-ball', 'sc-glow', 'sc-near'].forEach(id => { $(id).setAttribute('cx', bx); $(id).setAttribute('cy', by); });
+    [['sc-ray1', 36], ['sc-ray2', 44]].forEach(([id, px]) => { const l = $(id);
+      l.setAttribute('x1', bx); l.setAttribute('y1', by); l.setAttribute('x2', px); l.setAttribute('y2', 0); });
+
+    // the team's own shots (same body part) within NEAR_M metres, blended with the all-team chance
+    const near = D.shots.filter(s => s[4] === team && s[3] === head && Math.hypot(s[0] - ball.x, s[1] - ball.y) * YD <= NEAR_M);
+    const cnt = [0, 0, 0, 0]; near.forEach(s => cnt[s[2]]++);
+    const n = near.length, goals = cnt[0], p = (goals + PRIOR * pAll) / (n + PRIOR);
+    const name = D.teams[team], kind = head ? 'headers' : 'shots with the foot';
+    const pct = v => v < 0.01 ? '<1%' : Math.round(v * 100) + '%';
+    $('sc-pct').textContent = pct(p); $('sc-pct-l').textContent = `${name} from here`;
+    $('sc-avg').textContent = pct(pAll);
+    const often = p < 0.01 ? 'fewer than 1 in 100' : p >= 0.5 ? `about ${Math.round(p * 10)} in 10` : `about 1 in ${Math.max(2, Math.round(1 / p))}`;
+    $('sc-sub').textContent = `${often} · ${g.dist.toFixed(1)} m from goal · ${head ? 'header' : 'shot with the foot'}`;
+    $('sc-near').setAttribute('r', NEAR_M / YD);
+    $('sc-near-h').textContent = `${name}'s ${kind} within ${NEAR_M} m of the ball (dashed circle): ${n}`;
+    [...$('sc-bar').children].forEach((el, i) => { el.style.width = (n ? 100 * cnt[i] / n : 0) + '%'; });
+    $('sc-counts').innerHTML = cnt.map((c, i) => `<span><i class="o${i}-bg"></i><b>${c}</b> ${OUT[i]}</span>`).join('');
+    $('sc-how').textContent = n
+      ? `${name} scored ${goals} of ${n} here. Their % mixes that with the all-team chance (counted as ${PRIOR} average shots), so a handful of shots can't swing it too far.`
+      : `${name} took no ${kind} within ${NEAR_M} m of here, so their chance is the all-team one.`;
+  }
+
+  function setHead(h) {
+    head = h; $('sc-foot').setAttribute('aria-pressed', String(!h)); $('sc-head').setAttribute('aria-pressed', String(!!h));
+    drawHeat(); drawShots(); update();
+  }
+  function setTeam(ti) { team = ti; drawShots(); teamText(); update(); }
+
+  function init() {
+    D = window.SHOT_CHANCE; if (!D) return;
+    coef = D.model.coef;
+    const ts = $('sc-team');
+    ts.innerHTML = D.teams.map((t, i) => `<option value="${i}">${esc(t)}</option>`).join('');
+    ts.value = String(Math.max(0, D.teams.indexOf('Argentina')));
+    ts.addEventListener('change', () => setTeam(+ts.value));
+    $('sc-foot').addEventListener('click', () => setHead(0));
+    $('sc-head').addEventListener('click', () => setHead(1));
+    const M = D.model, cv = M.cv;
+    $('sc-model-note').textContent = `Model (all teams): logistic regression on distance, angle to the goal mouth and foot vs header, fitted to
+      ${M.n_shots.toLocaleString('en')} open-play shots (penalties, free kicks and corners left out). Cross-validated AUC
+      ${cv.model.auc.toFixed(2)}; StatsBomb's own xG scores ${cv.statsbomb.auc.toFixed(2)} on the same shots.`;
+
+    function moveTo(e) {
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      ball = { x: 120 - clamp(q.y, 0.4, DEPTH), y: clamp(q.x, 0, 80) }; update();
+    }
+    let drag = false;
+    svg.addEventListener('pointerdown', e => {
+      const t = e.target;
+      if (t.classList && t.classList.contains('shot')) {               // tap one of the team's real shots
+        const s = D.shots[+t.dataset.i]; ball = { x: Math.min(s[0], 119.6), y: s[1] };
+        if (s[3] !== head) setHead(s[3]); else update(); return;
+      }
+      drag = true; moveTo(e);
+    });
+    svg.addEventListener('pointermove', e => { if (drag && e.buttons) moveTo(e); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => svg.addEventListener(t, () => { drag = false; }));
+    svg.addEventListener('keydown', e => {
+      const step = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      if (!step) return; e.preventDefault();
+      ball = { x: clamp(ball.x + step[0], 120 - DEPTH, 119.6), y: clamp(ball.y + step[1], 0, 80) }; update();
+    });
+    new MutationObserver(drawHeat).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    drawHeat(); setTeam(+ts.value);
+  }
+
+  let loading = false;
+  function load() {
+    if (loading) return; loading = true;
+    const s = document.createElement('script'); s.src = SRC; s.onload = init;
+    s.onerror = () => { $('sc-sub').textContent = 'Could not load the shot data. Please refresh the page.'; };
+    document.head.appendChild(s);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '400px' }).observe(root);
+  } else load();
+})();
+</script>
+<script>
 // ── Topic filter: tag each card by its title, then show/hide cards and empty sections ──
 (function () {
   const TOPICS = {
+    'Shot Chance': 'sports',
     'MMASH: Activity': 'health', 'Sleep, Overnight HRV': 'health', 'Visualize Your Exercise': 'health',
     'Activity Detection': 'health', 'ECG & PPG': 'health', 'Sleep & Cardiac': 'health',
     'Biomechanics Literature': 'sports', 'Expected Goals': 'sports', 'Training Planner': 'sports',
     'Beat to Pace': 'sports', 'Team xG': 'sports', 'Super-Shoes': 'sports', 'Music BPM': 'sports',
     'Banking Churn': 'business',
-    'Machine Learning, Visually': 'learn', 'Statistics, Visually': 'learn',
+    'Machine Learning, Visually': 'learn', 'Statistics, Visually': 'learn', 'Memory Gym': 'learn',
   };
   const cards = [...document.querySelectorAll('.card')];
   cards.forEach(c => {
@@ -1957,7 +2293,7 @@
   const btns = [...document.querySelectorAll('.tf-btn')];
   btns.forEach(b => { const n = b.dataset.topic === 'all' ? cards.length : cards.filter(c => c.dataset.topic === b.dataset.topic).length;
     b.insertAdjacentHTML('beforeend', `<span class="tf-n">${n}</span>`); });
-  const sections = ['projects', 'tools-projects', 'building'].map(id => document.getElementById(id)).filter(Boolean);
+  const sections = ['projects', 'tools-projects', 'learning', 'building'].map(id => document.getElementById(id)).filter(Boolean);
   function apply(topic) {
     btns.forEach(b => b.classList.toggle('on', b.dataset.topic === topic));
     cards.forEach(c => c.classList.toggle('tf-hidden', topic !== 'all' && c.dataset.topic !== topic));

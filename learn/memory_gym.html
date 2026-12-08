@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Gym · Signal to Insight</title>
+<meta name="description" content="Three memory games: drawing vs writing, testing yourself vs re-reading, and an object-memory workout with your own score record.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="learn.css">
+<script src="common.js"></script>
+<style>
+  .stage[hidden] { display: none; }
+  .bigword { font-size: clamp(2rem, 7vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; text-align: center; margin: 4px 0 2px; }
+  .task { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
+    padding: 4px 12px; border-radius: 20px; border: 1px solid currentColor; }
+  .task.draw { color: var(--purple); } .task.write { color: var(--blue); }
+  .trial-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .hint { font-size: 0.88rem; color: var(--muted); text-align: center; margin-bottom: 10px; }
+  .timebar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 10px 0 12px; }
+  .timebar span { display: block; height: 100%; width: 100%; background: var(--blue); transform-origin: left; }
+  .pad { width: 100%; height: 300px; display: block; border-radius: 10px; background: var(--bg); border: 1px dashed var(--border2);
+    touch-action: none; cursor: crosshair; }
+  .count { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); }
+  .center { text-align: center; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .row.center { justify-content: center; }
+  .num { font-family: 'JetBrains Mono', monospace; font-size: 3rem; font-weight: 700; text-align: center; margin: 10px 0; }
+  .txt { font-family: 'JetBrains Mono', monospace; font-size: 1rem; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border2);
+    background: var(--bg); color: var(--text); width: 100%; max-width: 360px; }
+  .txt:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; min-height: 32px; }
+  .chip { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--border2); }
+  .chip.hit { border-color: var(--green); color: var(--green); } .chip.miss { color: var(--muted); text-decoration: line-through; }
+  .pair { font-size: clamp(1.6rem, 6vw, 2.4rem); font-weight: 800; text-align: center; margin: 18px 0 6px; }
+  .pair .sw { color: var(--orange); } .pair .eq { color: var(--muted); font-weight: 400; margin: 0 10px; }
+  .fbk { min-height: 1.6em; text-align: center; margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+  .fbk.ok { color: var(--green); } .fbk.no { color: var(--red); }
+  .bars { display: grid; gap: 10px; margin: 14px 0 6px; }
+  .bar { display: grid; grid-template-columns: 150px 1fr 70px; align-items: center; gap: 10px; }
+  .bar .name { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); }
+  .bar .track { height: 18px; border-radius: 9px; background: var(--border); overflow: hidden; }
+  .bar .fill { display: block; height: 100%; border-radius: 9px; transition: width 0.6s ease; }
+  .bar .val { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; text-align: right; }
+  @media (max-width: 520px) { .bar { grid-template-columns: 96px 1fr 54px; } .pad { height: 240px; } }
+  .paper { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 14px; background: var(--bg); font-size: 0.9rem; color: var(--muted); }
+  .paper b { color: var(--text); }
+  .refs li { margin: 6px 0; color: var(--muted); }
+  /* object memory */
+  .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 6px 0 14px; }
+  .setting label { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+  .setting label b { color: var(--text); }
+  .setting .ctl { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .setting input[type=range] { flex: 1; accent-color: var(--blue); }
+  .setting .btn { padding: 4px 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+  .tile { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 2rem; line-height: 1;
+    border-radius: 12px; border: 1px solid var(--border); background: var(--bg); user-select: none; }
+  button.tile { cursor: pointer; color: inherit; font-family: inherit; }
+  button.tile:hover { border-color: var(--border2); }
+  button.tile[aria-pressed=true] { border: 2px solid var(--blue); background: color-mix(in srgb, var(--blue) 14%, var(--bg)); }
+  .tile.hit { border: 2px solid var(--green); background: color-mix(in srgb, var(--green) 14%, var(--bg)); }
+  .tile.fa { border: 2px solid var(--red); background: color-mix(in srgb, var(--red) 12%, var(--bg)); }
+  .tile.missed { border: 2px dashed var(--orange); }
+  .tile.dim { opacity: 0.35; }
+  /* scattered layout: objects sprinkled around a play area instead of a neat grid */
+  .tiles.field { display: block; position: relative; border-radius: 12px; border: 1px dashed var(--border2); background: var(--bg); overflow: hidden; }
+  .field .tile { position: absolute; aspect-ratio: auto; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  .scoreline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--muted); margin: 10px 0; }
+  .scoreline b { color: var(--text); }
+  .big-score { font-family: 'JetBrains Mono', monospace; font-size: 2.2rem; font-weight: 700; color: var(--green); }
+  .record { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 14px; background: var(--bg); }
+  .record h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .record table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+  .record th, .record td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); color: var(--muted); }
+  .record td.best { color: var(--green); font-weight: 600; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+  .legend-row i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  @media (max-width: 520px) { .settings { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); } .tile { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">← Signal to Insight</a>
+  <nav>
+    <a href="ml_basics.html">Machine Learning</a>
+    <a href="stats_basics.html">Statistics</a>
+    <a class="active" href="memory_gym.html">Memory Gym</a>
+  </nav>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme(this)">🌙</button>
+</div>
+
+<main>
+<div class="hero">
+  <div class="label">// learn · memory gym</div>
+  <h1>Memory Gym</h1>
+  <p>Three memory games. The first two are classic experiments from published studies: try the technique, then see your own
+     result next to what the researchers found. The third is a workout: memorise objects, spot them again, and beat your record.</p>
+  <div class="toc">
+    <a href="#draw">1 · Draw it vs write it</a><a href="#quiz">2 · Quiz yourself vs re-read</a><a href="#objects">3 · Object memory</a><a href="#about">4 · What this is (and isn't)</a>
+  </div>
+  <div class="callout green">Honest small print: practice makes you better at these games, but studies have not shown that game practice
+    improves everyday memory in general. Drawing and quizzing yourself are different: they help you learn the specific things you want to remember.
+    Your answers never leave your browser.</div>
+</div>
+
+<!-- ═════ 1. DRAWING EFFECT ═════ -->
+<section class="lesson" id="draw">
+  <div class="label">01 — the drawing effect</div>
+  <h2>Draw it vs write it</h2>
+  <p class="lead">Psychologists at the University of Waterloo asked people to either <strong>draw</strong> a word or
+    <strong>write it out again and again</strong>. In a surprise memory test, people recalled the drawn words much better,
+    often more than twice as many, and the effect held across seven experiments (Wammes, Meade &amp; Fernandes, 2016). Try it yourself.</p>
+
+  <div class="widget" aria-live="polite">
+    <!-- intro -->
+    <div class="stage" id="d-intro">
+      <p>You'll see <strong>8 words</strong>, one at a time, for <strong>12 seconds</strong> each. Each word says either
+        <span class="task draw">DRAW</span> (draw a picture of it) or <span class="task write">WRITE</span>
+        (write the word by hand, again and again, until the time runs out). Use your mouse or finger.</p>
+      <p style="margin-top:8px;color:var(--muted)">Don't try to memorise. Just do the task. Then a 30-second break, then a surprise.</p>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="d-start">▶ Start (about 3 minutes)</button></div>
+    </div>
+
+    <!-- trial -->
+    <div class="stage" id="d-trial" hidden>
+      <div class="trial-head"><span class="task" id="d-task">DRAW</span><span class="count" id="d-count">1 / 8</span></div>
+      <div class="bigword" id="d-word">apple</div>
+      <div class="hint" id="d-hint">Draw a picture of it</div>
+      <div class="timebar"><span id="d-time"></span></div>
+      <canvas class="pad" id="d-pad" aria-label="Drawing area"></canvas>
+    </div>
+
+    <!-- filler -->
+    <div class="stage" id="d-filler" hidden>
+      <div class="trial-head"><strong>Quick break: odd or even?</strong><span class="count" id="f-score">0 correct</span></div>
+      <div class="timebar"><span id="f-time"></span></div>
+      <div class="num" id="f-num">37</div>
+      <div class="row center"><button class="btn" id="f-odd">Odd</button><button class="btn" id="f-even">Even</button></div>
+    </div>
+
+    <!-- recall -->
+    <div class="stage" id="d-recall" hidden>
+      <div class="trial-head"><strong>Surprise! Type every word you remember</strong><span class="count" id="r-left">60 s</span></div>
+      <div class="timebar"><span id="r-time"></span></div>
+      <p class="hint" style="text-align:left">Any order. Press Enter after each word.</p>
+      <div class="row"><input class="txt" id="r-in" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+        aria-label="Type a word you remember and press Enter"><button class="btn" id="r-add">Add</button>
+        <button class="btn" id="r-done">I'm done</button></div>
+      <div class="chips" id="r-chips"></div>
+    </div>
+
+    <!-- result -->
+    <div class="stage" id="d-result" hidden>
+      <strong>Your result</strong>
+      <div class="bars" id="d-bars"></div>
+      <p id="d-say" style="color:var(--muted)"></p>
+      <div class="paper"><b>What the study found:</b> drawn words were recalled better than written ones, often by
+        more than 2 to 1, and even when people had only 4 seconds to draw. One person and 8 words is a tiny, noisy sample,
+        so your result can go either way. The study's result held across seven experiments.</div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="d-again">↻ Try again with new words</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ 2. TESTING EFFECT ═════ -->
+<section class="lesson" id="quiz">
+  <div class="label">02 — the testing effect</div>
+  <h2>Quiz yourself vs re-read</h2>
+  <p class="lead">Testing yourself feels harder than re-reading, but it makes memories last longer. In a classic study,
+    students who <strong>re-read</strong> a text remembered slightly more after 5 minutes (81% vs 75%). The students who had
+    <strong>tested themselves</strong> remembered more after 2 days (68% vs 54%) and after a week (56% vs 42%)
+    (Roediger &amp; Karpicke, 2006). Learning 40 Swahili words, students who kept testing themselves recalled about 80% a week later,
+    against about a third when the practice tests stopped (Karpicke &amp; Roediger, 2008).</p>
+
+  <div class="widget" aria-live="polite">
+    <!-- intro -->
+    <div class="stage" id="q-intro">
+      <p>Learn <strong>10 Swahili words</strong>.</p>
+      <ul style="margin:8px 0 0 20px;color:var(--muted)">
+        <li><strong>Step 1:</strong> see each word and its meaning (5 seconds each).</li>
+        <li><strong>Step 2:</strong> two practice rounds. For 5 words you <strong>re-read</strong> them. For the other 5 you
+          <strong>quiz yourself</strong>: type the English meaning, then see the answer.</li>
+        <li><strong>Step 3:</strong> a test now, and the real test <strong>tomorrow</strong> on this browser.</li>
+      </ul>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="q-start">▶ Start (about 3 minutes)</button></div>
+      <p class="count" style="margin-top:10px">Already know Swahili? Then this won't work on you, sorry!</p>
+    </div>
+
+    <!-- pending delayed test -->
+    <div class="stage" id="q-wait" hidden>
+      <p id="q-wait-msg"></p>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="q-later-go" hidden>▶ Start tomorrow's test</button>
+        <button class="btn" id="q-reset">↻ Start over</button></div>
+    </div>
+
+    <!-- study / restudy card -->
+    <div class="stage" id="q-card" hidden>
+      <div class="trial-head"><strong id="q-phase">Step 1 · Learn</strong><span class="count" id="q-count">1 / 10</span></div>
+      <div class="timebar"><span id="q-time"></span></div>
+      <div class="pair"><span class="sw" id="q-sw">maji</span><span class="eq">=</span><span id="q-en">water</span></div>
+      <p class="hint" id="q-hint">Read it</p>
+    </div>
+
+    <!-- quiz item (practice and tests) -->
+    <div class="stage" id="q-ask" hidden>
+      <div class="trial-head"><strong id="q-aphase">Step 2 · Quiz yourself</strong><span class="count" id="q-acount">1 / 10</span></div>
+      <div class="pair"><span class="sw" id="q-asw">maji</span><span class="eq">=</span><span style="color:var(--muted)">?</span></div>
+      <div class="row center"><input class="txt" id="q-in" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+        aria-label="Type the English meaning and press Enter"><button class="btn" id="q-ok">OK</button></div>
+      <div class="fbk" id="q-fb"></div>
+    </div>
+
+    <!-- result -->
+    <div class="stage" id="q-result" hidden>
+      <strong id="q-rtitle">Your result</strong>
+      <div class="bars" id="q-bars"></div>
+      <p id="q-say" style="color:var(--muted)"></p>
+      <div class="row" style="margin-top:14px"><button class="btn" id="q-again">↻ Start over</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ 3. OBJECT MEMORY ═════ -->
+<section class="lesson" id="objects">
+  <div class="label">03 — workout</div>
+  <h2>Object memory</h2>
+  <p class="lead">Look at the objects, then pick them out from a bigger set. Make it harder with <strong>more objects</strong> or
+    <strong>less time</strong>. For context: with very brief glimpses, people can hold only about <strong>four</strong> simple items
+    in visual working memory at once (Luck &amp; Vogel, 1997). With more time, memory for objects is huge: after seeing 2,500 pictures
+    for 3 seconds each, people still picked the one they had seen out of two about <strong>92%</strong> of the time (Brady et al., 2008).</p>
+
+  <div class="widget" aria-live="polite">
+    <!-- setup -->
+    <div class="stage" id="o-setup">
+      <div class="settings">
+        <div class="setting"><label for="o-n">Objects <b id="o-n-out">6</b></label>
+          <div class="ctl"><button class="btn" data-step="o-n:-1" aria-label="Fewer objects">−</button>
+            <input type="range" id="o-n" min="3" max="20" step="1" value="6">
+            <button class="btn" data-step="o-n:1" aria-label="More objects">+</button></div></div>
+        <div class="setting"><label for="o-t">Time to memorise <b id="o-t-out">10 s</b></label>
+          <div class="ctl"><button class="btn" data-step="o-t:-1" aria-label="Less time">−</button>
+            <input type="range" id="o-t" min="1" max="30" step="1" value="10">
+            <button class="btn" data-step="o-t:1" aria-label="More time">+</button></div></div>
+      </div>
+      <p class="count">Then you'll see twice as many objects and pick the ones you saw.</p>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="o-start">▶ Start</button></div>
+    </div>
+
+    <!-- study -->
+    <div class="stage" id="o-study" hidden>
+      <div class="trial-head"><strong>Memorise these</strong><span class="count" id="o-left">10 s</span></div>
+      <div class="timebar"><span id="o-time"></span></div>
+      <div class="tiles" id="o-show"></div>
+    </div>
+
+    <!-- choose -->
+    <div class="stage" id="o-choose" hidden>
+      <div class="trial-head"><strong>Which ones did you see?</strong><span class="count" id="o-picked">0 / 6 picked</span></div>
+      <div class="tiles" id="o-pick" role="group" aria-label="Pick the objects you saw"></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="o-check">✓ Check</button></div>
+    </div>
+
+    <!-- result -->
+    <div class="stage" id="o-result" hidden>
+      <div class="row" style="align-items:baseline"><span class="big-score" id="o-score">5 / 6</span><span class="count" id="o-score-l">points</span></div>
+      <div class="scoreline" id="o-line"></div>
+      <div class="tiles" id="o-review"></div>
+      <div class="legend-row"><span><i style="background:var(--green)"></i>seen and picked</span><span><i style="border:2px dashed var(--orange)"></i>seen, not picked</span>
+        <span><i style="background:var(--red)"></i>picked, not seen</span></div>
+      <p id="o-say" style="color:var(--muted);margin-top:10px"></p>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="o-again">↻ Same again</button>
+        <button class="btn" id="o-harder">＋ Harder</button><button class="btn" id="o-settings">⚙ Change settings</button></div>
+    </div>
+
+    <!-- record -->
+    <div class="record" id="o-record">
+      <h4>Your record (saved in this browser)</h4>
+      <p class="count" id="o-best">No games yet.</p>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>When</th><th>Objects</th><th>Time</th><th>Points</th></tr></thead>
+        <tbody id="o-hist"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="o-clear">Clear record</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ 4. ABOUT ═════ -->
+<section class="lesson" id="about">
+  <div class="label">04 — honest small print</div>
+  <h2>What this is (and isn't)</h2>
+  <ul>
+    <li><strong>Not brain training.</strong> A review of the brain-training research found that people improve on the games they
+      practise, but there is no compelling evidence that this makes everyday thinking or memory better (Simons et al., 2016).
+      Drawing and self-testing are different: they are ways to learn the specific things you want to remember. The object game is
+      a workout you will get better at, and that's all it claims.</li>
+    <li><strong>A sample of one.</strong> Your result comes from one person and a handful of words, so it is noisy. The studies
+      used many people and repeated their experiments.</li>
+    <li><strong>Simplified versions.</strong> The timings here are shorter than in the studies, so the page fits in a few minutes.</li>
+    <li><strong>Privacy.</strong> Nothing is sent anywhere. Tomorrow's word test and your object-game record are saved in this
+      browser only. "Start over" and "Clear record" delete them.</li>
+    <li>The Swahili words were checked against university Kiswahili glossaries.</li>
+  </ul>
+
+  <h3>Studies</h3>
+  <ul class="refs">
+    <li>Wammes, J. D., Meade, M. E., &amp; Fernandes, M. A. (2016). The drawing effect: Evidence for reliable and robust memory benefits in free recall.
+      <em>Quarterly Journal of Experimental Psychology</em>, 69(9). <a href="https://uwspace.uwaterloo.ca/items/a8b52734-18f3-4527-8be2-008a105c85f2" target="_blank">Abstract</a></li>
+    <li>Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention.
+      <em>Psychological Science</em>, 17(3). <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/" target="_blank">PubMed</a></li>
+    <li>Karpicke, J. D., &amp; Roediger, H. L. (2008). The critical importance of retrieval for learning.
+      <em>Science</em>, 319. <a href="https://pubmed.ncbi.nlm.nih.gov/18276894/" target="_blank">PubMed</a></li>
+    <li>Luck, S. J., &amp; Vogel, E. K. (1997). The capacity of visual working memory for features and conjunctions.
+      <em>Nature</em>, 390. <a href="https://www.doi.org/10.1038/36846" target="_blank">Nature</a></li>
+    <li>Brady, T. F., Konkle, T., Alvarez, G. A., &amp; Oliva, A. (2008). Visual long-term memory has a massive storage capacity for object details.
+      <em>PNAS</em>, 105(38). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2533687" target="_blank">Full text</a></li>
+    <li>Simons, D. J., et al. (2016). Do "brain-training" programs work? <em>Psychological Science in the Public Interest</em>, 17(3).
+      <a href="https://www.psychologicalscience.org/news/releases/brain-training-claims-not-backed-by-science-report-shows.html" target="_blank">Summary</a></li>
+  </ul>
+</section>
+</main>
+
+<footer>Signal to Insight · Memory Gym · built by Kcenia Bougrova</footer>
+
+<script>
+// ── helpers ──
+const $ = id => document.getElementById(id);
+const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function show(prefix, id) { document.querySelectorAll(`[id^="${prefix}-"].stage`).forEach(s => { s.hidden = s.id !== id; }); }
+const norm = s => s.toLowerCase().trim().replace(/^(a|an|the|to)\s+/, '').replace(/[^a-z]/g, '');
+function lev(a, b) {           // edit distance, to forgive one typo
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function same(answer, target) {
+  const a = norm(answer), t = norm(target);
+  return !!a && (a === t || a === t + 's' || a + 's' === t || (t.length >= 5 && lev(a, t) <= 1));
+}
+// timer: calls tick(fractionLeft) every frame, then done(); returns a cancel function
+function timer(ms, bar, done, tick) {
+  const t0 = performance.now(); let raf, stopped = false;
+  const step = now => { if (stopped) return; const f = Math.max(0, 1 - (now - t0) / ms);
+    if (bar) bar.style.transform = `scaleX(${f})`; if (tick) tick(f);
+    if (f <= 0) { stopped = true; done(); } else raf = requestAnimationFrame(step); };
+  raf = requestAnimationFrame(step);
+  return () => { stopped = true; cancelAnimationFrame(raf); };
+}
+function bars(el, rows) {      // rows: [label, value, max, colourVar]
+  el.innerHTML = rows.map(([l, v, m, c]) => `<div class="bar"><span class="name">${l}</span>
+    <span class="track"><span class="fill" style="width:0;background:var(--${c})" data-w="${m ? 100 * v / m : 0}"></span></span>
+    <span class="val">${v} / ${m}</span></div>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('.fill').forEach(f => { f.style.width = f.dataset.w + '%'; })));
+}
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem('memlab-quiz-v1')); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem('memlab-quiz-v1', JSON.stringify(v)); return true; } catch (e) { return false; } },
+  clear() { try { localStorage.removeItem('memlab-quiz-v1'); } catch (e) {} },
+};
+
+// ═════ 1. Draw it vs write it ═════
+(function () {
+  const POOL = ['apple', 'guitar', 'bicycle', 'candle', 'kite', 'ladder', 'anchor', 'umbrella',
+                'rocket', 'snail', 'cactus', 'lamp', 'glove', 'mushroom', 'owl', 'balloon'];
+  const N = 8, PER_WORD = 12000, FILLER = 30000, RECALL = 60000;
+  const pad = $('d-pad'); let ctx, drawing = false, last = null, trials = [], cancel = null, recalled = [];
+
+  function sizePad() {
+    const dpr = window.devicePixelRatio || 1, r = pad.getBoundingClientRect();
+    pad.width = Math.round(r.width * dpr); pad.height = Math.round(r.height * dpr);
+    ctx = pad.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+  }
+  const pos = e => { const r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  pad.addEventListener('pointerdown', e => { drawing = true; last = pos(e); pad.setPointerCapture(e.pointerId);
+    ctx.beginPath(); ctx.arc(last[0], last[1], 1.2, 0, 7); ctx.fill(); });
+  pad.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; });
+  ['pointerup', 'pointercancel'].forEach(t => pad.addEventListener(t, () => { drawing = false; }));
+
+  function start() {
+    const words = shuf([...POOL]).slice(0, N);
+    trials = shuf(words.map((w, i) => ({ word: w, task: i < N / 2 ? 'draw' : 'write' })));
+    show('d', 'd-trial'); $('d-trial').scrollIntoView({ block: 'center', behavior: 'smooth' }); sizePad(); run(0);
+  }
+  function run(i) {
+    if (i >= trials.length) return filler();
+    const t = trials[i];
+    $('d-word').textContent = t.word; $('d-count').textContent = `${i + 1} / ${trials.length}`;
+    $('d-task').textContent = t.task.toUpperCase(); $('d-task').className = 'task ' + t.task;
+    $('d-hint').textContent = t.task === 'draw' ? 'Draw a picture of it' : 'Write the word by hand, again and again';
+    sizePad(); ctx.fillStyle = ctx.strokeStyle;
+    cancel = timer(PER_WORD, $('d-time'), () => run(i + 1));
+  }
+  function filler() {
+    show('d', 'd-filler'); let n, ok = 0;
+    const next = () => { n = 10 + Math.floor(Math.random() * 90); $('f-num').textContent = n; };
+    const answer = odd => { if ((n % 2 === 1) === odd) ok++; $('f-score').textContent = `${ok} correct`; next(); };
+    $('f-odd').onclick = () => answer(true); $('f-even').onclick = () => answer(false);
+    next(); cancel = timer(FILLER, $('f-time'), recall);
+  }
+  function recall() {
+    show('d', 'd-recall'); recalled = []; $('r-chips').innerHTML = ''; $('r-in').value = ''; $('r-in').focus();
+    cancel = timer(RECALL, $('r-time'), finish, f => { $('r-left').textContent = Math.ceil(f * RECALL / 1000) + ' s'; });
+  }
+  function add() {
+    const v = $('r-in').value.trim(); $('r-in').value = ''; if (!v) return;
+    if (recalled.some(r => norm(r) === norm(v))) return;
+    recalled.push(v); const c = document.createElement('span'); c.className = 'chip'; c.textContent = v; $('r-chips').appendChild(c);
+  }
+  function finish() {
+    if (cancel) cancel(); add();
+    const got = { draw: 0, write: 0 }, hit = new Set();
+    for (const r of recalled) { const t = trials.find(t => !hit.has(t.word) && same(r, t.word)); if (t) { hit.add(t.word); got[t.task]++; } }
+    const extra = recalled.length - hit.size;
+    bars($('d-bars'), [['Drawn', got.draw, N / 2, 'purple'], ['Written', got.write, N / 2, 'blue']]);
+    const verdict = got.draw > got.write ? 'You remembered more of the words you drew, just like in the study.'
+      : got.draw < got.write ? 'This time you remembered more of the words you wrote. That happens with small samples, so try again with new words.'
+      : 'A tie this time. With only 4 words each, ties are common, so try again with new words.';
+    $('d-say').textContent = verdict + (extra ? ` (${extra} word${extra === 1 ? '' : 's'} you typed ${extra === 1 ? 'was' : 'were'} not on the list.)` : '')
+      + ' The words were: ' + trials.map(t => `${t.word} (${t.task})`).join(', ') + '.';
+    show('d', 'd-result');
+  }
+  $('d-start').onclick = start; $('d-again').onclick = start;
+  $('r-add').onclick = () => { add(); $('r-in').focus(); };
+  $('r-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  $('r-done').onclick = finish;
+})();
+
+// ═════ 2. Quiz yourself vs re-read (Swahili–English) ═════
+(function () {
+  // Swahili → English, with accepted alternative answers
+  const PAIRS = [['maji', 'water'], ['chakula', 'food', 'meal'], ['kitabu', 'book'], ['mlango', 'door'], ['dirisha', 'window'],
+                 ['kiti', 'chair', 'seat'], ['samaki', 'fish'], ['mkate', 'bread'], ['nyumba', 'house', 'home'], ['moto', 'fire']];
+  const STUDY = 5000, RESTUDY = 5000, FEEDBACK = 1600, WAIT_H = 20;
+  let plan = [], cancel = null;
+  const meaning = sw => PAIRS.find(p => p[0] === sw);
+  const right = (sw, ans) => meaning(sw).slice(1).some(t => same(ans, t));
+
+  function card(phase, sw, count, ms, hint, done) {          // show one pair for a fixed time
+    show('q', 'q-card'); const p = meaning(sw);
+    $('q-phase').textContent = phase; $('q-count').textContent = count;
+    $('q-sw').textContent = p[0]; $('q-en').textContent = p[1]; $('q-hint').textContent = hint;
+    cancel = timer(ms, $('q-time'), done);
+  }
+  function study(order, i, done) {
+    if (i >= order.length) return done();
+    card('Step 1 · Learn', order[i], `${i + 1} / ${order.length}`, STUDY, 'Read it', () => study(order, i + 1, done));
+  }
+  function ask(phase, sw, i, n, feedback, done) {          // done(correct)
+    show('q', 'q-ask'); $('q-aphase').textContent = phase; $('q-acount').textContent = `${i + 1} / ${n}`;
+    $('q-asw').textContent = sw; $('q-in').value = ''; $('q-fb').textContent = ''; $('q-fb').className = 'fbk';
+    $('q-in').disabled = false; $('q-in').focus();
+    const submit = () => {
+      $('q-ok').onclick = null; $('q-in').onkeydown = null; $('q-in').disabled = true;
+      const ok = right(sw, $('q-in').value);
+      if (!feedback) return done(ok);
+      $('q-fb').className = 'fbk ' + (ok ? 'ok' : 'no');
+      $('q-fb').textContent = ok ? '✓ correct' : `✗ it means "${meaning(sw)[1]}"`;
+      setTimeout(() => done(ok), FEEDBACK);
+    };
+    $('q-ok').onclick = submit; $('q-in').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+  }
+  function test(phase, done) {                                // tests all 10, no feedback
+    const order = shuf(PAIRS.map(p => p[0])), score = { quiz: 0, reread: 0 };
+    const go = i => i >= order.length ? done(score)
+      : ask(phase, order[i], i, order.length, false, ok => { if (ok) score[plan.find(x => x.sw === order[i]).how]++; go(i + 1); });
+    go(0);
+  }
+  function practiceRound(r, done) {
+    const order = shuf([...plan]);
+    const go = i => {
+      if (i >= order.length) return done();
+      const it = order[i], phase = `Step 2 · Practice ${r} of 2`;
+      if (it.how === 'reread') card(phase + ' · re-read', it.sw, `${i + 1} / ${order.length}`, RESTUDY, 'Re-read it', () => go(i + 1));
+      else ask(phase + ' · quiz yourself', it.sw, i, order.length, true, () => go(i + 1));
+    };
+    go(0);
+  }
+  function start() {
+    store.clear();
+    const sws = shuf(PAIRS.map(p => p[0]));
+    plan = sws.map((sw, i) => ({ sw, how: i < 5 ? 'quiz' : 'reread' }));
+    study(shuf(PAIRS.map(p => p[0])), 0, () =>
+      practiceRound(1, () => practiceRound(2, () =>
+        test('Step 3 · Test now', score => {
+          const saved = store.set({ plan, t0: Date.now(), now: score, later: null });
+          result(score, null, saved);
+        }))));
+  }
+  function result(now, later, saved) {
+    const rows = [['Quizzed · now', now.quiz, 5, 'green'], ['Re-read · now', now.reread, 5, 'blue']];
+    if (later) rows.push(['Quizzed · later', later.quiz, 5, 'green'], ['Re-read · later', later.reread, 5, 'blue']);
+    $('q-rtitle').textContent = later ? 'Your result: today vs tomorrow' : 'Your result (today)';
+    bars($('q-bars'), rows);
+    let say;
+    if (!later) {
+      say = 'Right after learning, re-reading often looks as good as quizzing, or better: in the 2006 study, re-reading won at 5 minutes. '
+        + 'The difference shows up later. ' + (saved ? 'Come back to this page tomorrow, on this browser, for the real test.'
+        : 'Your browser is not letting this page save, so the next-day test is not available here.');
+    } else {
+      const d = later.quiz - later.reread;
+      say = (d > 0 ? 'A day later, you remembered more of the words you had quizzed yourself on, as the studies found.'
+        : d < 0 ? 'A day later, the re-read words did better this time. With 5 words each, one person can go either way.'
+        : 'A day later it was a tie. With 5 words each, ties are common.')
+        + ' In the studies, people who tested themselves remembered more after 2 days and after a week.';
+    }
+    $('q-say').textContent = say; show('q', 'q-result');
+  }
+  function checkSaved() {
+    const s = store.get();
+    if (!s || !s.plan) return show('q', 'q-intro');
+    plan = s.plan;
+    if (s.later) return result(s.now, s.later, true);
+    const h = (Date.now() - s.t0) / 3.6e6;
+    if (h >= WAIT_H) {
+      $('q-wait-msg').innerHTML = `<strong>Welcome back!</strong> It has been about ${Math.round(h)} hours. Ready for the real test?
+        Same 10 Swahili words, no peeking.`;
+      $('q-later-go').hidden = false;
+    } else {
+      $('q-wait-msg').innerHTML = `Your next-day test opens in about <strong>${Math.ceil(WAIT_H - h)} hour${Math.ceil(WAIT_H - h) === 1 ? '' : 's'}</strong>.
+        Come back to this page on this browser. Today you got ${s.now.quiz}/5 of the quizzed words and ${s.now.reread}/5 of the re-read words.`;
+      $('q-later-go').hidden = true;
+    }
+    show('q', 'q-wait');
+  }
+  $('q-start').onclick = start;
+  $('q-later-go').onclick = () => test('Next-day test', later => {
+    const s = store.get(); s.later = later; store.set(s); result(s.now, later, true);
+  });
+  $('q-reset').onclick = $('q-again').onclick = () => { if (cancel) cancel(); store.clear(); show('q', 'q-intro'); };
+  checkSaved();
+})();
+
+// ═════ 3. Object memory workout ═════
+(function () {
+  const POOL = [['🍎', 'apple'], ['🍌', 'banana'], ['🍇', 'grapes'], ['🍓', 'strawberry'], ['🥕', 'carrot'], ['🍄', 'mushroom'],
+    ['🌵', 'cactus'], ['🌻', 'sunflower'], ['🌲', 'tree'], ['🍁', 'leaf'], ['🐌', 'snail'], ['🦉', 'owl'], ['🐢', 'turtle'],
+    ['🐙', 'octopus'], ['🦋', 'butterfly'], ['🐝', 'bee'], ['🐟', 'fish'], ['🐘', 'elephant'], ['🦒', 'giraffe'], ['🐧', 'penguin'],
+    ['🚲', 'bicycle'], ['🚀', 'rocket'], ['⛵', 'sailboat'], ['🚗', 'car'], ['✈️', 'airplane'], ['🚂', 'train'], ['⚓', 'anchor'],
+    ['🔑', 'key'], ['🔒', 'lock'], ['💡', 'light bulb'], ['🕯️', 'candle'], ['⏰', 'alarm clock'], ['☂️', 'umbrella'], ['🎈', 'balloon'],
+    ['🎸', 'guitar'], ['🥁', 'drum'], ['🎺', 'trumpet'], ['⚽', 'football'], ['🏀', 'basketball'], ['🎲', 'dice'], ['📚', 'books'],
+    ['✏️', 'pencil'], ['✂️', 'scissors'], ['🔔', 'bell'], ['👓', 'glasses'], ['🎩', 'top hat'], ['💎', 'gem'], ['⛺', 'tent']];
+  const KEY = 'memgym-objects-v1';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+  const save = h => { try { localStorage.setItem(KEY, JSON.stringify(h.slice(-50))); } catch (e) {} };
+  let shown = [], options = [], cancel = null;
+  const N = () => +$('o-n').value, T = () => +$('o-t').value;
+  const tile = ([e, name], tag = 'div') => { const t = document.createElement(tag); t.className = 'tile'; t.textContent = e;
+    t.setAttribute('aria-label', name); t.title = name; if (tag === 'button') { t.type = 'button'; t.setAttribute('aria-pressed', 'false'); } return t; };
+
+  // place tiles at random, non-overlapping spots (with a slight tilt); returns nothing, sets the area's height
+  function scatter(box, els) {
+    box.classList.add('field'); box.innerHTML = '';
+    const W = box.clientWidth || 600, n = els.length, S = W < 520 ? (n > 24 ? 46 : 54) : 64, gap = W < 520 ? 8 : 12, pad = 10;
+    let H = Math.max(230, Math.ceil(n * (S + gap) * (S + gap) * 1.8 / (W - 2 * pad)) + 2 * pad), pts = [];
+    for (let round = 0; round < 40; round++) {
+      pts = [];
+      for (let k = 0; k < n; k++) {
+        let placed = false;
+        for (let a = 0; a < 500 && !placed; a++) {
+          const x = pad + Math.random() * (W - 2 * pad - S), y = pad + Math.random() * (H - 2 * pad - S);
+          if (pts.every(([px, py]) => Math.hypot(px - x, py - y) >= S + gap)) { pts.push([x, y]); placed = true; }
+        }
+        if (!placed) break;
+      }
+      if (pts.length === n) break;
+      H += 30;                                   // too crowded: make the area taller and try again
+    }
+    box.style.height = H + 'px';
+    els.forEach((el, i) => {
+      el.style.left = (100 * pts[i][0] / W) + '%'; el.style.top = pts[i][1] + 'px';
+      el.style.width = el.style.height = S + 'px';
+      el.style.transform = `rotate(${(Math.random() * 24 - 12).toFixed(1)}deg)`; box.appendChild(el);
+    });
+  }
+
+  function outs() { $('o-n-out').textContent = N(); $('o-t-out').textContent = T() + ' s'; }
+  ['o-n', 'o-t'].forEach(id => $(id).addEventListener('input', outs));
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    const [id, d] = b.dataset.step.split(':'), el = $(id);
+    el.value = Math.max(+el.min, Math.min(+el.max, +el.value + +d)); outs(); }));
+
+  function start() {
+    const n = N(), t = T(), pick = shuf([...POOL]);
+    shown = pick.slice(0, n); options = shuf([...shown, ...pick.slice(n, 2 * n)]);
+    show('o', 'o-study'); scatter($('o-show'), shown.map(o => tile(o)));
+    $('o-study').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    cancel = timer(t * 1000, $('o-time'), choose, f => { $('o-left').textContent = Math.ceil(f * t) + ' s'; });
+  }
+  function choose() {
+    const box = $('o-pick');
+    const upd = () => { $('o-picked').textContent = `${box.querySelectorAll('[aria-pressed=true]').length} / ${shown.length} picked`; };
+    const btns = options.map(o => { const b = tile(o, 'button'); b.dataset.name = o[1];
+      b.onclick = () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); upd(); }; return b; });
+    show('o', 'o-choose'); scatter(box, btns); upd();
+  }
+  function check() {
+    const picked = new Set([...$('o-pick').querySelectorAll('[aria-pressed=true]')].map(b => b.dataset.name));
+    const seen = new Set(shown.map(o => o[1]));
+    const hits = [...picked].filter(x => seen.has(x)).length, fa = picked.size - hits, miss = seen.size - hits;
+    const pts = Math.max(0, hits - fa), n = shown.length, t = T();
+    $('o-score').textContent = `${pts} / ${n}`; $('o-score-l').textContent = 'points (correct picks − wrong picks)';
+    $('o-line').innerHTML = `<span>correct <b>${hits}</b></span><span>wrong <b>${fa}</b></span><span>missed <b>${miss}</b></span><span>${n} objects · ${t} s</span>`;
+    const rv = $('o-review'); rv.innerHTML = ''; rv.className = 'tiles field'; rv.style.height = $('o-pick').style.height;
+    [...$('o-pick').children].forEach(b => {                       // same spots as on the pick screen
+      const o = options.find(x => x[1] === b.dataset.name), el = tile(o), s = seen.has(o[1]), p = picked.has(o[1]);
+      el.classList.add(s && p ? 'hit' : s ? 'missed' : p ? 'fa' : 'dim');
+      ['left', 'top', 'width', 'height', 'transform'].forEach(k => { el.style[k] = b.style[k]; }); rv.appendChild(el); });
+    const hist = load(), prevBest = hist.reduce((m, h) => Math.max(m, h.pts), 0);
+    hist.push({ t: Date.now(), n, s: t, pts }); save(hist);
+    $('o-say').textContent = pts === n && fa === 0 ? `Perfect! Try "Harder" for ${n < 20 ? n + 1 + ' objects' : 'less time'}.`
+      : pts > prevBest && hist.length > 1 ? 'New personal best!'
+      : miss > fa ? 'Most mistakes were objects you missed. More time or fewer objects makes it easier.'
+      : fa > 0 ? 'Some picks were objects you never saw. When in doubt, leave it out: wrong picks cost a point.' : '';
+    record(); show('o', 'o-result');
+  }
+  function record() {
+    const hist = load();
+    if (!hist.length) { $('o-best').textContent = 'No games yet.'; $('o-hist').innerHTML = ''; return; }
+    const best = hist.reduce((b, h) => (h.pts > b.pts || (h.pts === b.pts && h.s < b.s)) ? h : b);
+    $('o-best').innerHTML = `Personal best: <b style="color:var(--green)">${best.pts} points</b> (${best.n} objects, ${best.s} s) · ${hist.length} game${hist.length === 1 ? '' : 's'} played`;
+    const fmt = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    $('o-hist').innerHTML = hist.slice(-8).reverse().map(h =>
+      `<tr><td>${fmt(h.t)}</td><td>${h.n}</td><td>${h.s} s</td><td class="${h === best ? 'best' : ''}">${h.pts}${h === best ? ' ★' : ''}</td></tr>`).join('');
+  }
+  $('o-start').onclick = start; $('o-again').onclick = start; $('o-check').onclick = check;
+  $('o-harder').onclick = () => { if (N() < 20) $('o-n').value = N() + 1; else if (T() > 1) $('o-t').value = T() - 1; outs(); start(); };
+  $('o-settings').onclick = () => show('o', 'o-setup');
+  $('o-clear').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} record(); };
+  outs(); record();
+})();
+</script>
+</body>
+</html>
