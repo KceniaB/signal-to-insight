@@ -63,6 +63,9 @@
   .tile.fa { border: 2px solid var(--red); background: color-mix(in srgb, var(--red) 12%, var(--bg)); }
   .tile.missed { border: 2px dashed var(--orange); }
   .tile.dim { opacity: 0.35; }
+  /* scattered layout: objects sprinkled around a play area instead of a neat grid */
+  .tiles.field { display: block; position: relative; border-radius: 12px; border: 1px dashed var(--border2); background: var(--bg); overflow: hidden; }
+  .field .tile { position: absolute; aspect-ratio: auto; background: var(--surface); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
   .scoreline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--muted); margin: 10px 0; }
   .scoreline b { color: var(--text); }
   .big-score { font-family: 'JetBrains Mono', monospace; font-size: 2.2rem; font-weight: 700; color: var(--green); }
@@ -549,6 +552,32 @@ const store = {
   const tile = ([e, name], tag = 'div') => { const t = document.createElement(tag); t.className = 'tile'; t.textContent = e;
     t.setAttribute('aria-label', name); t.title = name; if (tag === 'button') { t.type = 'button'; t.setAttribute('aria-pressed', 'false'); } return t; };
 
+  // place tiles at random, non-overlapping spots (with a slight tilt); returns nothing, sets the area's height
+  function scatter(box, els) {
+    box.classList.add('field'); box.innerHTML = '';
+    const W = box.clientWidth || 600, n = els.length, S = W < 520 ? (n > 24 ? 46 : 54) : 64, gap = W < 520 ? 8 : 12, pad = 10;
+    let H = Math.max(230, Math.ceil(n * (S + gap) * (S + gap) * 1.8 / (W - 2 * pad)) + 2 * pad), pts = [];
+    for (let round = 0; round < 40; round++) {
+      pts = [];
+      for (let k = 0; k < n; k++) {
+        let placed = false;
+        for (let a = 0; a < 500 && !placed; a++) {
+          const x = pad + Math.random() * (W - 2 * pad - S), y = pad + Math.random() * (H - 2 * pad - S);
+          if (pts.every(([px, py]) => Math.hypot(px - x, py - y) >= S + gap)) { pts.push([x, y]); placed = true; }
+        }
+        if (!placed) break;
+      }
+      if (pts.length === n) break;
+      H += 30;                                   // too crowded: make the area taller and try again
+    }
+    box.style.height = H + 'px';
+    els.forEach((el, i) => {
+      el.style.left = (100 * pts[i][0] / W) + '%'; el.style.top = pts[i][1] + 'px';
+      el.style.width = el.style.height = S + 'px';
+      el.style.transform = `rotate(${(Math.random() * 24 - 12).toFixed(1)}deg)`; box.appendChild(el);
+    });
+  }
+
   function outs() { $('o-n-out').textContent = N(); $('o-t-out').textContent = T() + ' s'; }
   ['o-n', 'o-t'].forEach(id => $(id).addEventListener('input', outs));
   document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
@@ -558,16 +587,16 @@ const store = {
   function start() {
     const n = N(), t = T(), pick = shuf([...POOL]);
     shown = pick.slice(0, n); options = shuf([...shown, ...pick.slice(n, 2 * n)]);
-    $('o-show').innerHTML = ''; shown.forEach(o => $('o-show').appendChild(tile(o)));
-    show('o', 'o-study'); $('o-study').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    show('o', 'o-study'); scatter($('o-show'), shown.map(o => tile(o)));
+    $('o-study').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     cancel = timer(t * 1000, $('o-time'), choose, f => { $('o-left').textContent = Math.ceil(f * t) + ' s'; });
   }
   function choose() {
-    const box = $('o-pick'); box.innerHTML = '';
+    const box = $('o-pick');
     const upd = () => { $('o-picked').textContent = `${box.querySelectorAll('[aria-pressed=true]').length} / ${shown.length} picked`; };
-    options.forEach(o => { const b = tile(o, 'button'); b.dataset.name = o[1];
-      b.onclick = () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); upd(); }; box.appendChild(b); });
-    upd(); show('o', 'o-choose');
+    const btns = options.map(o => { const b = tile(o, 'button'); b.dataset.name = o[1];
+      b.onclick = () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); upd(); }; return b; });
+    show('o', 'o-choose'); scatter(box, btns); upd();
   }
   function check() {
     const picked = new Set([...$('o-pick').querySelectorAll('[aria-pressed=true]')].map(b => b.dataset.name));
@@ -576,9 +605,11 @@ const store = {
     const pts = Math.max(0, hits - fa), n = shown.length, t = T();
     $('o-score').textContent = `${pts} / ${n}`; $('o-score-l').textContent = 'points (correct picks − wrong picks)';
     $('o-line').innerHTML = `<span>correct <b>${hits}</b></span><span>wrong <b>${fa}</b></span><span>missed <b>${miss}</b></span><span>${n} objects · ${t} s</span>`;
-    const rv = $('o-review'); rv.innerHTML = '';
-    options.forEach(o => { const el = tile(o), s = seen.has(o[1]), p = picked.has(o[1]);
-      el.classList.add(s && p ? 'hit' : s ? 'missed' : p ? 'fa' : 'dim'); rv.appendChild(el); });
+    const rv = $('o-review'); rv.innerHTML = ''; rv.className = 'tiles field'; rv.style.height = $('o-pick').style.height;
+    [...$('o-pick').children].forEach(b => {                       // same spots as on the pick screen
+      const o = options.find(x => x[1] === b.dataset.name), el = tile(o), s = seen.has(o[1]), p = picked.has(o[1]);
+      el.classList.add(s && p ? 'hit' : s ? 'missed' : p ? 'fa' : 'dim');
+      ['left', 'top', 'width', 'height', 'transform'].forEach(k => { el.style[k] = b.style[k]; }); rv.appendChild(el); });
     const hist = load(), prevBest = hist.reduce((m, h) => Math.max(m, h.pts), 0);
     hist.push({ t: Date.now(), n, s: t, pts }); save(hist);
     $('o-say').textContent = pts === n && fa === 0 ? `Perfect! Try "Harder" for ${n < 20 ? n + 1 + ' objects' : 'less time'}.`
