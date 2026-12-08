@@ -421,7 +421,9 @@
   }
   /* nav: keep links on one line; hide them where they would wrap (logo + theme button remain) */
   .nav-links a, .nav-logo { white-space: nowrap; }
-  @media (max-width: 1100px) { .nav-links { gap: 18px; } }
+  /* 7 nav links: tighten, then drop the two least-used links, before the 960px cut-off */
+  @media (max-width: 1300px) { .nav-links { gap: 18px; } .nav-links a { letter-spacing: 0.03em; } }
+  @media (max-width: 1180px) { .nav-links .nav-opt { display: none; } }
   @media (max-width: 960px)  { .nav-links { display: none; } }
 
   /* ── WHY SO MANY TOPICS ── */
@@ -835,9 +837,10 @@
   <ul class="nav-links">
     <li><a href="#projects">Projects</a></li>
     <li><a href="#tools-projects">Interactive Tools</a></li>
+    <li><a href="#learning">Learning</a></li>
     <li><a href="#building">Project Building</a></li>
-    <li><a href="#pipeline">Pipeline</a></li>
-    <li><a href="#tools">Tools</a></li>
+    <li class="nav-opt"><a href="#pipeline">Pipeline</a></li>
+    <li class="nav-opt"><a href="#tools">Tools</a></li>
     <li><a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub ↗</a></li>
   </ul>
   <button onclick="(function(){var r=document.documentElement,l=r.getAttribute('data-theme')==='light';r.setAttribute('data-theme',l?'dark':'light');this.textContent=l?'🌙':'☀️';localStorage.setItem('theme',l?'dark':'light')}).call(this)" style="width:36px;height:36px;border-radius:8px;background:var(--surface);border:1px solid var(--border2);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;color:var(--muted)">🌙</button>
@@ -1042,7 +1045,7 @@
       <div class="stat-label">Live Projects</div>
     </div>
     <div class="stat">
-      <div class="stat-val" style="color:var(--purple)">7</div>
+      <div class="stat-val" style="color:var(--purple)">5</div>
       <div class="stat-label">Interactive Tools</div>
     </div>
     <div class="stat">
@@ -1452,8 +1455,19 @@
 
         </div>
       </div>
+    </div>
+</section>
 
+<!-- LEARNING -->
+<section id="learning">
+  <div class="section-label">// 03 — learning</div>
+  <h2>Learning</h2>
+  <p class="section-desc">
+    Visual, interactive explainers of the statistics and machine learning behind the projects above,
+    each with plots you can play with and a cheat sheet.
+  </p>
 
+    <div class="projects-grid">
       <!-- Card: Machine Learning, Visually -->
       <div class="card fade-in">
         <img class="card-img img-dark" src="figures/learn_ml.png" alt="Machine learning explainer — classification boundary">
@@ -1495,7 +1509,7 @@
 
 <!-- PROJECT BUILDING -->
 <section id="building">
-  <div class="section-label">// 03 — in progress</div>
+  <div class="section-label">// 04 — in progress</div>
   <h2>Project Building</h2>
   <p class="section-desc">
     Work in progress — notebooks being refined, validated, and prepared for the portfolio.
@@ -1652,7 +1666,7 @@
 
 <!-- PIPELINE -->
 <section id="pipeline">
-  <div class="section-label">// 04 — methodology</div>
+  <div class="section-label">// 05 — methodology</div>
   <h2>Analysis Pipeline</h2>
   <p class="section-desc">
     A reproducible end-to-end workflow from raw sensor data to
@@ -1714,7 +1728,7 @@
 
 <!-- TOOLS -->
 <section id="tools">
-  <div class="section-label">// 05 — stack</div>
+  <div class="section-label">// 06 — stack</div>
   <h2>Tools & Libraries</h2>
   <p class="section-desc">Open-source Python stack built for reproducible biomedical signal processing.</p>
   <div class="tools-grid fade-in">
@@ -2253,7 +2267,7 @@
   const btns = [...document.querySelectorAll('.tf-btn')];
   btns.forEach(b => { const n = b.dataset.topic === 'all' ? cards.length : cards.filter(c => c.dataset.topic === b.dataset.topic).length;
     b.insertAdjacentHTML('beforeend', `<span class="tf-n">${n}</span>`); });
-  const sections = ['projects', 'tools-projects', 'building'].map(id => document.getElementById(id)).filter(Boolean);
+  const sections = ['projects', 'tools-projects', 'learning', 'building'].map(id => document.getElementById(id)).filter(Boolean);
   function apply(topic) {
     btns.forEach(b => b.classList.toggle('on', b.dataset.topic === topic));
     cards.forEach(c => c.classList.toggle('tf-hidden', topic !== 'all' && c.dataset.topic !== topic));
