@@ -17,9 +17,11 @@ What it does
    computes the chance for any spot the visitor taps.
 4. Cross-validates it (5-fold, 20 repeats) and compares with StatsBomb's own xG on the
    same shots.
-5. Tests whether players differ in finishing beyond luck (goals vs model-expected goals):
-   (a) a Poisson-gamma (negative binomial) fit of the spread between players, and
+5. Tests whether teams (and players) differ in finishing beyond luck (goals vs model-expected
+   goals): (a) a Poisson-gamma (negative binomial) fit of the spread between groups, and
    (b) a simulation test of the over-dispersion of goals around expected goals.
+6. Exports every shot with its team, so the browser can show a team's own record near any
+   spot (blended with the all-team model; see the widget code in index.html).
 
 Run:  python build_shot_chance.py            (writes shot_chance_data.js next to this file)
 """
@@ -117,53 +119,55 @@ coef["intercept"] = round(float(model.intercept_[0]), 5)
 d["xg"] = model.predict_proba(X)[:, 1]
 print("coefficients:", coef)
 
-# ── 4. Do players differ in finishing beyond luck? ───────────────────────────
-g = d.groupby("player_id").agg(G=("goal", "sum"), E=("xg", "sum"), n=("goal", "size"))
+# ── 4. Do teams (or players) differ in finishing beyond luck? ────────────────
+def spread_test(col, n_sim=5000, seed=0):
+    """Goals vs model-expected goals per group (team or player).
+    (a) Goals ~ Poisson(k * xG), k ~ Gamma(a, a): fit a (huge a = no spread between groups).
+    (b) Simulation test: is (goals - xG) more spread out across groups than luck alone gives?"""
+    g = d.groupby(col).agg(G=("goal", "sum"), E=("xg", "sum"), n=("goal", "size"))
+    G, E = g.G.values, g.E.values
+
+    def nb_nll(log_a):
+        a = np.exp(log_a)
+        return -np.sum(gammaln(G + a) - gammaln(a) - gammaln(G + 1) + a * np.log(a / (a + E)) + G * np.log(E / (a + E)))
+
+    fit = minimize_scalar(nb_nll, bounds=(-5, 15), method="bounded")
+    poisson_nll = -np.sum(G * np.log(E) - E - gammaln(G + 1))
+    lr = max(0.0, 2 * (poisson_nll - fit.fun))
+    V = d.assign(v=d.xg * (1 - d.xg)).groupby(col).v.sum().loc[g.index].values
+    obs = np.sum((G - E) ** 2 / V)
+    idx = d[col].map({k: i for i, k in enumerate(g.index)}).values
+    rng = np.random.default_rng(seed)
+    sim = np.array([np.sum((np.bincount(idx, weights=rng.random(len(d)) < d.xg.values, minlength=len(g)) - E) ** 2 / V)
+                    for _ in range(n_sim)])
+    p = float((np.sum(sim >= obs) + 1) / (n_sim + 1))
+    print(f"{col}: groups {len(g)}, median shots {g.n.median():.0f}, NB alpha {np.exp(fit.x):.3g}, LR {lr:.3f}, "
+          f"dispersion {obs:.1f} vs luck {sim.mean():.1f}, p = {p:.3f}")
+    return g, {"groups": int(len(g)), "median_shots": float(g.n.median()), "max_shots": int(g.n.max()),
+               "nb_alpha": float(np.exp(fit.x)), "lr_stat": round(lr, 4), "p_spread": round(p, 3)}
 
 
-def nb_nll(log_a):
-    """Goals ~ Poisson(k * xG), k ~ Gamma(a, a): negative log marginal likelihood."""
-    a, G, E = np.exp(log_a), g.G.values, g.E.values
-    return -np.sum(gammaln(G + a) - gammaln(a) - gammaln(G + 1) + a * np.log(a / (a + E)) + G * np.log(E / (a + E)))
-
-
-fit = minimize_scalar(nb_nll, bounds=(-5, 15), method="bounded")
-poisson_nll = -np.sum(g.G * np.log(g.E) - g.E - gammaln(g.G + 1))
-alpha = float(np.exp(fit.x))
-lr_stat = max(0.0, 2 * (poisson_nll - fit.fun))
-print(f"NB spread between players: alpha = {alpha:.3g} (huge alpha = no spread); LR stat vs no spread = {lr_stat:.3f}")
-
-# simulation test: is (goals - xG) more spread out across players than luck alone gives?
-V = d.assign(v=d.xg * (1 - d.xg)).groupby("player_id").v.sum().loc[g.index].values
-obs_T = np.sum((g.G.values - g.E.values) ** 2 / V)
-rng = np.random.default_rng(0)
-pid = d.player_id.map({p: i for i, p in enumerate(g.index)}).values
-sim_T = np.empty(5000)
-for i in range(sim_T.size):
-    Gs = np.bincount(pid, weights=rng.random(len(d)) < d.xg.values, minlength=len(g))
-    sim_T[i] = np.sum((Gs - g.E.values) ** 2 / V)
-p_spread = float((np.sum(sim_T >= obs_T) + 1) / (sim_T.size + 1))
-print(f"dispersion statistic {obs_T:.1f} (players: {len(g)}), simulated mean {sim_T.mean():.1f}, p = {p_spread:.3f}")
+_, player_test = spread_test("player_id")
+team_g, team_test = spread_test("team")
 
 # ── 5. Export for the browser ────────────────────────────────────────────────
 OUT = {"Goal": 0, "Saved": 1, "Saved to Post": 1, "Saved Off Target": 1,
        "Off T": 2, "Wayward": 2, "Post": 2, "Blocked": 3}   # 0 goal · 1 saved by keeper · 2 missed · 3 blocked
 teams = sorted(d.team.unique())
-players = (d.groupby(["player_id", "team"]).size().reset_index(name="n")
-             .sort_values(["team", "n"], ascending=[True, False]))
-pidx = {p: i for i, p in enumerate(players.player_id)}
+tidx = {t: i for i, t in enumerate(teams)}
 midx = {m["match_id"]: i for i, m in enumerate(matches)}
 data = {
     "source": "StatsBomb Open Data · FIFA World Cup 2022 · 64 matches",
     "model": {"coef": coef, "features": "distance (m), goal-mouth angle (rad), header (0/1)",
               "n_shots": int(len(d)), "n_goals": int(d.goal.sum()), "cv": metrics},
-    "finishing_test": {"players": int(len(g)), "median_shots": float(g.n.median()), "max_shots": int(g.n.max()),
-                       "nb_alpha": alpha, "lr_stat": round(lr_stat, 4), "p_spread": round(p_spread, 3)},
+    "team_test": team_test,
+    "player_test": player_test,
     "teams": teams,
-    "players": [[names.get(r.player_id, str(r.player_id)), teams.index(r.team)] for r in players.itertuples()],
+    # per team: open-play shots, goals, model-expected goals
+    "team_totals": [[int(team_g.loc[t, "n"]), int(team_g.loc[t, "G"]), round(float(team_g.loc[t, "E"]), 2)] for t in teams],
     "matches": [[m["home_team"]["home_team_name"], m["away_team"]["away_team_name"], m["competition_stage"]["name"]] for m in matches],
-    # one row per shot: x, y (yards), outcome code, header, player index, match index, minute, model chance x1000
-    "shots": [[round(r.x, 1), round(r.y, 1), OUT[r.outcome], int(r.head), pidx[r.player_id], midx[r.match_id],
+    # one row per shot: x, y (yards), outcome code, header, team index, match index, minute, model chance x1000
+    "shots": [[round(r.x, 1), round(r.y, 1), OUT[r.outcome], int(r.head), tidx[r.team], midx[r.match_id],
                int(r.minute), int(round(r.xg * 1000))] for r in d.itertuples()],
 }
 missing = set(d.outcome) - set(OUT)

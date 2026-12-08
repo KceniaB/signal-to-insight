@@ -306,6 +306,11 @@
     font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted); }
   .sc-counts b { color: var(--text); font-weight: 700; }
   .sc-counts i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
+  .sc-controls.one { grid-template-columns: 1fr; max-width: 300px; }
+  .sc-avg { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  .sc-avg b { color: var(--text); }
+  .sc-pitch .shot.other { opacity: 0.22; }
+  .sc-legend .ring { width: 10px; height: 10px; border: 1px dashed var(--purple); background: none; }
   .sc-player { font-size: 0.84rem; color: var(--text); line-height: 1.5; }
   .sc-player .num { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
   .sc-why { font-size: 0.74rem; color: var(--muted); line-height: 1.55; margin-top: 6px; }
@@ -1231,7 +1236,8 @@
               <circle class="ball" id="sc-ball" cx="40" cy="12" r="1.1"/>
             </svg>
             <div class="sc-legend" aria-hidden="true">
-              <span><i class="heat"></i>chance from the model</span>
+              <span><i class="heat"></i>chance, all teams</span><span><i class="ring"></i>"near here" (5 m)</span>
+              <span>dots = <b id="sc-leg-team">the team</b>'s real shots:</span>
               <span><i class="o0-bg"></i>goal</span><span><i class="o1-bg"></i>saved by keeper</span>
               <span><i class="o2-bg"></i>missed</span><span><i class="o3-bg"></i>blocked</span>
             </div>
@@ -1240,12 +1246,11 @@
           <div class="sc-side">
             <div class="pw-head"><span class="pw-live">LIVE · TAP THE PITCH</span><span>World Cup 2022</span></div>
             <div class="card-title">Shot Chance: World Cup 2022</div>
-            <p class="sc-lead">Pick a player to see their real shots from the tournament, then tap anywhere on the pitch:
-              how often does a shot from there end up in the net?</p>
+            <p class="sc-lead">Pick a national team, then tap anywhere on the pitch: how often did that team's shots from there
+              end up in the net, compared with all 32 teams?</p>
 
-            <div class="sc-controls">
-              <div><label for="sc-team">Team</label><select id="sc-team"></select></div>
-              <div><label for="sc-player-sel">Player</label><select id="sc-player-sel"></select></div>
+            <div class="sc-controls one">
+              <div><label for="sc-team">National team</label><select id="sc-team"></select></div>
             </div>
             <div class="sc-body" role="group" aria-label="Body part">
               <button type="button" id="sc-foot" aria-pressed="true">⚽ Foot</button>
@@ -1253,7 +1258,8 @@
             </div>
 
             <div id="sc-pct-wrap" aria-live="polite">
-              <div class="sc-out"><span class="sc-pct" id="sc-pct">–</span><span class="sc-pct-l">chance of a goal</span></div>
+              <div class="sc-out"><span class="sc-pct" id="sc-pct">–</span><span class="sc-pct-l" id="sc-pct-l">chance of a goal</span></div>
+              <div class="sc-avg">All 32 teams: <b id="sc-avg">–</b> (model)</div>
               <div class="sc-sub" id="sc-sub">Loading the World Cup shots…</div>
             </div>
 
@@ -1261,10 +1267,11 @@
               <h4 id="sc-near-h">What happened to the closest real shots</h4>
               <div class="sc-bar" id="sc-bar" aria-hidden="true"><span class="o0-bg"></span><span class="o1-bg"></span><span class="o2-bg"></span><span class="o3-bg"></span></div>
               <div class="sc-counts" id="sc-counts"></div>
+              <p class="sc-why" id="sc-how"></p>
             </div>
 
             <div class="sc-box">
-              <div class="sc-player" id="sc-player"></div>
+              <div class="sc-player" id="sc-team-line"></div>
               <p class="sc-why" id="sc-why"></p>
             </div>
 
@@ -2087,7 +2094,7 @@
   });
 </script>
 <script>
-// ── LIVE Shot Chance: a small logistic-regression xG model + the real World Cup 2022 shots (StatsBomb Open Data) ──
+// ── LIVE Shot Chance by national team: a small logistic-regression xG model (all teams) + each team's real World Cup 2022 shots ──
 // Data and model come from notebooks/09_xg_worldcup2022/shot_chance/build_shot_chance.py (loaded when the card comes into view).
 (function () {
   const root = document.getElementById('shot-chance');
@@ -2095,9 +2102,10 @@
   const SRC = 'notebooks/09_xg_worldcup2022/shot_chance/shot_chance_data.js';
   const $ = id => document.getElementById(id);
   const svg = $('sc-pitch'), NS = 'http://www.w3.org/2000/svg';
-  const YD = 0.9144, K = 20, DEPTH = 42;                       // StatsBomb units are yards; K closest real shots; yards shown from goal
+  const YD = 0.9144, DEPTH = 42;                               // StatsBomb units are yards; yards shown from goal
+  const NEAR_M = 5, PRIOR = 4;     // 'near here' radius in metres; the all-team chance counts as this many average shots
   const OUT = ['goal', 'saved by keeper', 'missed', 'blocked'];
-  let D, coef, ball = { x: 108, y: 40 }, head = 0, player = 0;
+  let D, coef, ball = { x: 108, y: 40 }, head = 0, team = 0;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -2133,65 +2141,64 @@
   }
 
   function shotLabel(s) {
-    const tm = D.teams[D.players[s[4]][1]], m = D.matches[s[5]], opp = m[0] === tm ? m[1] : m[0];
+    const tm = D.teams[s[4]], m = D.matches[s[5]], opp = m[0] === tm ? m[1] : m[0];
     return `vs ${opp} (${m[2]}), ${s[6]}' · ${OUT[s[2]]}${s[3] ? ' · header' : ''} · model chance ${Math.round(s[7] / 10)}%`;
   }
   function drawShots() {
     const g = $('sc-shots'); g.textContent = '';
-    D.shots.map((s, i) => [s, i]).filter(([s]) => s[4] === player && s[0] >= 120 - DEPTH)   // 2 of 1,382 shots were from further out
+    D.shots.map((s, i) => [s, i]).filter(([s]) => s[4] === team && s[0] >= 120 - DEPTH)   // 2 of 1,382 shots were from further out
       .sort((a, b) => (a[0][2] === 0) - (b[0][2] === 0))          // goals drawn last, on top
       .forEach(([s, i]) => {
         const [cx, cy] = toSvg(s[0], s[1]), el = document.createElementNS(NS, 'circle');
-        el.setAttribute('class', 'shot o' + s[2]);
+        el.setAttribute('class', 'shot o' + s[2] + (s[3] !== head ? ' other' : ''));   // other body part: faded
         el.setAttribute('cx', cx); el.setAttribute('cy', cy); el.setAttribute('r', s[2] === 0 ? 1.3 : 0.95);
         el.dataset.i = i;
         const t = document.createElementNS(NS, 'title'); t.textContent = shotLabel(s); el.appendChild(t);
         g.appendChild(el);
       });
   }
-  function playerText() {
-    const mine = D.shots.filter(s => s[4] === player), F = D.finishing_test;
-    const n = mine.length, gl = mine.filter(s => s[2] === 0).length, xg = mine.reduce((a, s) => a + s[7], 0) / 1000;
-    const [name, ti] = D.players[player];
-    $('sc-player').innerHTML = `<b>${esc(name)}</b> (${esc(D.teams[ti])}): <span class="num">${n}</span> open-play shot${n === 1 ? '' : 's'},
-      <span class="num">${gl}</span> goal${gl === 1 ? '' : 's'}, <span class="num">${xg.toFixed(1)}</span> expected by the model.`;
-    const d = gl - xg, verdict = d >= 0.5 ? 'More goals than expected.' : d <= -0.5 ? 'Fewer goals than expected.' : 'About as many goals as expected.';
-    $('sc-why').textContent = `${verdict} Skill or luck? Across all ${F.players} players who shot, the gaps between goals and expected goals
-      are no bigger than luck alone typically produces (simulation test, p = ${F.p_spread.toFixed(2)}). Most players took only
-      ${F.median_shots} shots, so one tournament can't tell finishers apart. That's why the chance shown is the same for every player.`;
+  function teamText() {
+    const [n, g, e] = D.team_totals[team], F = D.team_test, name = D.teams[team];
+    $('sc-leg-team').textContent = name;
+    $('sc-team-line').innerHTML = `<b>${esc(name)}</b>: <span class="num">${n}</span> open-play shots, <span class="num">${g}</span> goal${g === 1 ? '' : 's'},
+      <span class="num">${e.toFixed(1)}</span> expected by the model.`;
+    const d = g - e, verdict = d >= 1 ? 'More goals than expected.' : d <= -1 ? 'Fewer goals than expected.' : 'About as many goals as expected.';
+    const hint = F.p_spread < 0.05 ? 'a clear sign' : F.p_spread < 0.2 ? 'only a weak hint' : 'no sign';
+    $('sc-why').textContent = `${verdict} Skill or luck? Across the 32 teams there is ${hint} that some finished better than luck alone
+      would give (simulation test, p = ${F.p_spread.toFixed(2)}). With about ${Math.round(F.median_shots)} open-play shots per team, luck plays a big part,
+      so read team differences with care.`;
   }
 
   function update() {
-    const p = chance(ball.x, ball.y, head), g = geom(ball.x, ball.y), [bx, by] = toSvg(ball.x, ball.y);
+    const pAll = chance(ball.x, ball.y, head), g = geom(ball.x, ball.y), [bx, by] = toSvg(ball.x, ball.y);
     ['sc-ball', 'sc-glow', 'sc-near'].forEach(id => { $(id).setAttribute('cx', bx); $(id).setAttribute('cy', by); });
     [['sc-ray1', 36], ['sc-ray2', 44]].forEach(([id, px]) => { const l = $(id);
       l.setAttribute('x1', bx); l.setAttribute('y1', by); l.setAttribute('x2', px); l.setAttribute('y2', 0); });
-    $('sc-pct').textContent = p < 0.01 ? '<1%' : Math.round(p * 100) + '%';
+
+    // the team's own shots (same body part) within NEAR_M metres, blended with the all-team chance
+    const near = D.shots.filter(s => s[4] === team && s[3] === head && Math.hypot(s[0] - ball.x, s[1] - ball.y) * YD <= NEAR_M);
+    const cnt = [0, 0, 0, 0]; near.forEach(s => cnt[s[2]]++);
+    const n = near.length, goals = cnt[0], p = (goals + PRIOR * pAll) / (n + PRIOR);
+    const name = D.teams[team], kind = head ? 'headers' : 'shots with the foot';
+    const pct = v => v < 0.01 ? '<1%' : Math.round(v * 100) + '%';
+    $('sc-pct').textContent = pct(p); $('sc-pct-l').textContent = `${name} from here`;
+    $('sc-avg').textContent = pct(pAll);
     const often = p < 0.01 ? 'fewer than 1 in 100' : p >= 0.5 ? `about ${Math.round(p * 10)} in 10` : `about 1 in ${Math.max(2, Math.round(1 / p))}`;
     $('sc-sub').textContent = `${often} · ${g.dist.toFixed(1)} m from goal · ${head ? 'header' : 'shot with the foot'}`;
-
-    // the K closest real shots with the same body part (all teams)
-    const near = D.shots.filter(s => s[3] === head)
-      .map(s => [Math.hypot(s[0] - ball.x, s[1] - ball.y) * YD, s[2]]).sort((a, b) => a[0] - b[0]).slice(0, K);
-    const r = near[near.length - 1][0], cnt = [0, 0, 0, 0];
-    near.forEach(([, o]) => cnt[o]++);
-    $('sc-near').setAttribute('r', Math.max(r / YD, 1.6));
-    $('sc-near-h').textContent = `What happened to the ${K} closest real ${head ? 'headers' : 'shots with the foot'} (all within ${r.toFixed(1)} m of the ball):`;
-    [...$('sc-bar').children].forEach((el, i) => { el.style.width = (100 * cnt[i] / K) + '%'; });
+    $('sc-near').setAttribute('r', NEAR_M / YD);
+    $('sc-near-h').textContent = `${name}'s ${kind} within ${NEAR_M} m of the ball (dashed circle): ${n}`;
+    [...$('sc-bar').children].forEach((el, i) => { el.style.width = (n ? 100 * cnt[i] / n : 0) + '%'; });
     $('sc-counts').innerHTML = cnt.map((c, i) => `<span><i class="o${i}-bg"></i><b>${c}</b> ${OUT[i]}</span>`).join('');
+    $('sc-how').textContent = n
+      ? `${name} scored ${goals} of ${n} here. Their % mixes that with the all-team chance (counted as ${PRIOR} average shots), so a handful of shots can't swing it too far.`
+      : `${name} took no ${kind} within ${NEAR_M} m of here, so their chance is the all-team one.`;
   }
 
   function setHead(h) {
     head = h; $('sc-foot').setAttribute('aria-pressed', String(!h)); $('sc-head').setAttribute('aria-pressed', String(!!h));
-    drawHeat(); update();
+    drawHeat(); drawShots(); update();
   }
-  function fillPlayers(ti) {
-    const sel = $('sc-player-sel'), counts = {};
-    D.shots.forEach(s => { counts[s[4]] = (counts[s[4]] || 0) + 1; });
-    sel.innerHTML = D.players.map((p, i) => [p, i]).filter(([p]) => p[1] === ti)
-      .map(([p, i]) => `<option value="${i}">${esc(p[0])} · ${counts[i]} shot${counts[i] === 1 ? '' : 's'}</option>`).join('');
-    player = +sel.value; drawShots(); playerText();
-  }
+  function setTeam(ti) { team = ti; drawShots(); teamText(); update(); }
 
   function init() {
     D = window.SHOT_CHANCE; if (!D) return;
@@ -2199,12 +2206,11 @@
     const ts = $('sc-team');
     ts.innerHTML = D.teams.map((t, i) => `<option value="${i}">${esc(t)}</option>`).join('');
     ts.value = String(Math.max(0, D.teams.indexOf('Argentina')));
-    ts.addEventListener('change', () => fillPlayers(+ts.value));
-    $('sc-player-sel').addEventListener('change', e => { player = +e.target.value; drawShots(); playerText(); });
+    ts.addEventListener('change', () => setTeam(+ts.value));
     $('sc-foot').addEventListener('click', () => setHead(0));
     $('sc-head').addEventListener('click', () => setHead(1));
     const M = D.model, cv = M.cv;
-    $('sc-model-note').textContent = `Model: logistic regression on distance, angle to the goal mouth and foot vs header, fitted to
+    $('sc-model-note').textContent = `Model (all teams): logistic regression on distance, angle to the goal mouth and foot vs header, fitted to
       ${M.n_shots.toLocaleString('en')} open-play shots (penalties, free kicks and corners left out). Cross-validated AUC
       ${cv.model.auc.toFixed(2)}; StatsBomb's own xG scores ${cv.statsbomb.auc.toFixed(2)} on the same shots.`;
 
@@ -2216,7 +2222,7 @@
     let drag = false;
     svg.addEventListener('pointerdown', e => {
       const t = e.target;
-      if (t.classList && t.classList.contains('shot')) {               // tap one of the player's real shots
+      if (t.classList && t.classList.contains('shot')) {               // tap one of the team's real shots
         const s = D.shots[+t.dataset.i]; ball = { x: Math.min(s[0], 119.6), y: s[1] };
         if (s[3] !== head) setHead(s[3]); else update(); return;
       }
@@ -2231,7 +2237,7 @@
     });
     new MutationObserver(drawHeat).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-    fillPlayers(+ts.value); drawHeat(); update();
+    drawHeat(); setTeam(+ts.value);
   }
 
   let loading = false;
