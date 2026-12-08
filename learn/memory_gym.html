@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Memory Lab · Signal to Insight</title>
-<meta name="description" content="Two classic memory experiments you can run on yourself: drawing vs writing, and testing yourself vs re-reading.">
+<title>Memory Gym · Signal to Insight</title>
+<meta name="description" content="Three memory games: drawing vs writing, testing yourself vs re-reading, and an object-memory workout with your own score record.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="learn.css">
@@ -46,6 +46,34 @@
   .paper { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 14px; background: var(--bg); font-size: 0.9rem; color: var(--muted); }
   .paper b { color: var(--text); }
   .refs li { margin: 6px 0; color: var(--muted); }
+  /* object memory */
+  .settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 6px 0 14px; }
+  .setting label { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+  .setting label b { color: var(--text); }
+  .setting .ctl { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .setting input[type=range] { flex: 1; accent-color: var(--blue); }
+  .setting .btn { padding: 4px 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+  .tile { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 2rem; line-height: 1;
+    border-radius: 12px; border: 1px solid var(--border); background: var(--bg); user-select: none; }
+  button.tile { cursor: pointer; color: inherit; font-family: inherit; }
+  button.tile:hover { border-color: var(--border2); }
+  button.tile[aria-pressed=true] { border: 2px solid var(--blue); background: color-mix(in srgb, var(--blue) 14%, var(--bg)); }
+  .tile.hit { border: 2px solid var(--green); background: color-mix(in srgb, var(--green) 14%, var(--bg)); }
+  .tile.fa { border: 2px solid var(--red); background: color-mix(in srgb, var(--red) 12%, var(--bg)); }
+  .tile.missed { border: 2px dashed var(--orange); }
+  .tile.dim { opacity: 0.35; }
+  .scoreline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--muted); margin: 10px 0; }
+  .scoreline b { color: var(--text); }
+  .big-score { font-family: 'JetBrains Mono', monospace; font-size: 2.2rem; font-weight: 700; color: var(--green); }
+  .record { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 14px; background: var(--bg); }
+  .record h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .record table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+  .record th, .record td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); color: var(--muted); }
+  .record td.best { color: var(--green); font-weight: 600; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+  .legend-row i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  @media (max-width: 520px) { .settings { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); } .tile { font-size: 1.6rem; } }
 </style>
 </head>
 <body>
@@ -55,21 +83,22 @@
   <nav>
     <a href="ml_basics.html">Machine Learning</a>
     <a href="stats_basics.html">Statistics</a>
-    <a class="active" href="memory_lab.html">Memory Lab</a>
+    <a class="active" href="memory_gym.html">Memory Gym</a>
   </nav>
   <button class="theme-btn" id="theme-btn" onclick="toggleTheme(this)">🌙</button>
 </div>
 
 <main>
 <div class="hero">
-  <div class="label">// learn · memory lab</div>
-  <h1>Memory Lab</h1>
-  <p>Two classic memory experiments you can run on yourself in about 5 minutes. Try a technique from a published study,
-     then see your own result next to what the researchers found.</p>
+  <div class="label">// learn · memory gym</div>
+  <h1>Memory Gym</h1>
+  <p>Three memory games. The first two are classic experiments from published studies: try the technique, then see your own
+     result next to what the researchers found. The third is a workout: memorise objects, spot them again, and beat your record.</p>
   <div class="toc">
-    <a href="#draw">1 · Draw it vs write it</a><a href="#quiz">2 · Quiz yourself vs re-read</a><a href="#about">3 · What this is (and isn't)</a>
+    <a href="#draw">1 · Draw it vs write it</a><a href="#quiz">2 · Quiz yourself vs re-read</a><a href="#objects">3 · Object memory</a><a href="#about">4 · What this is (and isn't)</a>
   </div>
-  <div class="callout green">These are <strong>not brain-training games</strong>. They are study techniques for remembering specific things.
+  <div class="callout green">Honest small print: practice makes you better at these games, but studies have not shown that game practice
+    improves everyday memory in general. Drawing and quizzing yourself are different: they help you learn the specific things you want to remember.
     Your answers never leave your browser.</div>
 </div>
 
@@ -190,19 +219,83 @@
   </div>
 </section>
 
-<!-- ═════ 3. ABOUT ═════ -->
+<!-- ═════ 3. OBJECT MEMORY ═════ -->
+<section class="lesson" id="objects">
+  <div class="label">03 — workout</div>
+  <h2>Object memory</h2>
+  <p class="lead">Look at the objects, then pick them out from a bigger set. Make it harder with <strong>more objects</strong> or
+    <strong>less time</strong>. For context: with very brief glimpses, people can hold only about <strong>four</strong> simple items
+    in visual working memory at once (Luck &amp; Vogel, 1997). With more time, memory for objects is huge: after seeing 2,500 pictures
+    for 3 seconds each, people still picked the one they had seen out of two about <strong>92%</strong> of the time (Brady et al., 2008).</p>
+
+  <div class="widget" aria-live="polite">
+    <!-- setup -->
+    <div class="stage" id="o-setup">
+      <div class="settings">
+        <div class="setting"><label for="o-n">Objects <b id="o-n-out">6</b></label>
+          <div class="ctl"><button class="btn" data-step="o-n:-1" aria-label="Fewer objects">−</button>
+            <input type="range" id="o-n" min="3" max="20" step="1" value="6">
+            <button class="btn" data-step="o-n:1" aria-label="More objects">+</button></div></div>
+        <div class="setting"><label for="o-t">Time to memorise <b id="o-t-out">10 s</b></label>
+          <div class="ctl"><button class="btn" data-step="o-t:-1" aria-label="Less time">−</button>
+            <input type="range" id="o-t" min="1" max="30" step="1" value="10">
+            <button class="btn" data-step="o-t:1" aria-label="More time">+</button></div></div>
+      </div>
+      <p class="count">Then you'll see twice as many objects and pick the ones you saw.</p>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="o-start">▶ Start</button></div>
+    </div>
+
+    <!-- study -->
+    <div class="stage" id="o-study" hidden>
+      <div class="trial-head"><strong>Memorise these</strong><span class="count" id="o-left">10 s</span></div>
+      <div class="timebar"><span id="o-time"></span></div>
+      <div class="tiles" id="o-show"></div>
+    </div>
+
+    <!-- choose -->
+    <div class="stage" id="o-choose" hidden>
+      <div class="trial-head"><strong>Which ones did you see?</strong><span class="count" id="o-picked">0 / 6 picked</span></div>
+      <div class="tiles" id="o-pick" role="group" aria-label="Pick the objects you saw"></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="o-check">✓ Check</button></div>
+    </div>
+
+    <!-- result -->
+    <div class="stage" id="o-result" hidden>
+      <div class="row" style="align-items:baseline"><span class="big-score" id="o-score">5 / 6</span><span class="count" id="o-score-l">points</span></div>
+      <div class="scoreline" id="o-line"></div>
+      <div class="tiles" id="o-review"></div>
+      <div class="legend-row"><span><i style="background:var(--green)"></i>seen and picked</span><span><i style="border:2px dashed var(--orange)"></i>seen, not picked</span>
+        <span><i style="background:var(--red)"></i>picked, not seen</span></div>
+      <p id="o-say" style="color:var(--muted);margin-top:10px"></p>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="o-again">↻ Same again</button>
+        <button class="btn" id="o-harder">＋ Harder</button><button class="btn" id="o-settings">⚙ Change settings</button></div>
+    </div>
+
+    <!-- record -->
+    <div class="record" id="o-record">
+      <h4>Your record (saved in this browser)</h4>
+      <p class="count" id="o-best">No games yet.</p>
+      <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>When</th><th>Objects</th><th>Time</th><th>Points</th></tr></thead>
+        <tbody id="o-hist"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="o-clear">Clear record</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ 4. ABOUT ═════ -->
 <section class="lesson" id="about">
-  <div class="label">03 — honest small print</div>
+  <div class="label">04 — honest small print</div>
   <h2>What this is (and isn't)</h2>
   <ul>
     <li><strong>Not brain training.</strong> A review of the brain-training research found that people improve on the games they
       practise, but there is no compelling evidence that this makes everyday thinking or memory better (Simons et al., 2016).
-      Drawing and self-testing are different: they are ways to learn the specific things you want to remember.</li>
+      Drawing and self-testing are different: they are ways to learn the specific things you want to remember. The object game is
+      a workout you will get better at, and that's all it claims.</li>
     <li><strong>A sample of one.</strong> Your result comes from one person and a handful of words, so it is noisy. The studies
       used many people and repeated their experiments.</li>
     <li><strong>Simplified versions.</strong> The timings here are shorter than in the studies, so the page fits in a few minutes.</li>
-    <li><strong>Privacy.</strong> Nothing is sent anywhere. To make tomorrow's test possible, the word list and today's scores are
-      saved in this browser only. "Start over" deletes them.</li>
+    <li><strong>Privacy.</strong> Nothing is sent anywhere. Tomorrow's word test and your object-game record are saved in this
+      browser only. "Start over" and "Clear record" delete them.</li>
     <li>The Swahili words were checked against university Kiswahili glossaries.</li>
   </ul>
 
@@ -214,13 +307,17 @@
       <em>Psychological Science</em>, 17(3). <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/" target="_blank">PubMed</a></li>
     <li>Karpicke, J. D., &amp; Roediger, H. L. (2008). The critical importance of retrieval for learning.
       <em>Science</em>, 319. <a href="https://pubmed.ncbi.nlm.nih.gov/18276894/" target="_blank">PubMed</a></li>
+    <li>Luck, S. J., &amp; Vogel, E. K. (1997). The capacity of visual working memory for features and conjunctions.
+      <em>Nature</em>, 390. <a href="https://www.doi.org/10.1038/36846" target="_blank">Nature</a></li>
+    <li>Brady, T. F., Konkle, T., Alvarez, G. A., &amp; Oliva, A. (2008). Visual long-term memory has a massive storage capacity for object details.
+      <em>PNAS</em>, 105(38). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2533687" target="_blank">Full text</a></li>
     <li>Simons, D. J., et al. (2016). Do "brain-training" programs work? <em>Psychological Science in the Public Interest</em>, 17(3).
       <a href="https://www.psychologicalscience.org/news/releases/brain-training-claims-not-backed-by-science-report-shows.html" target="_blank">Summary</a></li>
   </ul>
 </section>
 </main>
 
-<footer>Signal to Insight · Memory Lab · built by Kcenia Bougrova</footer>
+<footer>Signal to Insight · Memory Gym · built by Kcenia Bougrova</footer>
 
 <script>
 // ── helpers ──
@@ -433,6 +530,77 @@ const store = {
   });
   $('q-reset').onclick = $('q-again').onclick = () => { if (cancel) cancel(); store.clear(); show('q', 'q-intro'); };
   checkSaved();
+})();
+
+// ═════ 3. Object memory workout ═════
+(function () {
+  const POOL = [['🍎', 'apple'], ['🍌', 'banana'], ['🍇', 'grapes'], ['🍓', 'strawberry'], ['🥕', 'carrot'], ['🍄', 'mushroom'],
+    ['🌵', 'cactus'], ['🌻', 'sunflower'], ['🌲', 'tree'], ['🍁', 'leaf'], ['🐌', 'snail'], ['🦉', 'owl'], ['🐢', 'turtle'],
+    ['🐙', 'octopus'], ['🦋', 'butterfly'], ['🐝', 'bee'], ['🐟', 'fish'], ['🐘', 'elephant'], ['🦒', 'giraffe'], ['🐧', 'penguin'],
+    ['🚲', 'bicycle'], ['🚀', 'rocket'], ['⛵', 'sailboat'], ['🚗', 'car'], ['✈️', 'airplane'], ['🚂', 'train'], ['⚓', 'anchor'],
+    ['🔑', 'key'], ['🔒', 'lock'], ['💡', 'light bulb'], ['🕯️', 'candle'], ['⏰', 'alarm clock'], ['☂️', 'umbrella'], ['🎈', 'balloon'],
+    ['🎸', 'guitar'], ['🥁', 'drum'], ['🎺', 'trumpet'], ['⚽', 'football'], ['🏀', 'basketball'], ['🎲', 'dice'], ['📚', 'books'],
+    ['✏️', 'pencil'], ['✂️', 'scissors'], ['🔔', 'bell'], ['👓', 'glasses'], ['🎩', 'top hat'], ['💎', 'gem'], ['⛺', 'tent']];
+  const KEY = 'memgym-objects-v1';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+  const save = h => { try { localStorage.setItem(KEY, JSON.stringify(h.slice(-50))); } catch (e) {} };
+  let shown = [], options = [], cancel = null;
+  const N = () => +$('o-n').value, T = () => +$('o-t').value;
+  const tile = ([e, name], tag = 'div') => { const t = document.createElement(tag); t.className = 'tile'; t.textContent = e;
+    t.setAttribute('aria-label', name); t.title = name; if (tag === 'button') { t.type = 'button'; t.setAttribute('aria-pressed', 'false'); } return t; };
+
+  function outs() { $('o-n-out').textContent = N(); $('o-t-out').textContent = T() + ' s'; }
+  ['o-n', 'o-t'].forEach(id => $(id).addEventListener('input', outs));
+  document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+    const [id, d] = b.dataset.step.split(':'), el = $(id);
+    el.value = Math.max(+el.min, Math.min(+el.max, +el.value + +d)); outs(); }));
+
+  function start() {
+    const n = N(), t = T(), pick = shuf([...POOL]);
+    shown = pick.slice(0, n); options = shuf([...shown, ...pick.slice(n, 2 * n)]);
+    $('o-show').innerHTML = ''; shown.forEach(o => $('o-show').appendChild(tile(o)));
+    show('o', 'o-study'); $('o-study').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    cancel = timer(t * 1000, $('o-time'), choose, f => { $('o-left').textContent = Math.ceil(f * t) + ' s'; });
+  }
+  function choose() {
+    const box = $('o-pick'); box.innerHTML = '';
+    const upd = () => { $('o-picked').textContent = `${box.querySelectorAll('[aria-pressed=true]').length} / ${shown.length} picked`; };
+    options.forEach(o => { const b = tile(o, 'button'); b.dataset.name = o[1];
+      b.onclick = () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); upd(); }; box.appendChild(b); });
+    upd(); show('o', 'o-choose');
+  }
+  function check() {
+    const picked = new Set([...$('o-pick').querySelectorAll('[aria-pressed=true]')].map(b => b.dataset.name));
+    const seen = new Set(shown.map(o => o[1]));
+    const hits = [...picked].filter(x => seen.has(x)).length, fa = picked.size - hits, miss = seen.size - hits;
+    const pts = Math.max(0, hits - fa), n = shown.length, t = T();
+    $('o-score').textContent = `${pts} / ${n}`; $('o-score-l').textContent = 'points (correct picks − wrong picks)';
+    $('o-line').innerHTML = `<span>correct <b>${hits}</b></span><span>wrong <b>${fa}</b></span><span>missed <b>${miss}</b></span><span>${n} objects · ${t} s</span>`;
+    const rv = $('o-review'); rv.innerHTML = '';
+    options.forEach(o => { const el = tile(o), s = seen.has(o[1]), p = picked.has(o[1]);
+      el.classList.add(s && p ? 'hit' : s ? 'missed' : p ? 'fa' : 'dim'); rv.appendChild(el); });
+    const hist = load(), prevBest = hist.reduce((m, h) => Math.max(m, h.pts), 0);
+    hist.push({ t: Date.now(), n, s: t, pts }); save(hist);
+    $('o-say').textContent = pts === n && fa === 0 ? `Perfect! Try "Harder" for ${n < 20 ? n + 1 + ' objects' : 'less time'}.`
+      : pts > prevBest && hist.length > 1 ? 'New personal best!'
+      : miss > fa ? 'Most mistakes were objects you missed. More time or fewer objects makes it easier.'
+      : fa > 0 ? 'Some picks were objects you never saw. When in doubt, leave it out: wrong picks cost a point.' : '';
+    record(); show('o', 'o-result');
+  }
+  function record() {
+    const hist = load();
+    if (!hist.length) { $('o-best').textContent = 'No games yet.'; $('o-hist').innerHTML = ''; return; }
+    const best = hist.reduce((b, h) => (h.pts > b.pts || (h.pts === b.pts && h.s < b.s)) ? h : b);
+    $('o-best').innerHTML = `Personal best: <b style="color:var(--green)">${best.pts} points</b> (${best.n} objects, ${best.s} s) · ${hist.length} game${hist.length === 1 ? '' : 's'} played`;
+    const fmt = t => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    $('o-hist').innerHTML = hist.slice(-8).reverse().map(h =>
+      `<tr><td>${fmt(h.t)}</td><td>${h.n}</td><td>${h.s} s</td><td class="${h === best ? 'best' : ''}">${h.pts}${h === best ? ' ★' : ''}</td></tr>`).join('');
+  }
+  $('o-start').onclick = start; $('o-again').onclick = start; $('o-check').onclick = check;
+  $('o-harder').onclick = () => { if (N() < 20) $('o-n').value = N() + 1; else if (T() > 1) $('o-t').value = T() - 1; outs(); start(); };
+  $('o-settings').onclick = () => show('o', 'o-setup');
+  $('o-clear').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} record(); };
+  outs(); record();
 })();
 </script>
 </body>
