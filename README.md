@@ -23,10 +23,14 @@ AI-powered research assistant that fetches real PubMed abstracts, builds a knowl
 **Data:** abstracts from PubMed (U.S. National Library of Medicine). Abstracts can be protected by their publishers' copyright, so the repo stores only the list of PubMed IDs (`08_pmids.csv`); the notebook downloads the abstracts from PubMed each time it runs.
 
 #### Running NB08
-The only API key required is **Groq** (free at [console.groq.com](https://console.groq.com)) for the LLM step. Create a `.env` file next to the notebook (it is git-ignored):
+The repo no longer includes the chunked abstracts or the embeddings (abstract text can be protected by its publishers' copyright). The notebook downloads the abstracts from PubMed and caches them on your computer (`08_chunks.csv`, `08_embeddings.npy`, both git-ignored).
+
+The only API key required is **Groq** (free at [console.groq.com](https://console.groq.com)) for the LLM synthesis step. Create a `.env` file in the `notebooks/` folder:
 ```
 GROQ_API_KEY=your_key_here
 ```
+
+(add the `.env` file in the .gitignore) 
 
 Install dependencies:
 ```bash
