@@ -448,7 +448,27 @@
   .tf-btn:hover { color: var(--text); border-color: var(--blue); }
   .tf-btn.on { color: var(--bg); background: var(--blue); border-color: var(--blue); font-weight: 600; }
   .tf-btn .tf-n { opacity: .7; margin-left: 4px; }
-  .card.tf-hidden, section.tf-hidden { display: none !important; }
+  .card.tf-hidden, section.tf-hidden, .soon-item.tf-hidden { display: none !important; }
+
+  /* ── COMING NEXT: compact list instead of greyed-out cards ── */
+  .soon-list { list-style: none; display: grid; gap: 10px; max-width: 860px; }
+  .soon-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px;
+    background: var(--surface); border: 1px dashed var(--border2); border-radius: 12px; }
+  .soon-icon { font-size: 1.35rem; line-height: 1.3; flex: none; }
+  .soon-text { flex: 1; min-width: 0; }
+  .soon-title { display: flex; align-items: flex-start; gap: 8px; font-weight: 700; font-size: 0.98rem; color: var(--text); }
+  .soon-desc { font-size: 0.86rem; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+  .soon-credit { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted); margin-top: 6px; }
+  .soon-tag { flex: none; font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted); white-space: nowrap;
+    border: 1px solid var(--border2); border-radius: 20px; padding: 3px 10px; }
+  .soon-pulse { width: 7px; height: 7px; margin-top: 0.55em; border-radius: 50%; background: var(--orange); flex: none;
+    animation: soonPulse 2.4s ease-in-out infinite; }
+  @keyframes soonPulse { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+  @media (prefers-reduced-motion: reduce) { .soon-pulse { animation: none; opacity: .8; } }
+  @media (max-width: 600px) {
+    .soon-item { display: grid; grid-template-columns: auto 1fr; }
+    .soon-tag { grid-column: 2; justify-self: start; }
+  }
   @media (max-width: 760px) {
     .topic-filter { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 10px 6vw; scrollbar-width: none;
       -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
@@ -878,7 +898,7 @@
     <li><a href="#projects">Projects</a></li>
     <li><a href="#tools-projects">Interactive Tools</a></li>
     <li><a href="#learning">Learning</a></li>
-    <li><a href="#building">Project Building</a></li>
+    <li><a href="#building">Coming Next</a></li>
     <li class="nav-opt"><a href="#pipeline">Pipeline</a></li>
     <li class="nav-opt"><a href="#tools">Tools</a></li>
     <li><a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub ↗</a></li>
@@ -1081,7 +1101,7 @@
 <section>
   <div class="stats-bar fade-in">
     <div class="stat">
-      <div class="stat-val" style="color:var(--blue)">4</div>
+      <div class="stat-val" style="color:var(--blue)">7</div>
       <div class="stat-label">Live Projects</div>
     </div>
     <div class="stat">
@@ -1089,8 +1109,8 @@
       <div class="stat-label">Interactive Tools</div>
     </div>
     <div class="stat">
-      <div class="stat-val" style="color:var(--orange)">6</div>
-      <div class="stat-label">In Progress</div>
+      <div class="stat-val" style="color:var(--orange)">3</div>
+      <div class="stat-label">Coming Next</div>
     </div>
   </div>
 </section>
@@ -1138,8 +1158,8 @@
   <div class="section-label">// 01 — modules</div>
   <h2>Projects</h2>
   <p class="section-desc">
-    Four interconnected modules, each exploring a different facet of
-    physiological or biomechanical data science.
+    Notebooks that each look at a different side of wearable, sports and
+    biomechanics data, with the data source credited on every card.
   </p>
 
   <div class="projects-grid">
@@ -1167,28 +1187,28 @@
       </div>
     </div>
 
-    <!-- Card NB08 — Sport Biomechanics Navigator -->
-    <div class="card fade-in" onclick="openModal('modal8')">
-      <img class="card-img img-dark" src="notebooks/08_sport_bio_navigator/08_figures/08_kg_injury_risk.png" alt="Sport Biomechanics Knowledge Graph" loading="lazy">
-      <img class="card-img img-light" src="notebooks/08_sport_bio_navigator/08_figures/08_kg_injury_risk_light.png" alt="Sport Biomechanics Knowledge Graph" loading="lazy">
+    <!-- Card 04 — Sleep & Cardiac Dynamics (MMASH) -->
+    <div class="card fade-in" onclick="openModal('modal4')">
+      <img class="card-img img-dark" src="figures/04_sleep_hr_analysis.png" alt="Heart rate and RMSSD during sleep vs day (MMASH)" loading="lazy">
+      <img class="card-img img-light" src="figures/04_sleep_hr_analysis_light.png" alt="Heart rate and RMSSD during sleep vs day (MMASH)" loading="lazy">
       <div class="card-body">
         <div class="card-meta">
-          <span class="badge badge-red">Sports Science</span>
-          <span class="badge badge-blue">LLM</span>
-          <span class="badge badge-purple">RAG</span>
+          <span class="badge badge-purple">Sleep</span>
+          <span class="badge badge-blue">HRV</span>
+          <span class="badge badge-green">Wearable</span>
         </div>
-        <div class="card-title">Sport Biomechanics Literature Navigator</div>
+        <div class="card-title">Sleep & Cardiac Dynamics</div>
         <div class="card-desc">
-          AI-powered research assistant combining PubMed abstracts, semantic retrieval (all-MiniLM-L6-v2),
-          knowledge graphs (NetworkX), and Groq LLM synthesis. Ask any biomechanics
-          question and get evidence-grounded answers with citation trails.
+          Real beat-to-beat heart data from the MMASH dataset (PhysioNet): heart rate and
+          RMSSD-based HRV during sleep vs day, and across the night.
         </div>
         <div class="card-footer">
-          <span>Notebook 08 · PubMed · Groq</span>
-          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/08_sport_bio_navigator/08_sport_biomechanics_navigator.ipynb" target="_blank">View notebook →</a>
+          <span>Notebook 04 · MMASH (PhysioNet, ODbL)</span>
+          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/04_sleep_hr_analysis.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
     </div>
+
     <!-- Card — Sleep, HRV & self-reports (MMASH) -->
     <div class="card fade-in">
       <img class="card-img img-dark" src="figures/sleep_mmash_scatter.png" alt="Overnight HRV and sleep efficiency vs self-reported sleep quality (MMASH)" loading="lazy">
@@ -1208,6 +1228,74 @@
         <div class="card-footer">
           <span>Notebook · MMASH (PhysioNet, ODbL)</span>
           <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/sleep_hrv_readiness_wearables.ipynb" target="_blank">View notebook →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 06 — Super-Shoes & World Records -->
+    <div class="card fade-in" onclick="openModal('modal6')">
+      <img class="card-img img-dark" src="figures/06_running_shoes_performance.png" alt="Marathon and 10,000 m world-record progressions" loading="lazy">
+      <img class="card-img img-light" src="figures/06_running_shoes_performance_light.png" alt="Marathon and 10,000 m world-record progressions" loading="lazy">
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="badge badge-red">Sports</span>
+          <span class="badge badge-orange">Biomechanics</span>
+          <span class="badge badge-green">Real records</span>
+        </div>
+        <div class="card-title">Super-Shoes &amp; World Records</div>
+        <div class="card-desc">
+          Did carbon-plate super-shoes speed up record-breaking? Real marathon and 10,000 m
+          world-record progressions (World Athletics) plus the lab evidence — and why records alone can't prove it.
+        </div>
+        <div class="card-footer">
+          <span>Notebook 06 · World Athletics records (via Wikipedia)</span>
+          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/06_running_shoes_performance.ipynb" target="_blank">View notebook →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 07 — Music BPM x Running Pace -->
+    <div class="card fade-in" onclick="openModal('modal7')">
+      <img class="card-img img-dark" src="figures/07_bpm_by_zone.png" alt="Music BPM by running pace zone" loading="lazy">
+      <img class="card-img img-light" src="figures/07_bpm_by_zone_light.png" alt="Music BPM by running pace zone" loading="lazy">
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="badge badge-orange">Audio</span>
+          <span class="badge badge-red">Sports</span>
+          <span class="badge badge-green">Cadence</span>
+        </div>
+        <div class="card-title">Music BPM × Running Pace: Finding Your Perfect Tempo</div>
+        <div class="card-desc">
+          How fast should running music be? Pace → cadence → BPM using a published stride-frequency
+          equation from 256 runners' watch data (J Sports Sci, 2019), plus a BPM recommender.
+          Genre tempos are simulated and the entrainment model is a toy model, both labelled.
+        </div>
+        <div class="card-footer">
+          <span>Notebook 07 · published equation + simulated genres</span>
+          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/07_music_running_bpm.ipynb" target="_blank">View notebook →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card NB08 — Sport Biomechanics Navigator -->
+    <div class="card fade-in" onclick="openModal('modal8')">
+      <img class="card-img img-dark" src="notebooks/08_sport_bio_navigator/08_figures/08_kg_injury_risk.png" alt="Sport Biomechanics Knowledge Graph" loading="lazy">
+      <img class="card-img img-light" src="notebooks/08_sport_bio_navigator/08_figures/08_kg_injury_risk_light.png" alt="Sport Biomechanics Knowledge Graph" loading="lazy">
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="badge badge-red">Sports Science</span>
+          <span class="badge badge-blue">LLM</span>
+          <span class="badge badge-purple">RAG</span>
+        </div>
+        <div class="card-title">Sport Biomechanics Literature Navigator</div>
+        <div class="card-desc">
+          AI-powered research assistant combining PubMed abstracts, semantic retrieval (all-MiniLM-L6-v2),
+          knowledge graphs (NetworkX), and Groq LLM synthesis. Ask any biomechanics
+          question and get evidence-grounded answers with citation trails.
+        </div>
+        <div class="card-footer">
+          <span>Notebook 08 · PubMed · Groq</span>
+          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/08_sport_bio_navigator/08_sport_biomechanics_navigator.ipynb" target="_blank">View notebook →</a>
         </div>
       </div>
     </div>
@@ -1592,161 +1680,43 @@
     </div>
 </section>
 
-<!-- PROJECT BUILDING -->
+<!-- COMING NEXT (was "Project Building") -->
 <section id="building">
-  <div class="section-label">// 04 — in progress</div>
-  <h2>Project Building</h2>
+  <div class="section-label">// 04 — coming next</div>
+  <h2>Work in Motion</h2>
   <p class="section-desc">
-    Work in progress — notebooks being refined, validated, and prepared for the portfolio.
-    Each explores a distinct domain: consulting analytics, physiological signal processing,
-    sleep science, sports biomechanics, and music-performance research.
+    Questions I'm still chasing. They move up to Projects once the data and the analysis hold up.
   </p>
 
-  <div class="projects-grid">
-
-    <!-- Building: Activity Detection ML -->
-    <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal2')">
-      <img class="card-img img-dark" src="figures/02_model_comparison.png" alt="Activity Detection" style="filter:grayscale(30%)" loading="lazy">
-      <img class="card-img img-light" src="figures/02_model_comparison_light.png" alt="Activity Detection" style="filter:grayscale(30%)" loading="lazy">
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="badge badge-green">ML</span>
-          <span class="badge badge-blue">Classification</span>
-          <span class="badge badge-orange">Clustering</span>
-          <span class="badge" style="color:var(--muted);border-color:var(--border2);background:rgba(139,148,158,0.08)">🔧 In Progress</span>
-        </div>
-        <div class="card-title">Activity Detection: Supervised vs Unsupervised</div>
-        <div class="card-desc">
-          Binary active/inactive classification comparing K-Means clustering with
-          Random Forest and SVM on MMASH accelerometry. LOSO cross-validation.
-        </div>
-        <div class="card-footer">
-          <span>Notebook 02 · MMASH (PhysioNet, ODbL)</span>
-          <a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub →</a>
-        </div>
+  <ul class="soon-list">
+    <li class="soon-item fade-in" data-topic="health">
+      <span class="soon-icon" aria-hidden="true">🏃‍♀️</span>
+      <div class="soon-text">
+        <div class="soon-title"><span class="soon-pulse" aria-hidden="true"></span>Activity Detection: Supervised vs Unsupervised</div>
+        <div class="soon-desc">Can a model tell active from resting periods without labels? K-Means vs Random Forest and SVM on MMASH accelerometry.</div>
+        <div class="soon-credit">Notebook 02 · MMASH (PhysioNet, ODbL)</div>
       </div>
-    </div>
-
-    <!-- Building: ECG & PPG -->
-    <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal3')">
-      <img class="card-img img-dark" src="figures/03_ecg_ppg_processing.png" alt="ECG PPG" style="filter:grayscale(30%)" loading="lazy">
-      <img class="card-img img-light" src="figures/03_ecg_ppg_processing_light.png" alt="ECG PPG" style="filter:grayscale(30%)" loading="lazy">
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="badge badge-red">ECG</span>
-          <span class="badge badge-purple">PPG</span>
-          <span class="badge badge-blue">DSP</span>
-          <span class="badge" style="color:var(--muted);border-color:var(--border2);background:rgba(139,148,158,0.08)">🔧 In Progress</span>
-        </div>
-        <div class="card-title">ECG & PPG Signal Processing</div>
-        <div class="card-desc">
-          Butterworth bandpass filtering, Welch PSD, R-peak detection, and
-          PPG peak extraction. Foundation for HR and HRV from raw wearable signals.
-        </div>
-        <div class="card-footer">
-          <span>Notebook 03</span>
-          <a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub →</a>
-        </div>
+      <span class="soon-tag">💓 Health</span>
+    </li>
+    <li class="soon-item fade-in" data-topic="health">
+      <span class="soon-icon" aria-hidden="true">💓</span>
+      <div class="soon-text">
+        <div class="soon-title"><span class="soon-pulse" aria-hidden="true"></span>ECG &amp; PPG Signal Processing</div>
+        <div class="soon-desc">Filtering and peak detection: the steps that turn raw heart signals into heart rate. Uses simulated signals for now.</div>
+        <div class="soon-credit">Notebook 03 · simulated signals</div>
       </div>
-    </div>
-
-    <!-- Building: Sleep & Cardiac Dynamics (MMASH) -->
-    <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal4')">
-      <img class="card-img img-dark" src="figures/04_sleep_hr_analysis.png" alt="Sleep" style="filter:grayscale(30%)" loading="lazy">
-      <img class="card-img img-light" src="figures/04_sleep_hr_analysis_light.png" alt="Sleep" style="filter:grayscale(30%)" loading="lazy">
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="badge badge-purple">Sleep</span>
-          <span class="badge badge-blue">HRV</span>
-          <span class="badge badge-green">Wearable</span>
-          <span class="badge" style="color:var(--muted);border-color:var(--border2);background:rgba(139,148,158,0.08)">🔧 In Progress</span>
-        </div>
-        <div class="card-title">Sleep & Cardiac Dynamics</div>
-        <div class="card-desc">
-          Real beat-to-beat heart data from the MMASH dataset (PhysioNet): heart rate and
-          RMSSD-based HRV during sleep vs day, and across the night.
-        </div>
-        <div class="card-footer">
-          <span>Notebook 04 · MMASH (PhysioNet, ODbL)</span>
-          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/04_sleep_hr_analysis.ipynb" target="_blank">View notebook →</a>
-        </div>
+      <span class="soon-tag">💓 Health</span>
+    </li>
+    <li class="soon-item fade-in" data-topic="business">
+      <span class="soon-icon" aria-hidden="true">🏦</span>
+      <div class="soon-text">
+        <div class="soon-title"><span class="soon-pulse" aria-hidden="true"></span>Banking Churn &amp; Customer Lifetime Value</div>
+        <div class="soon-desc">Which customers are likely to leave, and what are they worth? A consulting-style case study with a churn model and value segments.</div>
+        <div class="soon-credit">Notebook 11 · IBM Telco Customer Churn sample data</div>
       </div>
-    </div>
-
-    <!-- Building: Super-Shoes & World Records -->
-    <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal6')">
-      <img class="card-img img-dark" src="figures/06_running_shoes_performance.png" alt="Running" style="filter:grayscale(30%)" loading="lazy">
-      <img class="card-img img-light" src="figures/06_running_shoes_performance_light.png" alt="Running" style="filter:grayscale(30%)" loading="lazy">
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="badge badge-red">Sports</span>
-          <span class="badge badge-orange">Biomechanics</span>
-          <span class="badge badge-green">Real records</span>
-          <span class="badge" style="color:var(--muted);border-color:var(--border2);background:rgba(139,148,158,0.08)">🔧 In Progress</span>
-        </div>
-        <div class="card-title">Super-Shoes &amp; World Records</div>
-        <div class="card-desc">
-          Did carbon-plate super-shoes speed up record-breaking? Real marathon and 10,000 m
-          world-record progressions (World Athletics) plus the lab evidence — and why records alone can't prove it.
-        </div>
-        <div class="card-footer">
-          <span>Notebook 06 · World Athletics data</span>
-          <a href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/06_running_shoes_performance.ipynb" target="_blank">View notebook →</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Building: Music BPM x Running -->
-    <div class="card fade-in" style="opacity:0.75" onclick="openModal('modal7')">
-      <img class="card-img img-dark" src="figures/07_bpm_by_zone.png" alt="Music x Running" style="filter:grayscale(30%)" loading="lazy">
-      <img class="card-img img-light" src="figures/07_bpm_by_zone_light.png" alt="Music x Running" style="filter:grayscale(30%)" loading="lazy">
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="badge badge-orange">Audio</span>
-          <span class="badge badge-red">Sports</span>
-          <span class="badge badge-green">Cadence</span>
-          <span class="badge" style="color:var(--muted);border-color:var(--border2);background:rgba(139,148,158,0.08)">🔧 In Progress</span>
-        </div>
-        <div class="card-title">Music BPM × Running Pace: Finding Your Perfect Tempo</div>
-        <div class="card-desc">
-          Music tempo as external pacemaker. Genre BPM distributions mapped to pace zones,
-          cadence entrainment simulation, and a personalised BPM recommender function.
-        </div>
-        <div class="card-footer">
-          <span>Notebook 07</span>
-          <a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub →</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Building: Banking Churn / Consulting -->
-    <div class="card fade-in" style="opacity:0.75">
-      <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(255,166,87,0.08),rgba(63,185,80,0.06));border-bottom:1px solid var(--border);filter:grayscale(30%)">
-        <div style="text-align:center;padding:24px">
-          <div style="font-size:2.8rem;margin-bottom:8px">🏦📊</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--orange);letter-spacing:0.1em">Consulting · Gradient Boosting</div>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="badge badge-orange">Consulting</span>
-          <span class="badge badge-green">ML</span>
-          <span class="badge badge-blue">CLV</span>
-          <span class="badge" style="color:var(--muted);border-color:var(--border2);background:rgba(139,148,158,0.08)">🔧 In Progress</span>
-        </div>
-        <div class="card-title">Banking Churn & Customer Lifetime Value</div>
-        <div class="card-desc">
-          Consulting case study using the IBM Telco Churn dataset, reframed as a retail-banking customer base. Consulting SCR narrative structure,
-          Gradient Boosting churn model, CLV segmentation, and a Plotly executive dashboard.
-        </div>
-        <div class="card-footer">
-          <span>Notebook 11 · IBM Telco Dataset</span>
-          <a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub →</a>
-        </div>
-      </div>
-
-    </div>
-  </div>
+      <span class="soon-tag">📊 Business</span>
+    </li>
+  </ul>
 </section>
 
 <!-- PIPELINE -->
@@ -2044,7 +2014,7 @@
       <p class="modal-desc">
         Real men's marathon (1969–2026) and track 10,000 m (1972–2020) record progressions, as ratified by
         World Athletics (via Wikipedia's progression tables). The marathon record improved ~21 s per year in the
-        2017–2026 super-shoe window vs ~10–14 s per year in earlier decades — consistent with, but not proof of,
+        2017–2026 super-shoe window vs ~10–14 s per year in 1998–2017 — consistent with, but not proof of,
         a shoe effect. Lab evidence (Hoogkamer et al., 2018, <em>Sports Medicine</em>; Nike-funded) found ~4% lower
         energy cost of running in the prototype super-shoe.
       </p>
@@ -2054,6 +2024,11 @@
         <div class="method-item"><h4>TIMELINE</h4><p>Vaporfly 4% (2017), World Athletics shoe rules (2020)</p></div>
         <div class="method-item"><h4>CAVEATS</h4><p>Few records, many confounders — not causal</p></div>
       </div>
+      <p class="data-credit">
+        Data: men's marathon and 10,000 m record progressions ratified by World Athletics (formerly IAAF), via Wikipedia's
+        progression tables (accessed Dec 2026) · Hoogkamer W. et al. (2018), <i>Sports Medicine</i> 48(4):1009–1019 ·
+        World Athletics competition-shoe rules (31 Jan 2020)
+      </p>
     </div>
   </div>
 </div>
@@ -2080,18 +2055,26 @@
       <img class="modal-img img-dark" src="figures/07_bpm_by_zone.png" alt="" loading="lazy">
       <img class="modal-img img-light" src="figures/07_bpm_by_zone_light.png" alt="" loading="lazy">
       <p class="modal-desc">
-        Music tempo acts as an <strong>external pacemaker</strong> — runners unconsciously synchronise
-        their stride to the beat. This module models the full pace → cadence → BPM relationship,
-        maps genre BPM distributions to running pace zones, simulates cadence entrainment under
-        different music conditions, and provides a <code>recommend_bpm()</code> function that
-        outputs the ideal music BPM range for any target pace.
+        How fast should running music be? Cadence (steps per minute) rises only a little with speed, so this module
+        turns pace into cadence with a published group-level equation from 256 runners' Garmin data
+        (stride frequency = 75.01 + 3.006 × speed, for 1.64–4.68 m/s; <em>J Sports Sci</em>, 2019), then into
+        music BPM (one beat per step, or half-time). In a lab study, small tempo changes of up to ~3% nudged
+        runners' cadence without them noticing (Van Dyck et al., 2015). Genre tempos here are
+        <strong>simulated, illustrative values</strong> (not measured songs) and the entrainment part is a
+        <strong>toy model</strong>, not fitted to data. Cadence differs a lot between runners, so calibrate with your own watch.
       </p>
       <div class="method-grid">
-        <div class="method-item"><h4>MODEL</h4><p>Pace → cadence → BPM via stride length estimation</p></div>
-        <div class="method-item"><h4>GENRES</h4><p>10 genres mapped by BPM distribution to pace zones</p></div>
-        <div class="method-item"><h4>ENTRAINMENT</h4><p>Cadence synchronisation simulation (coupling model)</p></div>
-        <div class="method-item"><h4>RECOMMENDER</h4><p>recommend_bpm(pace) → ideal BPM + genre matches</p></div>
+        <div class="method-item"><h4>MODEL</h4><p>Pace → cadence → BPM (published stride-frequency equation)</p></div>
+        <div class="method-item"><h4>GENRES</h4><p>10 genres with simulated tempo ranges (illustrative)</p></div>
+        <div class="method-item"><h4>ENTRAINMENT</h4><p>Toy coupling model, not fitted to data</p></div>
+        <div class="method-item"><h4>RECOMMENDER</h4><p>recommend_bpm(pace) → BPM range + genre matches</p></div>
       </div>
+      <p class="data-credit">
+        Evidence: Inter-individual differences in stride frequencies during running obtained from wearable data,
+        <i>J Sports Sci</i> 2019;37(17):1996–2006 · Van Dyck E. et al. (2015), Spontaneous entrainment of running cadence
+        to music tempo, <i>Sports Medicine – Open</i> · Terry P.C. et al. (2020), <i>Psychological Bulletin</i> 146(2):91–117.
+        Genre tempos are simulated.
+      </p>
     </div>
   </div>
 </div>
@@ -2420,14 +2403,16 @@
     const key = Object.keys(TOPICS).find(k => t.includes(k));
     c.dataset.topic = key ? TOPICS[key] : 'other';
   });
+  const soon = [...document.querySelectorAll('.soon-item')];   // "Coming next" list items carry data-topic in the HTML
+  const items = cards.concat(soon);
   const btns = [...document.querySelectorAll('.tf-btn')];
-  btns.forEach(b => { const n = b.dataset.topic === 'all' ? cards.length : cards.filter(c => c.dataset.topic === b.dataset.topic).length;
+  btns.forEach(b => { const n = b.dataset.topic === 'all' ? items.length : items.filter(c => c.dataset.topic === b.dataset.topic).length;
     b.insertAdjacentHTML('beforeend', `<span class="tf-n">${n}</span>`); });
   const sections = ['projects', 'tools-projects', 'learning', 'building'].map(id => document.getElementById(id)).filter(Boolean);
   function apply(topic) {
     btns.forEach(b => b.classList.toggle('on', b.dataset.topic === topic));
-    cards.forEach(c => c.classList.toggle('tf-hidden', topic !== 'all' && c.dataset.topic !== topic));
-    sections.forEach(sec => sec.classList.toggle('tf-hidden', !sec.querySelector('.card:not(.tf-hidden)')));
+    items.forEach(c => c.classList.toggle('tf-hidden', topic !== 'all' && c.dataset.topic !== topic));
+    sections.forEach(sec => sec.classList.toggle('tf-hidden', !sec.querySelector('.card:not(.tf-hidden), .soon-item:not(.tf-hidden)')));
     try { sessionStorage.setItem('topic', topic); } catch (e) {}
   }
   const nav = document.querySelector('nav'), bar = document.getElementById('topic-filter');
