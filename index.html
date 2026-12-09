@@ -450,7 +450,7 @@
   .tf-btn .tf-n { opacity: .7; margin-left: 4px; }
   .card.tf-hidden, section.tf-hidden, .soon-item.tf-hidden { display: none !important; }
 
-  /* ── COMING NEXT: compact list instead of greyed-out cards ── */
+  /* ── WORK IN MOTION: compact list instead of greyed-out cards ── */
   .soon-list { list-style: none; display: grid; gap: 10px; max-width: 860px; }
   .soon-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px;
     background: var(--surface); border: 1px dashed var(--border2); border-radius: 12px; }
@@ -898,7 +898,7 @@
     <li><a href="#projects">Projects</a></li>
     <li><a href="#tools-projects">Interactive Tools</a></li>
     <li><a href="#learning">Learning</a></li>
-    <li><a href="#building">Coming Next</a></li>
+    <li><a href="#building">Work in Motion</a></li>
     <li class="nav-opt"><a href="#pipeline">Pipeline</a></li>
     <li class="nav-opt"><a href="#tools">Tools</a></li>
     <li><a href="https://github.com/KceniaB/signal-to-insight" target="_blank">GitHub ↗</a></li>
@@ -1110,7 +1110,7 @@
     </div>
     <div class="stat">
       <div class="stat-val" style="color:var(--orange)">3</div>
-      <div class="stat-label">Coming Next</div>
+      <div class="stat-label">In Motion</div>
     </div>
   </div>
 </section>
@@ -1680,9 +1680,9 @@
     </div>
 </section>
 
-<!-- COMING NEXT (was "Project Building") -->
+<!-- WORK IN MOTION (was "Project Building") -->
 <section id="building">
-  <div class="section-label">// 04 — coming next</div>
+  <div class="section-label">// 04 — work in motion</div>
   <h2>Work in Motion</h2>
   <p class="section-desc">
     Questions I'm still chasing. They move up to Projects once the data and the analysis hold up.
@@ -2403,7 +2403,7 @@
     const key = Object.keys(TOPICS).find(k => t.includes(k));
     c.dataset.topic = key ? TOPICS[key] : 'other';
   });
-  const soon = [...document.querySelectorAll('.soon-item')];   // "Coming next" list items carry data-topic in the HTML
+  const soon = [...document.querySelectorAll('.soon-item')];   // "Work in Motion" list items carry data-topic in the HTML
   const items = cards.concat(soon);
   const btns = [...document.querySelectorAll('.tf-btn')];
   btns.forEach(b => { const n = b.dataset.topic === 'all' ? items.length : items.filter(c => c.dataset.topic === b.dataset.topic).length;
