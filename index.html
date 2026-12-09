@@ -257,6 +257,77 @@
     .pw-stat .v { font-size: 0.95rem; }
   }
 
+  /* ── TOPIC BUBBLES (hero): float, link up, burst like fireworks into links ── */
+  .hero-main { position: relative; z-index: 2; min-width: 0; }          /* burst links sit above the pace widget */
+  .hero-title-row { display: flex; align-items: stretch; gap: clamp(10px, 2vw, 34px); margin-bottom: 24px; }
+  .hero-title-row h1 { margin-bottom: 0; flex: none; }
+  .bursts { position: relative; flex: 1 1 auto; min-width: 0; min-height: 240px; --orb: 78px; }
+  .bursts-web { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .bursts-web line { stroke: var(--border2); stroke-width: 1; stroke-dasharray: 2 5; opacity: .9; }
+  .bursts-web circle { opacity: 0; }
+  .burst { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+  .burst.open { z-index: 5; }
+  .burst-orb { position: absolute; left: 0; top: 0; width: var(--orb); height: var(--orb); margin: calc(var(--orb) / -2) 0 0 calc(var(--orb) / -2);
+    border-radius: 50%; cursor: pointer; padding: 0; color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+    background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--c) 42%, transparent) 0%,
+                color-mix(in srgb, var(--c) 14%, var(--surface)) 58%, var(--surface) 100%);
+    box-shadow: 0 0 26px -6px color-mix(in srgb, var(--c) 75%, transparent), inset 0 -8px 16px rgba(0,0,0,.18);
+    transition: transform .35s cubic-bezier(.2,1.5,.4,1), box-shadow .3s, background .3s; }
+  .burst-orb::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--c);
+    opacity: 0; animation: orbRing 3.6s ease-out infinite; animation-delay: var(--ring-delay, 0s); pointer-events: none; }
+  @keyframes orbRing { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(1.65); opacity: 0; } }
+  .burst-orb .e { font-size: calc(var(--orb) * .3); line-height: 1; }
+  .burst-orb .t { font-family: 'JetBrains Mono', monospace; font-size: calc(var(--orb) * .135); letter-spacing: .02em; font-weight: 600; }
+  .burst-orb:hover, .burst-orb:focus-visible { transform: scale(1.1);
+    box-shadow: 0 0 38px -4px color-mix(in srgb, var(--c) 90%, transparent), inset 0 -8px 16px rgba(0,0,0,.18); }
+  .burst-orb:focus-visible { outline: 2px solid var(--c); outline-offset: 4px; }
+  .burst.open .burst-orb { transform: scale(.86);
+    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 55%, transparent) 0%, color-mix(in srgb, var(--c) 18%, var(--surface)) 70%);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 16%, transparent), 0 0 46px -2px color-mix(in srgb, var(--c) 95%, transparent); }
+  .burst.open .burst-orb::after { animation: none; opacity: 0; }
+  .burst.tease .burst-orb { animation: orbTease .7s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes orbTease { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .burst-tethers { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+  .burst.col .burst-tethers { display: none; }   /* links stacked under the bubbles: no strings across the other bubbles */
+  .burst-pad { position: absolute; border-radius: 22px; pointer-events: none; opacity: 0; transform: scale(.96);
+    background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(8px);
+    border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); transition: opacity .2s, transform .3s; }
+  .burst:not(.col) .burst-pad { display: none; }
+  .burst.open.col .burst-pad { opacity: 1; transform: none; }
+  .burst-tethers line { stroke: var(--c); stroke-width: 1.2; stroke-linecap: round; opacity: .55;
+    stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .25s ease-in; }
+  .burst.open .burst-tethers line { stroke-dashoffset: 0; transition: stroke-dashoffset .5s cubic-bezier(.2,.8,.3,1); }
+  .burst-kids { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .burst-kid { position: absolute; left: 0; top: 0; white-space: nowrap; text-decoration: none;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--text);
+    padding: 7px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 70%, transparent);
+    background: color-mix(in srgb, var(--c) 10%, var(--surface));
+    box-shadow: 0 6px 22px -8px color-mix(in srgb, var(--c) 70%, transparent), 0 2px 10px rgba(0,0,0,.18);
+    opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.2);
+    transition: transform .28s cubic-bezier(.55,0,.8,.3), opacity .2s ease, background .2s, box-shadow .2s; }
+  .burst.open .burst-kid { opacity: 1; pointer-events: auto;
+    transform: translate(-50%, -50%) translate(var(--tx, 0px), var(--ty, 0px)) scale(1);
+    transition: transform .6s cubic-bezier(.18,1.45,.42,1) var(--delay, 0s), opacity .2s ease var(--delay, 0s), background .2s, box-shadow .2s; }
+  .burst-kid:hover, .burst-kid:focus-visible { background: color-mix(in srgb, var(--c) 26%, var(--surface));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent), 0 8px 26px -6px color-mix(in srgb, var(--c) 90%, transparent); outline: none; }
+  .bursts-hint { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); white-space: nowrap; margin: 0;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: .06em; color: var(--muted);
+    pointer-events: none; transition: opacity .6s; }
+  .bursts-hint .spark { display: inline-block; color: var(--orange); animation: hintSpark 1.8s ease-in-out infinite; }
+  @keyframes hintSpark { 0%, 100% { transform: scale(.8) rotate(0deg); opacity: .5; } 50% { transform: scale(1.25) rotate(90deg); opacity: 1; } }
+  .bursts.used .bursts-hint { opacity: 0; }
+  .burst-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 90; }
+  @media (max-width: 1200px) { .bursts { --orb: 64px; } }
+  @media (max-width: 980px)  { .bursts { --orb: 56px; min-height: 190px; } .bursts-hint { bottom: -18px; } }
+  @media (max-width: 420px)  { .bursts { --orb: 50px; min-height: 180px; } .burst-kid { font-size: 0.7rem; padding: 6px 10px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .burst-orb::after, .bursts-hint .spark { animation: none; }
+    .burst-kid, .burst.open .burst-kid { transition: opacity .15s; }
+    .burst-tethers line { transition: none; }
+  }
+
   /* ── LIVE SHOT CHANCE WIDGET (World Cup 2022, StatsBomb Open Data) ── */
   .card.sc { grid-column: 1 / -1; cursor: default; }
   .card.sc:hover { transform: none; }
@@ -893,11 +964,71 @@
   <div class="hero-inner">
   <div class="hero-main">
   <div class="tag">// wandering around data · following curiosity</div>
+  <div class="hero-title-row">
   <h1>
     Signal<br>
     <span class="accent">to</span><br>
     <span class="accent2">Insight</span>
   </h1>
+
+  <!-- TOPIC BUBBLES: hover (or tap) a bubble and it bursts like a firework into links to the interactive pages -->
+  <div class="bursts" id="bursts" role="navigation" aria-label="Explore by topic">
+    <svg class="bursts-web" aria-hidden="true"></svg>
+
+    <div class="burst" data-x="24" data-y="22" style="--c: var(--purple)">
+      <svg class="burst-tethers" aria-hidden="true"></svg>
+      <button type="button" class="burst-orb" aria-expanded="false" aria-controls="burst-learn"><span class="e" aria-hidden="true">📚</span><span class="t">Learn</span></button>
+      <ul class="burst-kids" id="burst-learn">
+        <li><a class="burst-kid" href="learn/ml_basics.html" target="_blank" rel="noopener" tabindex="-1">🤖 Machine learning</a></li>
+        <li><a class="burst-kid" href="learn/stats_basics.html" target="_blank" rel="noopener" tabindex="-1">📊 Statistics</a></li>
+        <li><a class="burst-kid" href="learn/ml_basics.html#overfit" target="_blank" rel="noopener" tabindex="-1">🎯 Overfitting</a></li>
+        <li><a class="burst-kid" href="learn/stats_basics.html#clt" target="_blank" rel="noopener" tabindex="-1">🔔 Central limit theorem</a></li>
+      </ul>
+    </div>
+
+    <div class="burst" data-x="74" data-y="15" style="--c: var(--green)">
+      <svg class="burst-tethers" aria-hidden="true"></svg>
+      <button type="button" class="burst-orb" aria-expanded="false" aria-controls="burst-memory"><span class="e" aria-hidden="true">🧠</span><span class="t">Memory</span></button>
+      <ul class="burst-kids" id="burst-memory">
+        <li><a class="burst-kid" href="learn/memory_gym.html#objects" target="_blank" rel="noopener" tabindex="-1">🧸 Object memory</a></li>
+        <li><a class="burst-kid" href="learn/memory_gym.html#draw" target="_blank" rel="noopener" tabindex="-1">✏️ Draw it vs write it</a></li>
+        <li><a class="burst-kid" href="learn/memory_gym.html#quiz" target="_blank" rel="noopener" tabindex="-1">❓ Quiz yourself vs re-read</a></li>
+      </ul>
+    </div>
+
+    <div class="burst" data-x="50" data-y="53" style="--c: var(--red)">
+      <svg class="burst-tethers" aria-hidden="true"></svg>
+      <button type="button" class="burst-orb" aria-expanded="false" aria-controls="burst-football"><span class="e" aria-hidden="true">⚽</span><span class="t">Football</span></button>
+      <ul class="burst-kids" id="burst-football">
+        <li><a class="burst-kid" href="#shot-chance" tabindex="-1">🎯 Shot chance: will it go in?</a></li>
+        <li><a class="burst-kid" href="notebooks/09_xg_worldcup2022/team_xg_explorer.html" target="_blank" rel="noopener" tabindex="-1">📈 Team xG explorer</a></li>
+        <li><a class="burst-kid" href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/09_xg_model_worldcup2022.ipynb" target="_blank" rel="noopener" tabindex="-1">🏆 xG model: World Cup 2022</a></li>
+      </ul>
+    </div>
+
+    <div class="burst" data-x="85" data-y="72" style="--c: var(--orange)">
+      <svg class="burst-tethers" aria-hidden="true"></svg>
+      <button type="button" class="burst-orb" aria-expanded="false" aria-controls="burst-running"><span class="e" aria-hidden="true">🏃</span><span class="t">Running</span></button>
+      <ul class="burst-kids" id="burst-running">
+        <li><a class="burst-kid" href="notebooks/pace_and_beats/session_builder.html" target="_blank" rel="noopener" tabindex="-1">🎵 From beat to pace</a></li>
+        <li><a class="burst-kid" href="notebooks/running_training_planner.html" target="_blank" rel="noopener" tabindex="-1">🗓️ Training planner</a></li>
+        <li><a class="burst-kid" href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/06_running_shoes_performance.ipynb" target="_blank" rel="noopener" tabindex="-1">👟 Super-shoes &amp; records</a></li>
+      </ul>
+    </div>
+
+    <div class="burst" data-x="20" data-y="82" style="--c: var(--blue)">
+      <svg class="burst-tethers" aria-hidden="true"></svg>
+      <button type="button" class="burst-orb" aria-expanded="false" aria-controls="burst-health"><span class="e" aria-hidden="true">💓</span><span class="t">Health</span></button>
+      <ul class="burst-kids" id="burst-health">
+        <li><a class="burst-kid" href="exercise_chat_parser.html" target="_blank" rel="noopener" tabindex="-1">🏋️ Visualize your exercise</a></li>
+        <li><a class="burst-kid" href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/sleep_hrv_readiness_wearables.ipynb" target="_blank" rel="noopener" tabindex="-1">😴 Sleep vs how it felt</a></li>
+        <li><a class="burst-kid" href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/04_sleep_hr_analysis.ipynb" target="_blank" rel="noopener" tabindex="-1">❤️ The heart during sleep</a></li>
+      </ul>
+    </div>
+
+    <p class="bursts-hint" id="bursts-hint" aria-hidden="true"><span class="spark">✦</span> <span class="hint-word">hover</span> a bubble</p>
+  </div>
+  </div>
   <p class="hero-sub">
     <!-- Exploratory analysis of physiological signals — from accelerometers
     and ECG/PPG waveforms to sleep staging, audio processing, and
@@ -2400,6 +2531,264 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: '400px' }).observe(root);
   } else load();
+})();
+</script>
+<script>
+// ── Topic bubbles: floating orbs linked by a faint web; hover/tap one and it bursts like a firework into links ──
+(function () {
+  const field = document.getElementById('bursts');
+  if (!field) return;
+  const groups = [...field.querySelectorAll('.burst')];
+  const web = field.querySelector('.bursts-web');
+  const hint = document.getElementById('bursts-hint');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!canHover && hint) hint.querySelector('.hint-word').textContent = 'tap';
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const nav = document.querySelector('nav');
+  let interacted = false, openG = null, closeT = 0, lastPointer = 'mouse';
+
+  // per-orb state: base position (% of the field), float phase, magnetic pull towards the cursor
+  const S = groups.map((g, i) => ({ g, orb: g.querySelector('.burst-orb'), kids: [...g.querySelectorAll('.burst-kid')],
+    teth: g.querySelector('.burst-tethers'), px: +g.dataset.x / 100, py: +g.dataset.y / 100,
+    ph1: i * 1.7, ph2: i * 2.3 + 1, sp: 0.8 + (i % 3) * 0.15, ox: 0, oy: 0, mx: 0, my: 0, x: 0, y: 0 }));
+  S.forEach((s, i) => s.orb.style.setProperty('--ring-delay', (i * 0.7) + 's'));
+
+  // the web: links between topics, with a small "signal" travelling along each one
+  const EDGES = [[0, 2], [1, 2], [2, 3], [2, 4], [0, 4], [1, 3], [0, 1]];
+  const lines = EDGES.map(() => web.appendChild(document.createElementNS(SVGNS, 'line')));
+  const pulses = EDGES.map(([a]) => { const c = web.appendChild(document.createElementNS(SVGNS, 'circle'));
+    c.setAttribute('r', 2.2); c.style.fill = S[a].g.style.getPropertyValue('--c'); return c; });   // e.g. var(--purple): follows the theme
+
+  let W = 0, H = 0, R = 30;
+  function measure() { W = field.clientWidth; H = field.clientHeight; R = S[0].orb.offsetWidth / 2; }
+  measure();
+  if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); if (!running) place(performance.now()); }).observe(field);
+
+  let pointer = null;   // cursor position, for the magnetic pull (mouse only)
+  window.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
+
+  function place(t) {
+    const fr = field.getBoundingClientRect();
+    S.forEach(s => {
+      if (!reduce && s.g !== openG) {             // gentle float; the open orb holds still so its links are easy to click
+        s.ox = 4 * Math.sin(t * 0.0007 * s.sp + s.ph1);
+        s.oy = 7 * Math.sin(t * 0.0009 * s.sp + s.ph2);
+      }
+      let tx = 0, ty = 0;
+      if (!reduce && pointer && s.g !== openG) {
+        const dx = pointer.x - (fr.left + s.px * W), dy = pointer.y - (fr.top + s.py * H), d = Math.hypot(dx, dy);
+        if (d < 160 && d > 1) { const k = (1 - d / 160) * 12; tx = dx / d * k; ty = dy / d * k; }
+      }
+      s.mx += (tx - s.mx) * 0.12; s.my += (ty - s.my) * 0.12;
+      s.x = s.px * W + s.ox + s.mx; s.y = s.py * H + s.oy + s.my;
+      s.g.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px)`;
+    });
+    EDGES.forEach(([a, b], i) => {
+      const A = S[a], B = S[b], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, gap = R + 6;
+      const l = lines[i];
+      if (d < 2 * gap) { l.style.display = 'none'; pulses[i].style.opacity = 0; return; }
+      l.style.display = '';
+      l.setAttribute('x1', A.x + ux * gap); l.setAttribute('y1', A.y + uy * gap);
+      l.setAttribute('x2', B.x - ux * gap); l.setAttribute('y2', B.y - uy * gap);
+      const u = ((t * 0.00022 + i * 0.37) % 1.8);      // a signal runs along the link, then rests a little
+      const c = pulses[i];
+      if (reduce || u > 1) { c.style.opacity = 0; return; }
+      const L = d - 2 * gap;
+      c.setAttribute('cx', A.x + ux * (gap + u * L)); c.setAttribute('cy', A.y + uy * (gap + u * L));
+      c.style.opacity = Math.sin(Math.PI * u) * 0.9;
+    });
+  }
+
+  // ── fireworks: one fixed canvas over the page, drawn only while sparks are alive ──
+  let cvs = null, ctx = null, sparks = [], rings = [];
+  function ensureCanvas() {
+    if (cvs) return;
+    cvs = document.createElement('canvas'); cvs.className = 'burst-fx'; cvs.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cvs); ctx = cvs.getContext('2d'); sizeCanvas();
+    window.addEventListener('resize', sizeCanvas);
+  }
+  function sizeCanvas() { const d = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = innerWidth * d; cvs.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  // the orb's ring (::after) has border-color: var(--c), which computes to plain rgb() in either theme
+  function rgbOf(el) { const m = getComputedStyle(el, '::after').borderTopColor.match(/[\d.]+/g) || [200, 200, 200]; return m.slice(0, 3).map(Number); }
+  const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
+  function firework(s, big) {
+    if (reduce) return;
+    ensureCanvas();
+    const r = s.orb.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R0 = r.width / 2;
+    const base = rgbOf(s.orb), light = isLight();
+    const tint = light ? base.map(v => v * 0.75) : base.map(v => v + (255 - v) * 0.6);
+    const gold = light ? [190, 110, 0] : [255, 220, 130];
+    const n = big ? 130 : 26;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.25;
+      const v = big ? 3.2 + Math.random() * 6.5 : 1.6 + Math.random() * 2.4;
+      const roll = Math.random();
+      sparks.push({ x: cx + Math.cos(a) * R0 * 0.8, y: cy + Math.sin(a) * R0 * 0.8, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        life: 0, max: (big ? 46 : 28) + Math.random() * (big ? 40 : 18), w: 1.3 + Math.random() * 1.9,
+        col: roll < 0.5 ? base : roll < 0.82 ? tint : gold, crackle: big && Math.random() < 0.35 });
+    }
+    rings.push({ x: cx, y: cy, r: R0, max: R0 * (big ? 3.4 : 1.8), life: 0, maxL: big ? 36 : 24, col: base, flash: big });
+    kick();
+  }
+  function drawFx(dt) {
+    if (!ctx) return false;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (!sparks.length && !rings.length) return false;
+    const light = isLight();
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+    ctx.lineCap = 'round';
+    rings = rings.filter(g => {
+      g.life += dt; if (g.life >= g.maxL) return false;
+      const k = g.life / g.maxL, rr = g.r + (g.max - g.r) * (1 - Math.pow(1 - k, 3)), c = g.col.join(',');
+      if (g.flash && k < 0.35) {                      // a quick bright flash at the centre
+        const f = 1 - k / 0.35, grd = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r * 2.4);
+        grd.addColorStop(0, `rgba(${light ? c : '255,255,255'},${(0.55 * f).toFixed(3)})`);
+        grd.addColorStop(0.35, `rgba(${c},${(0.35 * f).toFixed(3)})`); grd.addColorStop(1, `rgba(${c},0)`);
+        ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(g.x, g.y, g.r * 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = `rgba(${c},${(0.75 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 2.5 * (1 - k) + 0.5;
+      ctx.beginPath(); ctx.arc(g.x, g.y, rr, 0, Math.PI * 2); ctx.stroke();
+      return true;
+    });
+    const born = [];
+    sparks = sparks.filter(p => {
+      p.life += dt;
+      if (p.life >= p.max) {
+        if (p.crackle) for (let k = 0; k < 5; k++) { const a = Math.random() * 6.283, v = 0.7 + Math.random() * 1.6;
+          born.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 12 + Math.random() * 14, w: 1, col: p.col }); }
+        return false;
+      }
+      const f = Math.pow(0.952, dt);
+      p.vx *= f; p.vy = p.vy * f + 0.055 * dt;            // drag + a little gravity, so the sparks droop like a real firework
+      const px = p.x, py = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
+      const k = 1 - p.life / p.max, al = k * (0.7 + Math.random() * 0.3), col = `${p.col[0] | 0},${p.col[1] | 0},${p.col[2] | 0}`;
+      const tx = px - p.vx * 3, ty = py - p.vy * 3;
+      ctx.strokeStyle = `rgba(${col},${(al * 0.22).toFixed(3)})`; ctx.lineWidth = p.w * 3.2;      // soft glow
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.strokeStyle = `rgba(${col},${al.toFixed(3)})`; ctx.lineWidth = p.w * (0.45 + 0.55 * k);  // bright streak
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, p.y); ctx.stroke();
+      return true;
+    });
+    sparks.push(...born);
+    ctx.globalCompositeOperation = 'source-over';
+    return true;
+  }
+
+  // ── where the links land ──
+  // Wide screens: fanned out around the orb, each pushed out just far enough to clear it (so wide labels sit further out).
+  // Phones, or if two links would collide: a neat column under the bubbles, so the other bubbles stay tappable.
+  const ANG = { 1: [-90], 2: [200, -20], 3: [-90, 28, 152], 4: [-152, -28, 28, 152] };
+  function layout(s) {
+    const r = s.orb.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R0 = r.width / 2;
+    const vw = document.documentElement.clientWidth, top = (nav ? nav.getBoundingClientRect().bottom : 0) + 8, m = 10;
+    const jit = (Math.random() - 0.5) * 14;
+    const sz = s.kids.map(k => [k.offsetWidth, k.offsetHeight]);
+    let pos = (ANG[s.kids.length] || ANG[4]).map((deg, i) => {
+      const a = (deg + jit) * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), w = sz[i][0], h = sz[i][1];
+      const d = R0 + 30 + Math.abs(ux) * w / 2 + Math.abs(uy) * h / 2;
+      let x = cx + ux * d, y = cy + uy * d;
+      x = Math.min(Math.max(x, m + w / 2), vw - m - w / 2); y = Math.max(y, top + h / 2);
+      return { x, y, w, h };
+    });
+    const hit = (a, b) => Math.abs(a.x - b.x) * 2 < a.w + b.w + 8 && Math.abs(a.y - b.y) * 2 < a.h + b.h + 6;
+    const hitsOrb = p => Math.abs(p.x - cx) * 2 < p.w + r.width && Math.abs(p.y - cy) * 2 < p.h + r.height;
+    const col = vw < 700 || pos.some((p, i) => hitsOrb(p) || pos.some((q, j) => j > i && hit(p, q)));
+    s.g.classList.toggle('col', col);
+    if (col) {
+      const fr = field.getBoundingClientRect(), h = sz[0][1] + 8, wmax = Math.max(...sz.map(z => z[0]));
+      const x0 = Math.min(Math.max(fr.left + fr.width / 2, m + wmax / 2), vw - m - wmax / 2);
+      pos = pos.map((p, i) => ({ ...p, x: x0, y: fr.bottom + 4 + h * i + p.h / 2 }));
+      if (!s.pad) { s.pad = document.createElement('div'); s.pad.className = 'burst-pad'; s.g.insertBefore(s.pad, s.g.querySelector('.burst-kids')); }
+      const pw = wmax + 16, ph = h * pos.length + 8;     // a soft panel behind the stack, so the text underneath doesn't show between links
+      s.pad.style.cssText = `left:${(x0 - pw / 2 - cx).toFixed(1)}px;top:${(fr.bottom - 4 - cy).toFixed(1)}px;width:${pw}px;height:${ph}px`;
+    }
+    s.teth.replaceChildren();
+    pos.forEach((p, i) => {
+      const tx = p.x - cx, ty = p.y - cy, k = s.kids[i];
+      k.style.setProperty('--tx', tx.toFixed(1) + 'px'); k.style.setProperty('--ty', ty.toFixed(1) + 'px');
+      k.style.setProperty('--delay', (0.04 + i * 0.05) + 's');
+      const d = Math.hypot(tx, ty) || 1, ln = document.createElementNS(SVGNS, 'line');
+      ln.setAttribute('x1', (tx / d * R0 * 0.9).toFixed(1)); ln.setAttribute('y1', (ty / d * R0 * 0.9).toFixed(1));
+      ln.setAttribute('x2', tx.toFixed(1)); ln.setAttribute('y2', ty.toFixed(1)); ln.setAttribute('pathLength', '1');
+      s.teth.appendChild(ln);
+    });
+  }
+
+  function open(s) {
+    if (openG === s.g) return;
+    if (openG) close(S.find(x => x.g === openG));
+    interacted = true; field.classList.add('used');
+    layout(s);
+    void s.g.offsetWidth;                         // let the tethers start from zero before they draw out
+    openG = s.g; s.g.classList.add('open');
+    s.orb.setAttribute('aria-expanded', 'true');
+    s.kids.forEach(k => k.tabIndex = 0);
+    firework(s, true);
+  }
+  function close(s) {
+    if (!s || openG !== s.g) return;
+    s.g.classList.remove('open'); openG = null;
+    s.orb.setAttribute('aria-expanded', 'false');
+    s.kids.forEach(k => k.tabIndex = -1);
+  }
+
+  S.forEach(s => {
+    s.g.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(closeT); open(s);
+    });
+    s.g.addEventListener('pointerleave', e => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(closeT); closeT = setTimeout(() => close(s), 420);
+    });
+    s.orb.addEventListener('pointerdown', e => { lastPointer = e.pointerType; });
+    s.orb.addEventListener('click', e => {
+      const viaMouse = e.detail > 0 && lastPointer === 'mouse';
+      if (openG === s.g) { viaMouse ? firework(s, true) : close(s); }   // with a mouse, clicking again sets off another firework
+      else open(s);
+    });
+    s.g.addEventListener('focusout', e => { if (!s.g.contains(e.relatedTarget) && e.relatedTarget) close(s); });
+    s.kids.forEach(k => k.addEventListener('click', () => { if (k.getAttribute('href').startsWith('#')) close(s); }));
+  });
+  document.addEventListener('pointerdown', e => { if (openG && !openG.contains(e.target)) close(S.find(x => x.g === openG)); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && openG) { const s = S.find(x => x.g === openG); close(s); s.orb.focus(); }
+  });
+  window.addEventListener('scroll', () => { if (openG && !canHover) close(S.find(x => x.g === openG)); }, { passive: true });
+
+  // ── one animation loop; runs while the bubbles are on screen or sparks are flying ──
+  let visible = true, running = false, last = 0;
+  function frame(t) {
+    const dt = last ? Math.min((t - last) / 16.67, 3) : 1; last = t;
+    if (visible) place(t);
+    const fx = drawFx(dt);
+    if (!document.hidden && ((visible && !reduce) || fx)) requestAnimationFrame(frame);
+    else { running = false; last = 0; }
+  }
+  function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick(); }).observe(field);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+  place(performance.now()); kick();
+
+  // a few small "teaser" sparkles so people notice the bubbles; stops for good once someone interacts
+  if (!reduce) {
+    let n = 0;
+    const order = [2, 0, 3, 1, 4];
+    const tease = () => {
+      if (interacted || n >= 4) return;
+      if (visible && !document.hidden && !openG) {
+        const s = S[order[n % order.length]]; n++;
+        s.g.classList.remove('tease'); void s.g.offsetWidth; s.g.classList.add('tease');
+        firework(s, false);
+      }
+      setTimeout(tease, 4200);
+    };
+    setTimeout(tease, 1800);
+  }
 })();
 </script>
 <script>
