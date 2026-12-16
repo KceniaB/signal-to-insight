@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case study · Sleep signals vs self-reports · Signal to Insight</title>
+<meta name="description" content="Case study: do one night of wearable sleep and heart data match how people rate their own sleep? Real data from the MMASH dataset (PhysioNet).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../learn/learn.css">
+<script src="../learn/common.js"></script>
+<style>
+  /* ── case-study page extras (colours come from learn.css tokens, so light/dark both work) ── */
+  .img-light { display: none; }
+  [data-theme="light"] .img-light { display: block; }
+  [data-theme="light"] .img-dark { display: none; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
+  .chip { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; padding: 5px 11px; border-radius: 20px;
+    border: 1px solid var(--border2); color: var(--muted); }
+  .chip b { color: var(--text); font-weight: 600; }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 36px 0 0; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .tile .t-label { font-size: 0.8rem; color: var(--muted); }
+  .tile .t-value { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.01em; margin: 4px 0 2px; }
+  .tile .t-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+
+  .steps-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; }
+  .steps-nav a { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; padding: 6px 12px;
+    border: 1px solid var(--border2); border-radius: 20px; color: var(--muted); }
+  .steps-nav a:hover { color: var(--text); border-color: var(--blue); text-decoration: none; }
+  .steps-nav .arrow { color: var(--muted); align-self: center; font-size: 0.8rem; }
+
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 18px 0; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .step .n { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--blue); letter-spacing: 0.1em; }
+  .step h3 { margin: 4px 0 6px; }
+  .step p { color: var(--muted); font-size: 0.92rem; }
+
+  figure.fig { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 20px 0; }
+  figure.fig img { width: 100%; height: auto; border-radius: 8px; display: block; }
+  figure.fig img.img-light { display: none; }
+  [data-theme="light"] figure.fig img.img-light { display: block; }
+  [data-theme="light"] figure.fig img.img-dark { display: none; }
+  figure.fig figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+
+  .findings { list-style: none; margin: 10px 0 0 !important; padding: 0; }
+  .findings li { position: relative; padding-left: 22px; margin: 10px 0 !important; color: var(--muted); }
+  .findings li::before { content: '→'; position: absolute; left: 0; color: var(--blue); }
+
+  /* two-bar comparison: thin bars, rounded data end, anchored at zero */
+  .bars { margin: 8px 0 4px; }
+  .bar-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 12px; margin: 10px 0; }
+  .bar-name { font-size: 0.85rem; color: var(--text); }
+  .bar-track { position: relative; height: 16px; border-left: 1px solid var(--border2); }
+  .bar-fill { height: 100%; border-radius: 0 4px 4px 0; }
+  .bar-val { position: absolute; top: 50%; transform: translateY(-50%); font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; color: var(--text); padding-left: 8px; white-space: nowrap; }
+  .bar-axis { display: grid; grid-template-columns: 170px 1fr; gap: 12px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--muted); }
+  .bar-axis .ticks { display: flex; justify-content: space-between; }
+
+  .recs { counter-reset: rec; list-style: none; margin: 14px 0 0 !important; padding: 0; }
+  .recs li { counter-increment: rec; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 16px 14px 52px; margin: 10px 0 !important; position: relative; color: var(--muted); max-width: 860px; }
+  .recs li::before { content: counter(rec); position: absolute; left: 16px; top: 13px; width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid var(--blue); color: var(--blue); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    display: flex; align-items: center; justify-content: center; }
+  .recs li strong { display: block; margin-bottom: 2px; }
+
+  .skills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .skills span { font-size: 0.82rem; padding: 5px 11px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); }
+
+  .refs { font-size: 0.85rem; color: var(--muted); margin: 10px 0 0 18px !important; }
+  .refs li { margin: 8px 0 !important; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .cta a { text-decoration: none; }
+
+  @media (max-width: 720px) {
+    .tiles { grid-template-columns: 1fr; }
+    .grid4 { grid-template-columns: 1fr; }
+    .bar-row, .bar-axis { grid-template-columns: 1fr; gap: 4px; }
+    .bar-axis .spacer { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">← Signal to Insight</a>
+  <nav>
+    <a href="#problem">Problem</a>
+    <a href="#approach">Approach</a>
+    <a href="#result">Result</a>
+    <a href="#impact">Impact</a>
+  </nav>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme(this)">🌙</button>
+</div>
+
+<main>
+<div class="hero">
+  <div class="label">// case study · digital health · real data</div>
+  <h1>Do wearable sleep signals match how people feel?</h1>
+  <p>A sleep or readiness score is only useful if it tracks something real. Using open research data from 22 people,
+     I checked whether one night of wrist-actigraphy sleep and chest-strap heart data lines up with how people rate
+     their own sleep, before anyone builds a score on top of it.</p>
+  <div class="chips">
+    <span class="chip">Data · <b>MMASH (PhysioNet)</b></span>
+    <span class="chip"><b>22</b> participants · <b>1</b> night each</span>
+    <span class="chip">Python · pandas · SciPy · scikit-learn</span>
+    <span class="chip">Solo project · Nov 2026</span>
+  </div>
+
+  <div class="tiles">
+    <div class="tile">
+      <div class="t-label">Pairs of measures tested</div>
+      <div class="t-value">36</div>
+      <div class="t-sub">Only 1 held up after correcting for multiple tests, and that one is true by definition.</div>
+    </div>
+    <div class="tile">
+      <div class="t-label">Overnight HRV vs self-rated sleep</div>
+      <div class="t-value">ρ = 0.03</div>
+      <div class="t-sub">95% CI −0.55 to 0.66 · n = 16. No clear link, and a very wide interval.</div>
+    </div>
+    <div class="tile">
+      <div class="t-label">Prediction error, lower is better</div>
+      <div class="t-value">1.78 vs 1.41</div>
+      <div class="t-sub">Model vs simply predicting the average (PSQI points). The model lost.</div>
+    </div>
+  </div>
+
+  <div class="steps-nav">
+    <a href="#problem">1 · Problem</a><span class="arrow">→</span>
+    <a href="#approach">2 · Approach</a><span class="arrow">→</span>
+    <a href="#result">3 · Result</a><span class="arrow">→</span>
+    <a href="#impact">4 · Impact</a>
+  </div>
+</div>
+
+<!-- 1 · PROBLEM -->
+<section class="lesson" id="problem">
+  <div class="label">01 — problem</div>
+  <h2>Can one night of wearable data stand in for how people rate their sleep?</h2>
+  <p class="lead">Consumer wearables already turn overnight body signals into a daily score. One smart-ring readiness
+    score, for example, uses <strong>heart rate variability (HRV)</strong> compared with your usual pattern and your
+    <strong>lowest heart rate during sleep</strong>.</p>
+  <p class="lead">Before a team builds a score like that, the first question is simple:
+    <strong>in real data, do these signals agree with how people say they sleep?</strong> If they don't, the score needs
+    a different target to be checked against, and the product claims should be careful.</p>
+  <div class="callout">
+    <strong>Who this is for:</strong> a product or data-science team designing a sleep, recovery or readiness feature.
+  </div>
+</section>
+
+<!-- 2 · APPROACH -->
+<section class="lesson" id="approach">
+  <div class="label">02 — approach</div>
+  <h2>Real data, careful cleaning, honest statistics</h2>
+  <div class="grid4">
+    <div class="step">
+      <div class="n">STEP 1 · DATA</div>
+      <h3>Pick an open, real dataset</h3>
+      <p><strong>MMASH</strong>: 22 healthy young adult men, each recorded for 24 hours. Beat-to-beat heart data from a
+        chest strap (Polar H7), sleep from a wrist actigraph (ActiGraph wGT3X-BT), questionnaires (including sleep quality, anxiety,
+        daily stress and chronotype) and saliva cortisol and melatonin.</p>
+    </div>
+    <div class="step">
+      <div class="n">STEP 2 · CLEANING</div>
+      <h3>Clean the heart signal</h3>
+      <p>Keep beats between 0.3 and 2.0 s and drop beats more than 20% away from the local median. Then compute heart rate
+        and RMSSD (an HRV measure) in 5-minute windows from sleep onset to getting out of bed, and take each person's median.
+        People with fewer than 12 clean windows are left out, which leaves <strong>16</strong> with overnight HRV.</p>
+    </div>
+    <div class="step">
+      <div class="n">STEP 3 · STATISTICS</div>
+      <h3>Test relationships carefully</h3>
+      <p>Spearman rank correlations between 9 measures (36 pairs), with a <strong>Benjamini–Hochberg false discovery rate</strong>
+        correction for testing many pairs at once, plus <strong>95% bootstrap confidence intervals</strong> (2,000 resamples).</p>
+    </div>
+    <div class="step">
+      <div class="n">STEP 4 · PREDICTION</div>
+      <h3>Try to predict self-rated sleep</h3>
+      <p>Ridge regression on 6 wearable features (sleep time, efficiency, time awake, awakenings, overnight heart rate and RMSSD),
+        tested with leave-one-out cross-validation against a model that simply predicts the average.</p>
+    </div>
+  </div>
+  <div class="callout orange">
+    <strong>Scoping decision:</strong> MMASH has one night per person, so a true <em>next-day readiness</em> model can't be
+    validated here. With about 20 people I treated this as an exploratory correlation study instead of training a model
+    that would overfit.
+  </div>
+  <p class="lead" style="font-size:.9rem">Self-rated sleep = the <strong>Pittsburgh Sleep Quality Index (PSQI)</strong>,
+    a questionnaire about the past month, scored 0–21 (higher = worse; above 5 suggests significant sleep difficulties).</p>
+</section>
+
+<!-- 3 · RESULT -->
+<section class="lesson" id="result">
+  <div class="label">03 — result</div>
+  <h2>No clear link between the wearable signals and how people rated their sleep</h2>
+
+  <figure class="fig">
+    <img class="img-dark" src="../figures/sleep_mmash_scatter.png" alt="Three scatter plots: overnight RMSSD vs PSQI, sleep efficiency vs PSQI, and overnight heart rate vs daily stress. All three show weak, uncertain relationships." loading="lazy">
+    <img class="img-light" src="../figures/sleep_mmash_scatter_light.png" alt="Three scatter plots: overnight RMSSD vs PSQI, sleep efficiency vs PSQI, and overnight heart rate vs daily stress. All three show weak, uncertain relationships." loading="lazy">
+    <figcaption>Each dot is one person. Orange line = robust (Theil–Sen) trend. Panel titles give Spearman ρ with its 95% bootstrap
+      confidence interval. Data: MMASH (PhysioNet).</figcaption>
+  </figure>
+
+  <ul class="findings">
+    <li><strong>Overnight HRV vs self-rated sleep:</strong> ρ = 0.03 (95% CI −0.55 to 0.66, n = 16). Sleep efficiency vs
+      self-rated sleep: ρ = −0.14 (−0.53 to 0.32, n = 21). Overnight heart rate vs daily stress: ρ = 0.09 (−0.46 to 0.54, n = 16).</li>
+    <li><strong>Only one pair survived the correction:</strong> sleep efficiency vs time awake after falling asleep (ρ ≈ −0.94).
+      That is expected, because more time awake in bed lowers efficiency by definition.</li>
+    <li><strong>Some moderate correlations did not survive it:</strong> efficiency vs state anxiety (ρ = 0.53, adjusted p = 0.25) and
+      sleep time vs overnight RMSSD (ρ = −0.51, adjusted p = 0.40). These are hypotheses to test, not findings.</li>
+  </ul>
+
+  <div class="widget">
+    <h3 style="margin-top:0">Predicting self-rated sleep (PSQI) from one night of wearable data</h3>
+    <div class="bars" role="img" aria-label="Mean absolute error: ridge model 1.78 PSQI points, predicting the average 1.41 PSQI points. Lower is better.">
+      <div class="bar-row" title="Ridge model · mean absolute error 1.78 PSQI points">
+        <div class="bar-name">Ridge model (6 features)</div>
+        <div class="bar-track"><div class="bar-fill" style="width:calc(1.78 / 2 * 100%);background:var(--blue)"></div>
+          <span class="bar-val" style="left:calc(1.78 / 2 * 100%)">1.78</span></div>
+      </div>
+      <div class="bar-row" title="Predict the average · mean absolute error 1.41 PSQI points">
+        <div class="bar-name">Predict the average</div>
+        <div class="bar-track"><div class="bar-fill" style="width:calc(1.41 / 2 * 100%);background:var(--muted)"></div>
+          <span class="bar-val" style="left:calc(1.41 / 2 * 100%)">1.41</span></div>
+      </div>
+      <div class="bar-axis"><span class="spacer"></span><div class="ticks"><span>0</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0</span></div></div>
+    </div>
+    <div class="caption">Mean absolute error in PSQI points, leave-one-out cross-validation, n = 16 people with complete data.
+      Lower is better: the model did <strong>worse</strong> than simply guessing the average.</div>
+  </div>
+</section>
+
+<!-- 4 · IMPACT -->
+<section class="lesson" id="impact">
+  <div class="label">04 — impact</div>
+  <h2>What I would recommend to a product team</h2>
+  <ol class="recs">
+    <li><strong>Don't present a one-night score as "how well you slept" in people's own terms.</strong>
+      In this sample it did not track self-rated sleep. Part of the gap is by design: the PSQI covers the past month, while the
+      wearable saw one night. Other studies also find poor agreement between questionnaire and actigraphy sleep (Girschik et al., 2012).</li>
+    <li><strong>Measure many nights per person and compare people with their own baseline.</strong>
+      HRV is most useful when it is tracked over time within the same person (Plews et al., 2013).</li>
+    <li><strong>Validate against something measured the next day.</strong>
+      For a readiness feature that means a morning check-in or a performance test, which this dataset doesn't have.</li>
+    <li><strong>Report uncertainty with every number.</strong>
+      With ~20 people a correlation of 0.5 can still be noise once you correct for testing many pairs, so confidence intervals and
+      multiple-testing correction belong in the dashboard, not just the notebook.</li>
+  </ol>
+
+  <h3 style="margin-top:28px">What this project shows</h3>
+  <div class="skills">
+    <span>Cleaning real biosignals (RR intervals)</span>
+    <span>Small-sample statistics</span>
+    <span>Multiple-testing correction</span>
+    <span>Bootstrap confidence intervals</span>
+    <span>Honest model evaluation vs a baseline</span>
+    <span>Scoping what the data can answer</span>
+  </div>
+
+  <div class="callout purple" style="margin-top:24px">
+    <strong>Limitations:</strong> 22 young men (results may not hold for women, older adults or patients); one night per person;
+    sleep from actigraphy, not polysomnography; a simple beat-filtering rule; self-reported questionnaires.
+  </div>
+
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/sleep_hrv_readiness_wearables.ipynb" target="_blank" rel="noopener">View the notebook →</a>
+    <a class="btn" href="../index.html">← Back to all projects</a>
+  </div>
+</section>
+
+<!-- CREDITS -->
+<section class="lesson" id="credits" style="margin-top:56px">
+  <div class="label">data &amp; credits</div>
+  <ul class="refs">
+    <li><strong>Data:</strong> MMASH — Multilevel Monitoring of Activity and Sleep in Healthy People, v1.0.0, PhysioNet.
+      <a href="https://doi.org/10.13026/cerq-fc86" target="_blank" rel="noopener">doi:10.13026/cerq-fc86</a>.
+      Licence: Open Database License (ODbL) v1.0.</li>
+    <li>Rossi A., Da Pozzo E., Menicagli D., Tremolanti C., Priami C., Sîrbu A., Clifton D.A., Martini C., Morelli D. (2020).
+      A Public Dataset of 24-h Multi-Levels Psycho-Physiological Responses in Young Healthy Adults. <em>Data</em> 5(4):91.
+      <a href="https://doi.org/10.3390/data5040091" target="_blank" rel="noopener">doi:10.3390/data5040091</a></li>
+    <li>Buysse D.J., Reynolds C.F., Monk T.H., Berman S.R., Kupfer D.J. (1989). The Pittsburgh Sleep Quality Index:
+      a new instrument for psychiatric practice and research. <em>Psychiatry Research</em> 28(2):193–213.
+      <a href="https://doi.org/10.1016/0165-1781(89)90047-4" target="_blank" rel="noopener">doi:10.1016/0165-1781(89)90047-4</a></li>
+    <li>Plews D.J. et al. (2013). Training adaptation and heart rate variability in elite endurance athletes: opening the door
+      to effective monitoring. <em>Sports Medicine</em> 43:773–781.
+      <a href="https://doi.org/10.1007/s40279-013-0071-8" target="_blank" rel="noopener">doi:10.1007/s40279-013-0071-8</a></li>
+    <li>Girschik J., Fritschi L., Heyworth J., Waters F. (2012). Validation of self-reported sleep against actigraphy.
+      <em>Journal of Epidemiology</em> 22(5).
+      <a href="https://doi.org/10.2188/jea.JE20120012" target="_blank" rel="noopener">doi:10.2188/jea.JE20120012</a></li>
+    <li>Readiness-score example: Oura Help Center, “Readiness Score” (accessed Dec 2026).</li>
+  </ul>
+</section>
+</main>
+
+<footer>Part of <a href="../index.html">Signal to Insight</a> · Kcenia Bougrova · All numbers come from the notebook run on the real MMASH data.
+  <br><span style="font-size:.8rem">Made with the help of Claude · Dec 2026</span></footer>
+
+</body>
+</html>
