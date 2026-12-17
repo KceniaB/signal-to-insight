@@ -1751,7 +1751,7 @@
   <div class="section-label">// 03 — learning</div>
   <h2>Learning</h2>
   <p class="section-desc">
-    Visual, interactive explainers of the statistics and machine learning behind the projects above,
+    Visual, interactive explainers of the statistics, machine learning and signal analysis behind the projects above,
     each with plots you can play with, plus a small memory gym to try on yourself.
   </p>
 
@@ -1789,6 +1789,24 @@
           <div class="card-footer">
             <span>Interactive Explainer</span>
             <a href="learn/stats_basics.html" target="_blank">Open →</a>
+          </div>
+        </div>
+      </div>
+      <!-- Card: Signals, Visually -->
+      <div class="card fade-in">
+        <img class="card-img img-dark" src="figures/learn_signals.png" alt="Signals explainer: ECG beat detection and a night of sleep EEG" loading="lazy">
+        <img class="card-img img-light" src="figures/learn_signals_light.png" alt="Signals explainer: ECG beat detection and a night of sleep EEG" loading="lazy">
+        <div class="card-body">
+          <div class="card-meta">
+            <span class="badge badge-blue">Learn</span>
+            <span class="badge badge-green">Signals</span>
+            <span class="badge badge-red">Interactive</span>
+          </div>
+          <div class="card-title">Signals, Visually</div>
+          <div class="card-desc">How to analyse body signals in four steps (look, clean, detect, measure): filter an ECG, find heartbeats, HRV, a real ICU false alarm (ECG vs pulse), brain waves and a whole night of sleep EEG. All recordings are real, from PhysioNet.</div>
+          <div class="card-footer">
+            <span>Interactive Explainer · PhysioNet (ODC-By)</span>
+            <a href="learn/signals.html" target="_blank">Open →</a>
           </div>
         </div>
       </div>
@@ -2787,7 +2805,7 @@
     'Biomechanics Literature': 'sports', 'Expected Goals': 'sports', 'Training Planner': 'sports',
     'Beat to Pace': 'sports', 'Team xG': 'sports', 'Super-Shoes': 'sports', 'Music BPM': 'sports',
     'Banking Churn': 'business',
-    'Machine Learning, Visually': 'learn', 'Statistics, Visually': 'learn', 'Memory Gym': 'learn',
+    'Machine Learning, Visually': 'learn', 'Statistics, Visually': 'learn', 'Signals, Visually': 'learn', 'Memory Gym': 'learn',
   };
   const cards = [...document.querySelectorAll('.card')];
   cards.forEach(c => {
