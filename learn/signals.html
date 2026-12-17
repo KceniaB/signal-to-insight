@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signals, Visually · Signal to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="learn.css">
+<script src="common.js"></script>
+<script src="data/signals_data.js"></script>
+<style>
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .step .n { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--blue); letter-spacing: 0.1em; }
+  .step h4 { margin: 4px 0 6px; font-size: 1.02rem; }
+  .step p { font-size: 0.88rem; color: var(--muted); }
+  .step .eg { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
+  @media (max-width: 720px) { .steps { grid-template-columns: 1fr 1fr; } }
+  .controls input[type=checkbox] { accent-color: var(--blue); }
+  .controls .group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .status { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border2); background: var(--bg); margin-top: 10px; display: grid; gap: 4px; }
+  .status .bad { color: var(--red); font-weight: 600; } .status .good { color: var(--green); font-weight: 600; }
+  .sim { color: var(--orange); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+  .src { font-size: 0.8rem; color: var(--muted); }
+  .credits li { margin: 8px 0; color: var(--muted); font-size: 0.9rem; }
+  .widget canvas + canvas { margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">← Signal to Insight</a>
+  <nav>
+    <a href="ml_basics.html">Machine Learning</a>
+    <a href="stats_basics.html">Statistics</a>
+    <a class="active" href="signals.html">Signals</a>
+    <a href="memory_gym.html">Memory Gym</a>
+  </nav>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme(this)">🌙</button>
+</div>
+
+<main>
+<div class="hero">
+  <div class="label">// learn · interactive</div>
+  <h1>Signals, visually</h1>
+  <p>How to turn a raw body signal into a number you can trust: the heart (ECG), the pulse (PPG), brain waves (EEG)
+     and a whole night of sleep. Every signal goes through the same four steps. All recordings are real, from PhysioNet.
+     Move the sliders and watch what changes.</p>
+  <div class="toc">
+    <a href="#steps">1 · The four steps</a><a href="#clean">2 · Clean an ECG</a><a href="#detect">3 · Find the heartbeats</a>
+    <a href="#hrv">4 · Heart-rate variability</a><a href="#pulse">5 · Pulse &amp; a false alarm</a><a href="#eeg">6 · Brain waves</a>
+    <a href="#night">7 · A night of sleep</a><a href="#cheat">8 · Cheat sheet</a><a href="#quiz">9 · Quiz</a><a href="#credits">Data &amp; credits</a>
+  </div>
+</div>
+
+<!-- 1 -->
+<section class="lesson" id="steps">
+  <div class="label">01 — the recipe</div>
+  <h2>Every signal, the same four steps</h2>
+  <p class="lead">Heart, pulse or brain: the analysis always follows the same path. Most mistakes happen in the first
+    three steps, before any model or statistic.</p>
+  <div class="steps">
+    <div class="step"><div class="n">STEP 1</div><h4>👀 Look</h4><p>Plot the raw signal. Find gaps, flat lines, spikes and drift.</p>
+      <div class="eg">a loose electrode, a moving arm</div></div>
+    <div class="step"><div class="n">STEP 2</div><h4>🧹 Clean</h4><p>Filter out what isn't the signal: slow drift, mains hum, muscle noise.</p>
+      <div class="eg">high-pass, low-pass, notch</div></div>
+    <div class="step"><div class="n">STEP 3</div><h4>🎯 Detect</h4><p>Find the events: heartbeats, pulses, spindles, slow waves.</p>
+      <div class="eg">thresholds, peak finding</div></div>
+    <div class="step"><div class="n">STEP 4</div><h4>📏 Measure</h4><p>Turn events into numbers: heart rate, HRV, band power, minutes of deep sleep.</p>
+      <div class="eg">bpm, ms, µV², %</div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="lesson" id="clean">
+  <div class="label">02 — ECG · clean</div>
+  <h2>Clean an ECG</h2>
+  <p class="lead">An ECG records the heart's electrical activity. These are the first 6 seconds of a real ECG
+    (MIT-BIH Arrhythmia Database, record 100, 360 samples per second). Add some typical noise, then remove it with filters.</p>
+  <div class="widget">
+    <div class="controls">
+      <label><input type="checkbox" id="cl-drift" checked> + breathing drift</label>
+      <label><input type="checkbox" id="cl-hum" checked> + 50 Hz mains hum</label>
+      <label><input type="checkbox" id="cl-emg"> + muscle noise</label>
+      <span class="sim">← simulated noise, added on top of the real ECG</span>
+    </div>
+    <div class="controls">
+      <label>High-pass (removes slow drift) <input type="range" id="cl-hp" min="0" max="5" step="0.1" value="0"> <b id="cl-hpv"></b></label>
+      <label>Low-pass (removes fast noise) <input type="range" id="cl-lp" min="10" max="150" step="1" value="150"> <b id="cl-lpv"></b></label>
+      <label><input type="checkbox" id="cl-notch"> 50 Hz notch</label>
+    </div>
+    <canvas id="c-clean"></canvas>
+    <div class="legend"><span><i style="background:var(--muted)"></i>with noise</span><span><i style="background:var(--blue)"></i>after your filters</span></div>
+    <div class="readout" id="cl-read"></div>
+    <div class="caption">The readout compares your filtered signal with the original recording, before any noise was added. Lower is better.</div>
+  </div>
+  <div class="callout">Try a high-pass near <strong>0.5 Hz</strong>, a low-pass near <strong>40 Hz</strong> and the notch. Then push the
+    high-pass to 5 Hz: the slow, rounded T wave after each beat flattens and the difference from the original grows.
+    <strong>Filters always trade noise against distortion.</strong> A strong filter is fine for counting beats, but not when a doctor needs the shape of the wave.</div>
+</section>
+
+<!-- 3 -->
+<section class="lesson" id="detect">
+  <div class="label">03 — ECG · detect</div>
+  <h2>Find the heartbeats</h2>
+  <p class="lead">In this database, two cardiologists independently checked every beat. That gives us the right answers,
+    so we can test a beat detector against them. This detector follows the classic Pan–Tompkins recipe (1985):
+    band-pass 5–15 Hz → slope → square → 150 ms moving average → threshold, with no new beat allowed within 200 ms.</p>
+  <div class="widget">
+    <div class="controls">
+      <label>Threshold <input type="range" id="dt-thr" min="5" max="95" step="1" value="30"> <b id="dt-thrv"></b></label>
+      <label>Show seconds <input type="range" id="dt-win" min="0" max="20" step="1" value="0"> <b id="dt-winv"></b></label>
+    </div>
+    <canvas id="c-det1"></canvas>
+    <canvas id="c-det2"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--green)"></i>found (matches a cardiologist's beat)</span>
+      <span><i style="background:var(--red)"></i>missed</span>
+      <span><i style="background:var(--orange)"></i>false beat</span>
+      <span><i style="background:var(--purple)"></i>detector signal &amp; threshold</span>
+    </div>
+    <div class="readout" id="dt-read"></div>
+    <div class="caption">Counts are for all 30 seconds; the plot shows 10 of them. A detection counts as "found" if it is within 0.1 s of a cardiologist's beat.</div>
+  </div>
+  <div class="callout">Set the threshold too high and beats are missed, so the heart rate comes out far too low. This recording is clean, so even a
+    low threshold works here; section 5 shows a noisy one. Pan and Tompkins reported finding 99.3% of the beats in this database. Notice the early beat at 5.7 s
+    (labelled <b>A</b>, an atrial premature beat). It matters in the next section.</div>
+</section>
+
+<!-- 4 -->
+<section class="lesson" id="hrv">
+  <div class="label">04 — ECG · measure</div>
+  <h2>Heart-rate variability (HRV)</h2>
+  <p class="lead">HRV is how much the time between beats changes. Two common numbers: <strong>SDNN</strong>, the standard deviation of the
+    NN intervals, and <strong>RMSSD</strong>, the root mean square of successive differences between normal beats.
+    "NN" means normal-to-normal: intervals with artifacts and abnormal beats removed. The standard short-term window is about 5 minutes
+    (Shaffer &amp; Ginsberg, 2017).</p>
+  <div class="widget">
+    <div class="controls">
+      <label>5-minute window from minute <input type="range" id="hv-start" min="0" max="25" step="0.5" value="13.5"> <b id="hv-startv"></b></label>
+      <label><input type="checkbox" id="hv-nn" checked> keep normal beats only (NN)</label>
+    </div>
+    <canvas id="c-hrv1"></canvas>
+    <canvas id="c-hrv2"></canvas>
+    <div class="legend"><span><i style="background:var(--blue)"></i>time between beats (ms)</span><span><i style="background:var(--red)"></i>early (ectopic) beat</span><span><i style="background:var(--purple)"></i>your 5-minute window</span></div>
+    <div class="readout" id="hv-read"></div>
+    <div class="caption">All 30 minutes of record 100. Beat times come from the cardiologists' labels, so detection errors play no role here.
+      These numbers describe one recording of one person, not a norm.</div>
+  </div>
+  <div class="callout">Untick <b>normal beats only</b> in a window with early beats (minutes 13–18 have several). Each early beat makes one short and
+    one long interval, so <strong>RMSSD jumps</strong>. Clean first, then measure.</div>
+</section>
+
+<!-- 5 -->
+<section class="lesson" id="pulse">
+  <div class="label">05 — PPG · a real alarm</div>
+  <h2>Pulse &amp; a false alarm</h2>
+  <p class="lead">A PPG (photoplethysmogram) is the light sensor in pulse oximeters and smartwatches. It detects the change in blood volume in
+    the tissue with each heartbeat (Allen, 2007). This recording comes from an intensive-care monitor (PhysioNet/CinC Challenge 2015).
+    At the red line, the monitor raised an <strong>asystole</strong> alarm, defined as "no QRS for at least 4 seconds", meaning no heartbeat on the ECG.
+    Experts later labelled it a <strong>false alarm</strong>.</p>
+  <div class="widget">
+    <div class="controls">
+      <label>ECG beat-detector threshold <input type="range" id="al-thr" min="5" max="95" step="1" value="30"> <b id="al-thrv"></b></label>
+    </div>
+    <canvas id="c-alarm"></canvas>
+    <div class="legend"><span><i style="background:var(--blue)"></i>ECG (lead II)</span><span><i style="background:var(--green)"></i>PPG pulse</span><span><i style="background:var(--yellow)"></i>detected beat / pulse</span><span><i style="background:var(--red)"></i>alarm (5:00 into the record)</span></div>
+    <div class="status" id="al-status"></div>
+    <div class="caption">20 seconds around the alarm. The detector here is our simple Pan–Tompkins version, not the monitor's own, so its gap doesn't line up exactly with the alarm time.</div>
+  </div>
+  <div class="callout">The ECG was buried in noise, and the detector missed its small beats. The pulse sensor tells a different story: the
+    heart kept beating. ICU false-alarm rates as high as 86% have been reported (Clifford et al., 2015), and checking one signal
+    against another is one way to catch them. Lower the threshold and see whether the ECG detector finds the small beats again.</div>
+</section>
+
+<!-- 6 -->
+<section class="lesson" id="eeg">
+  <div class="label">06 — EEG · brain waves</div>
+  <h2>Brain waves</h2>
+  <p class="lead">An EEG measures the brain's electrical activity through the scalp, in microvolts (µV). Its rhythms are described by
+    frequency bands. Below are three 30-second pieces of one night's recording from a healthy adult (CAP Sleep Database, record n16).
+    Pick one, then pick a band to see that rhythm on its own.</p>
+  <div class="widget">
+    <div class="controls"><div class="group" id="eg-ep"></div></div>
+    <div class="controls"><div class="group" id="eg-band"></div>
+      <label>Show seconds <input type="range" id="eg-win" min="0" max="20" step="1" value="0"> <b id="eg-winv"></b></label></div>
+    <canvas id="c-eeg1"></canvas>
+    <canvas id="c-eeg2"></canvas>
+    <div class="readout" id="eg-read"></div>
+    <div class="caption" id="eg-cap"></div>
+  </div>
+  <div class="callout" id="eg-tip"></div>
+  <p class="src">Bands used here: delta 0.5–4, theta 4–8, alpha 8–12, sigma 12–16, beta 16–30 Hz. Textbooks draw the borders slightly differently.
+    The labels on the three pieces are my reading of the signal, not the experts' scoring, which isn't included in this copy of the recording.</p>
+</section>
+
+<!-- 7 -->
+<section class="lesson" id="night">
+  <div class="label">07 — EEG · a whole night</div>
+  <h2>A night of sleep</h2>
+  <p class="lead">Sleep is scored in 30-second epochs. Deep sleep (N3) is scored when slow waves (0.5–2 Hz, at least 75 µV peak-to-peak)
+    fill more than 20% of an epoch (AASM rules, as described by Lambert &amp; Peter-Derex, 2023). Here are all 1,026 epochs of the same night
+    (8.5 hours) as a spectrogram: time runs left to right, frequency bottom to top, and brighter means more power.</p>
+  <div class="widget">
+    <div class="controls">
+      <label>Slow-wave amplitude ≥ <input type="range" id="nt-thr" min="40" max="150" step="5" value="75"> <b id="nt-thrv"></b></label>
+      <label>Epoch <input type="range" id="nt-ep" min="0" max="1025" step="1" value="112"> <b id="nt-epv"></b></label>
+    </div>
+    <canvas id="c-night1"></canvas>
+    <canvas id="c-night2"></canvas>
+    <div class="legend"><span><i style="background:var(--blue)"></i>delta share (0.5–4 Hz)</span><span><i style="background:var(--orange)"></i>alpha share at the back of the head (8–12 Hz)</span><span><i style="background:var(--purple)"></i>epoch meets the slow-wave rule</span></div>
+    <div class="readout" id="nt-read"></div>
+    <div class="caption">Channel C4–A1 (centre of the head to the ear). The official rule uses a frontal channel, which this copy doesn't have,
+      so this is an approximation, not a sleep score.</div>
+  </div>
+  <div class="callout">In this night, almost every epoch that meets the slow-wave rule falls in the <strong>first 3 hours</strong>. That matches the
+    textbook pattern: as the night goes on, deep sleep gets shorter and REM sleep gets longer (StatPearls, <i>Physiology, Sleep Stages</i>).
+    Now move the amplitude threshold. The minutes of "deep sleep" change a lot. <strong>Rules depend on thresholds and on the channel</strong>,
+    so two analyses of the same night can disagree.</div>
+</section>
+
+<!-- 8 -->
+<section class="lesson" id="cheat">
+  <div class="label">08 — summary</div>
+  <h2>Cheat sheet</h2>
+  <div class="table-wrap">
+  <table class="cheat">
+    <tr><th>Signal</th><th>Clean</th><th>Detect</th><th>Measure</th><th>Watch out for</th></tr>
+    <tr><td>ECG (heart, electrical)</td><td>high-pass for drift, low-pass and notch for noise</td><td>R-peaks (Pan–Tompkins)</td><td>heart rate, beat-to-beat intervals</td><td>strong filters distort the wave shape</td></tr>
+    <tr><td>HRV (from the beats)</td><td>remove artifacts and ectopic beats → NN intervals</td><td>—</td><td>SDNN, RMSSD over ~5 min</td><td>one early beat can inflate RMSSD</td></tr>
+    <tr><td>PPG (pulse, optical)</td><td>band-pass around the pulse rate</td><td>pulse peaks</td><td>pulse rate</td><td>compare with the ECG before trusting an alarm</td></tr>
+    <tr><td>EEG (brain, µV)</td><td>band-pass into frequency bands</td><td>alpha, spindles, slow waves</td><td>power per band</td><td>which channel you use</td></tr>
+    <tr><td>Sleep (EEG over the night)</td><td>split into 30-s epochs</td><td>scoring rules per epoch</td><td>minutes per stage, % deep sleep</td><td>thresholds change the answer</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="lesson quiz" id="quiz">
+  <div class="label">09 — check yourself</div>
+  <h2>Quick quiz</h2>
+  <div id="sg-quiz"></div>
+</section>
+
+<!-- credits -->
+<section class="lesson" id="credits">
+  <div class="label">data &amp; credits</div>
+  <h2>Data &amp; credits</h2>
+  <p class="lead">All recordings are real and come from <a href="https://physionet.org" target="_blank" rel="noopener">PhysioNet</a>, shared under the
+    Open Data Commons Attribution License v1.0. I used the short excerpts that come as sample records with the WFDB Python package (MIT Laboratory
+    for Computational Physiology). The only simulated part is the noise you can add in section 2.</p>
+  <ul class="credits">
+    <li><b>ECG, sections 2–4:</b> MIT-BIH Arrhythmia Database, record 100 (lead MLII, 360 Hz). Moody GB, Mark RG. The impact of the MIT-BIH
+      Arrhythmia Database. <i>IEEE Eng Med Biol</i> 2001;20(3):45–50. <a href="https://physionet.org/content/mitdb/1.0.0/" target="_blank" rel="noopener">PhysioNet</a></li>
+    <li><b>ECG + PPG alarm, section 5:</b> PhysioNet/CinC Challenge 2015, record a103l (250 Hz). Clifford GD, Silva I, Moody B, et al. The PhysioNet/Computing
+      in Cardiology Challenge 2015: reducing false arrhythmia alarms in the ICU. <i>Computing in Cardiology</i> 2015:273–276.
+      <a href="https://physionet.org/content/challenge-2015/" target="_blank" rel="noopener">PhysioNet</a></li>
+    <li><b>EEG, sections 6–7:</b> CAP Sleep Database, record n16 (control with no pathology; 5 EEG channels at 100 Hz in this copy). Terzano MG, Parrino L,
+      et al. Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep. <i>Sleep Med</i> 2001;2(6):537–553.
+      <a href="https://physionet.org/content/capslpdb/" target="_blank" rel="noopener">PhysioNet</a></li>
+    <li><b>PhysioNet:</b> Pollard T, et al. PhysioNet as a global platform for biomedical research. <i>Nature Health</i> 2026.</li>
+  </ul>
+  <h3>Methods and definitions</h3>
+  <ul class="credits">
+    <li>Pan J, Tompkins WJ. A real-time QRS detection algorithm. <i>IEEE Trans Biomed Eng</i> 1985;32(3):230–236.</li>
+    <li>Shaffer F, Ginsberg JP. An overview of heart rate variability metrics and norms. <i>Front Public Health</i> 2017;5:258.</li>
+    <li>Allen J. Photoplethysmography and its application in clinical physiological measurement. <i>Physiol Meas</i> 2007;28(3):R1–39.</li>
+    <li>Lambert I, Peter-Derex L. Spotlight on sleep stage classification based on EEG. <i>Nat Sci Sleep</i> 2023;15:479–490.</li>
+    <li>Coppieters 't Wallant D, Maquet P, Phillips C. Sleep spindles as an electrographic element: description and automatic detection methods.
+      <i>Neural Plast</i> 2016;2016:6783812.</li>
+    <li>StatPearls: <i>Normal EEG Waveforms</i> and <i>Physiology, Sleep Stages</i>. StatPearls Publishing, Treasure Island (FL).</li>
+  </ul>
+</section>
+</main>
+
+<footer>Part of <a href="../index.html">Signal to Insight</a> · Kcenia Bougrova · Real recordings from PhysioNet (ODC-By 1.0); the noise in section 2 is simulated.
+  · See also: <a href="stats_basics.html">Statistics, visually →</a><br><span style="font-size:.8rem">Made with the help of Claude · Dec 2026</span></footer>
+
+<script>
+// ═════ DSP helpers (all computed live in the browser) ═════
+function biq(type, fc, fs, Q = Math.SQRT1_2) {
+  fc = Math.min(fc, 0.45 * fs);
+  const w = 2 * Math.PI * fc / fs, c = Math.cos(w), s = Math.sin(w), al = s / (2 * Q), a0 = 1 + al;
+  const b = type === 'lp' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : type === 'hp' ? [(1 + c) / 2, -(1 + c), (1 + c) / 2] : [1, -2 * c, 1];
+  return { b0: b[0] / a0, b1: b[1] / a0, b2: b[2] / a0, a1: -2 * c / a0, a2: (1 - al) / a0 };
+}
+function runBiq(x, f) {
+  const y = new Float64Array(x.length); let x1 = x[0], x2 = x[0], y1 = 0, y2 = 0;
+  if (f.b0 + f.b1 + f.b2 !== 0) { const g = (f.b0 + f.b1 + f.b2) / (1 + f.a1 + f.a2); y1 = y2 = g * x[0]; }
+  for (let i = 0; i < x.length; i++) { const v = x[i], o = f.b0 * v + f.b1 * x1 + f.b2 * x2 - f.a1 * y1 - f.a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = o; y[i] = o; }
+  return y;
+}
+function filtfilt(x, filters, pad) { // zero-phase: forward, then backward
+  const n = x.length; pad = Math.min(pad, n - 2);
+  const z = new Float64Array(n + 2 * pad);
+  for (let i = 0; i < pad; i++) { z[i] = 2 * x[0] - x[pad - i]; z[n + pad + i] = 2 * x[n - 1] - x[n - 2 - i]; }
+  for (let i = 0; i < n; i++) z[pad + i] = x[i];
+  let y = z; for (const f of filters) y = runBiq(y, f); y.reverse(); for (const f of filters) y = runBiq(y, f); y.reverse();
+  return y.slice(pad, pad + n);
+}
+function percentile(arr, p) { const s = Float64Array.from(arr).sort(); return s[Math.floor(p * (s.length - 1))]; }
+function ptDetect(x, fs, frac) { // Pan–Tompkins-style detector
+  const bp = filtfilt(x, [biq('hp', 5, fs), biq('lp', 15, fs)], fs);
+  const n = x.length, sq = new Float64Array(n);
+  for (let i = 1; i < n - 1; i++) { const d = (bp[i + 1] - bp[i - 1]) / 2; sq[i] = d * d; }
+  const w = Math.round(0.15 * fs), h = Math.floor(w / 2), mi = new Float64Array(n); let acc = 0;
+  for (let i = 0; i < n + h; i++) { if (i < n) acc += sq[i]; if (i >= w && i - w < n) acc -= sq[i - w]; if (i - h >= 0 && i - h < n) mi[i - h] = acc / w; }
+  const thr = frac * percentile(mi, 0.995), lock = Math.round(0.2 * fs), srch = Math.round(0.075 * fs), peaks = [];
+  let i = 0;
+  while (i < n) {
+    if (mi[i] > thr) {
+      let j = i; while (j < n && mi[j] > thr) j++;
+      let k = i; for (let q = i; q < j; q++) if (mi[q] > mi[k]) k = q;
+      const lo = Math.max(0, k - srch), hi = Math.min(n, k + srch); let r = lo;
+      for (let q = lo; q < hi; q++) if (Math.abs(bp[q]) > Math.abs(bp[r])) r = q;
+      if (!peaks.length || r - peaks[peaks.length - 1] > lock) peaks.push(r);
+      i = Math.max(j, k + lock);
+    } else i++;
+  }
+  return { peaks, mi, thr };
+}
+function matchBeats(truth, det, tol) { // one-to-one matching
+  const used = new Set(), found = [], missed = [];
+  for (const t of truth) {
+    let best = -1, bd = tol + 1;
+    det.forEach((d, k) => { const dd = Math.abs(d - t); if (!used.has(k) && dd <= tol && dd < bd) { bd = dd; best = k; } });
+    if (best >= 0) { used.add(best); found.push(det[best]); } else missed.push(t);
+  }
+  return { found, missed, falsePos: det.filter((d, k) => !used.has(k)) };
+}
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), half = len / 2;
+    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+      for (let j = 0; j < half; j++) {
+        const a = i + j, b = a + half, vr = re[b] * cr - im[b] * ci, vi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - vr; im[b] = im[a] - vi; re[a] += vr; im[a] += vi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      } }
+  }
+}
+function welch(x, fs, seg = 400, nfft = 512) {
+  const step = seg / 2, P = new Float64Array(nfft / 2 + 1); let k = 0;
+  const win = Array.from({ length: seg }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (seg - 1)));
+  for (let s = 0; s + seg <= x.length; s += step) {
+    const re = new Float64Array(nfft), im = new Float64Array(nfft); let m = 0;
+    for (let i = 0; i < seg; i++) m += x[s + i]; m /= seg;
+    for (let i = 0; i < seg; i++) re[i] = (x[s + i] - m) * win[i];
+    fft(re, im); for (let f = 0; f <= nfft / 2; f++) P[f] += re[f] * re[f] + im[f] * im[f]; k++;
+  }
+  for (let f = 0; f < P.length; f++) P[f] /= k;
+  return { P, df: fs / nfft };
+}
+function trace(ctx, P, y, fs, t0, i0, i1, color, lw = 1.2, offset = 0) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+  for (let i = i0; i < i1; i++) { const px = P.X(t0 + i / fs), py = P.Y(y[i] + offset); i === i0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+  ctx.stroke(); ctx.restore();
+}
+function marker(ctx, P, t, color, top = true, size = 5) {
+  const x = P.X(t), y = top ? P.pad.t + 2 : P.h - P.pad.b - 2;
+  ctx.fillStyle = color; ctx.beginPath();
+  if (top) { ctx.moveTo(x - size, y); ctx.lineTo(x + size, y); ctx.lineTo(x, y + size * 1.6); }
+  else { ctx.moveTo(x - size, y); ctx.lineTo(x + size, y); ctx.lineTo(x, y - size * 1.6); }
+  ctx.fill();
+}
+const fmt = (v, d = 0) => Number.isFinite(v) ? v.toFixed(d) : '–';
+const $ = id => document.getElementById(id);
+const narrow = () => window.innerWidth < 640;
+
+// ═════ 2. clean an ECG ═════
+const ECG = Float64Array.from(SIG.ecg.uV, v => v / 1000); // mV
+const EFS = SIG.ecg.fs;
+const NOISE = (() => { // fixed, seeded simulated noise
+  const r = rng(7), n = ECG.length, drift = new Float64Array(n), hum = new Float64Array(n), emg = new Float64Array(n);
+  let rw = 0;
+  for (let i = 0; i < n; i++) { const t = i / EFS; rw += 0.002 * randn(r); rw *= 0.9995;
+    drift[i] = 0.6 * Math.sin(2 * Math.PI * 0.25 * t) + 0.25 * Math.sin(2 * Math.PI * 0.07 * t + 1) + rw;
+    hum[i] = 0.12 * Math.sin(2 * Math.PI * 50 * t); emg[i] = 0.06 * randn(r); }
+  const emgF = filtfilt(emg, [biq('hp', 20, EFS)], EFS);
+  return { drift, hum, emg: emgF };
+})();
+function cleanDraw() {
+  const hp = +$('cl-hp').value, lp = +$('cl-lp').value, notch = $('cl-notch').checked;
+  $('cl-hpv').textContent = hp === 0 ? 'off' : hp.toFixed(1) + ' Hz'; $('cl-lpv').textContent = lp >= 150 ? 'off' : lp + ' Hz';
+  const n = 6 * EFS, noisy = new Float64Array(n);
+  for (let i = 0; i < n; i++) noisy[i] = ECG[i] + ($('cl-drift').checked ? NOISE.drift[i] : 0) + ($('cl-hum').checked ? NOISE.hum[i] : 0) + ($('cl-emg').checked ? NOISE.emg[i] : 0);
+  const fl = []; if (hp > 0) fl.push(biq('hp', hp, EFS)); if (lp < 150) fl.push(biq('lp', lp, EFS)); if (notch) fl.push(biq('notch', 50, EFS, 8));
+  const out = fl.length ? filtfilt(noisy, fl, EFS) : noisy;
+  // compare with the original after removing each one's mean (an offset is not an error)
+  const m1 = mean(Array.from(out)), m0 = mean(Array.from(ECG.subarray(0, n)));
+  let se = 0; for (let i = 0; i < n; i++) se += ((out[i] - m1) - (ECG[i] - m0)) ** 2;
+  const rmse = Math.sqrt(se / n) * 1000;
+  const { ctx, w, h } = fit($('c-clean'), narrow() ? 228 : 268);
+  const P = plotArea(w, h, [0, 6], [-2, 2.2], { l: 44, r: 10, t: 10, b: 38 });
+  axes(ctx, P, { xlabel: 'seconds', ylabel: 'mV', xticks: [0, 1, 2, 3, 4, 5, 6].map(v => [v, v]), yticks: [-2, -1, 0, 1, 2].map(v => [v, v]) });
+  trace(ctx, P, noisy, EFS, 0, 0, n, alpha(C('muted'), 0.55), 1);
+  trace(ctx, P, out, EFS, 0, 0, n, C('blue'), 1.6);
+  $('cl-read').innerHTML = `<span>Difference from the original: <b>${fmt(rmse)} µV</b> (RMS)</span><span>Filters on: <b>${fl.length || 'none'}</b></span>`;
+}
+['cl-drift', 'cl-hum', 'cl-emg', 'cl-notch'].forEach(id => $(id).addEventListener('change', cleanDraw));
+['cl-hp', 'cl-lp'].forEach(id => $(id).addEventListener('input', cleanDraw));
+register(cleanDraw);
+
+// ═════ 3. find the heartbeats ═════
+function detectDraw() {
+  const frac = +$('dt-thr').value / 100, w0 = +$('dt-win').value;
+  $('dt-thrv').textContent = Math.round(frac * 100) + '%'; $('dt-winv').textContent = `${w0}–${w0 + 10} s`;
+  const { peaks, mi, thr } = ptDetect(ECG, EFS, frac);
+  const m = matchBeats(SIG.ecg.beats, peaks, Math.round(0.1 * EFS));
+  const hr = peaks.length > 1 ? 60 / ((peaks[peaks.length - 1] - peaks[0]) / EFS / (peaks.length - 1)) : NaN;
+  const i0 = w0 * EFS, i1 = (w0 + 10) * EFS;
+  let c = fit($('c-det1'), narrow() ? 200 : 230);
+  let P = plotArea(c.w, c.h, [w0, w0 + 10], [-1.2, 1.9], { l: 44, r: 10, t: 16, b: 28 });
+  axes(c.ctx, P, { ylabel: 'mV', xticks: Array.from({ length: 11 }, (_, k) => [w0 + k, w0 + k]), yticks: [-1, 0, 1].map(v => [v, v]) });
+  trace(c.ctx, P, ECG, EFS, 0, i0, i1, C('text'), 1.1);
+  const inWin = s => s >= i0 && s < i1;
+  m.found.filter(inWin).forEach(s => marker(c.ctx, P, s / EFS, C('green')));
+  m.missed.filter(inWin).forEach(s => marker(c.ctx, P, s / EFS, C('red')));
+  m.falsePos.filter(inWin).forEach(s => marker(c.ctx, P, s / EFS, C('orange')));
+  SIG.ecg.beats.forEach((s, k) => { if (inWin(s) && SIG.ecg.sym[k] !== 'N') text(c.ctx, SIG.ecg.sym[k], P.X(s / EFS) + 7, P.pad.t + 10, C('red'), 'left', 12, true); });
+  c = fit($('c-det2'), narrow() ? 122 : 142);
+  let mx = 0; for (let i = i0; i < i1; i++) mx = Math.max(mx, mi[i]); mx = Math.max(mx, thr) * 1.1;
+  P = plotArea(c.w, c.h, [w0, w0 + 10], [0, mx], { l: 44, r: 10, t: 8, b: 38 });
+  axes(c.ctx, P, { xlabel: 'seconds', xticks: Array.from({ length: 11 }, (_, k) => [w0 + k, w0 + k]) });
+  trace(c.ctx, P, mi, EFS, 0, i0, i1, C('purple'), 1.3);
+  c.ctx.save(); c.ctx.strokeStyle = C('purple'); c.ctx.setLineDash([5, 4]); c.ctx.beginPath(); c.ctx.moveTo(P.pad.l, P.Y(thr)); c.ctx.lineTo(c.w - P.pad.r, P.Y(thr)); c.ctx.stroke(); c.ctx.restore();
+  text(c.ctx, 'threshold', c.w - P.pad.r - 4, P.Y(thr) - 4, C('purple'), 'right', 11);
+  $('dt-read').innerHTML = `<span>Cardiologists' beats: <b>${SIG.ecg.beats.length}</b></span><span>Found: <b style="color:var(--green)">${m.found.length}</b></span>` +
+    `<span>Missed: <b style="color:var(--red)">${m.missed.length}</b></span><span>False: <b style="color:var(--orange)">${m.falsePos.length}</b></span>` +
+    `<span>Heart rate from your beats: <b>${fmt(hr)} bpm</b></span>`;
+}
+['dt-thr', 'dt-win'].forEach(id => $(id).addEventListener('input', detectDraw));
+register(detectDraw);
+
+// ═════ 4. HRV ═════
+const RR = (() => { // intervals between consecutive beats; NN = both ends normal
+  const t = SIG.rr.t, s = SIG.rr.sym, out = [];
+  for (let i = 1; i < t.length; i++) out.push({ t: t[i], ms: (t[i] - t[i - 1]) * 1000, nn: s[i] === 'N' && s[i - 1] === 'N', ect: s[i] !== 'N' ? s[i] : '' });
+  return out;
+})();
+function hrvDraw() {
+  const st = +$('hv-start').value * 60, en = st + 300, nnOnly = $('hv-nn').checked;
+  $('hv-startv').textContent = `${fmt(st / 60, 1)}–${fmt(en / 60, 1)} min`;
+  const win = RR.filter(r => r.t >= st && r.t < en), use = win.filter(r => !nnOnly || r.nn), ms = use.map(r => r.ms);
+  let d2 = 0, nd = 0;
+  for (let i = 1; i < win.length; i++) { const a = win[i - 1], b = win[i]; if (nnOnly && !(a.nn && b.nn)) continue; d2 += (b.ms - a.ms) ** 2; nd++; }
+  const rmssd = Math.sqrt(d2 / nd), sdnn = sd(ms), hr = 60000 / mean(ms);
+  const ect = RR.filter(r => r.ect);
+  let c = fit($('c-hrv1'), narrow() ? 150 : 170);
+  let P = plotArea(c.w, c.h, [0, SIG.rr.dur / 60], [400, 1300], { l: 48, r: 10, t: 10, b: 38 });
+  c.ctx.fillStyle = alpha(C('purple'), 0.15); c.ctx.fillRect(P.X(st / 60), P.pad.t, P.X(en / 60) - P.X(st / 60), c.h - P.pad.t - P.pad.b);
+  axes(c.ctx, P, { xlabel: 'minutes', ylabel: 'ms', xticks: [0, 5, 10, 15, 20, 25, 30].map(v => [v, v]), yticks: [600, 900, 1200].map(v => [v, v]) });
+  c.ctx.fillStyle = alpha(C('blue'), 0.6); RR.forEach(r => c.ctx.fillRect(P.X(r.t / 60), P.Y(Math.min(1300, Math.max(400, r.ms))) - 1, 1.5, 1.5));
+  ect.forEach(r => dot(c.ctx, P.X(r.t / 60), P.Y(Math.min(1300, Math.max(400, r.ms))), 2.6, C('red')));
+  c = fit($('c-hrv2'), narrow() ? 170 : 200);
+  P = plotArea(c.w, c.h, [st / 60, en / 60], [400, 1300], { l: 48, r: 10, t: 10, b: 38 });
+  axes(c.ctx, P, { xlabel: 'minutes (your window)', ylabel: 'ms', xticks: [0, 1, 2, 3, 4, 5].map(k => [st / 60 + k, fmt(st / 60 + k, 1)]), yticks: [600, 900, 1200].map(v => [v, v]) });
+  c.ctx.save(); c.ctx.strokeStyle = C('blue'); c.ctx.lineWidth = 1.3; c.ctx.beginPath();
+  let first = true; win.forEach(r => { if (nnOnly && !r.nn) { first = true; return; } const x = P.X(r.t / 60), y = P.Y(Math.min(1300, Math.max(400, r.ms))); first ? c.ctx.moveTo(x, y) : c.ctx.lineTo(x, y); first = false; });
+  c.ctx.stroke(); c.ctx.restore();
+  win.filter(r => !r.nn).forEach(r => dot(c.ctx, P.X(r.t / 60), P.Y(Math.min(1300, Math.max(400, r.ms))), 3.5, nnOnly ? alpha(C('red'), 0.35) : C('red')));
+  $('hv-read').innerHTML = `<span>Intervals used: <b>${use.length}</b> of ${win.length}</span><span>Mean heart rate: <b>${fmt(hr)} bpm</b></span>` +
+    `<span>SDNN: <b>${fmt(sdnn)} ms</b></span><span>RMSSD: <b>${fmt(rmssd)} ms</b></span>`;
+}
+$('hv-start').addEventListener('input', hrvDraw); $('hv-nn').addEventListener('change', hrvDraw);
+register(hrvDraw);
+
+// ═════ 5. pulse & a false alarm ═════
+const AL = { fs: SIG.alarm.fs, t0: SIG.alarm.t0, ecg: Float64Array.from(SIG.alarm.ecg, v => v / 1000), ppg: Float64Array.from(SIG.alarm.ppg, v => v / 1000) };
+const PPG = (() => {
+  const y = filtfilt(AL.ppg, [biq('hp', 0.5, AL.fs), biq('lp', 8, AL.fs)], AL.fs), arr = Array.from(y), m = mean(arr), s = sd(arr);
+  const md = Math.round(0.33 * AL.fs), pk = [];
+  for (let i = 1; i < y.length - 1; i++) if (y[i] > y[i - 1] && y[i] >= y[i + 1] && y[i] > m) {
+    if (pk.length && i - pk[pk.length - 1] < md) { if (y[i] > y[pk[pk.length - 1]]) pk[pk.length - 1] = i; } else pk.push(i); }
+  return pk;
+})();
+function longestGap(peaks, n, fs) { const pts = [0, ...peaks, n - 1]; let g = 0, at = 0;
+  for (let i = 1; i < pts.length; i++) { const d = (pts[i] - pts[i - 1]) / fs; if (d > g) { g = d; at = pts[i - 1] / fs; } } return { g, at }; }
+function alarmDraw() {
+  const frac = +$('al-thr').value / 100; $('al-thrv').textContent = Math.round(frac * 100) + '%';
+  const det = ptDetect(AL.ecg, AL.fs, frac).peaks, n = AL.ecg.length, T = n / AL.fs;
+  const gE = longestGap(det, n, AL.fs), gP = longestGap(PPG, n, AL.fs);
+  const rate = PPG.length > 1 ? 60 / ((PPG[PPG.length - 1] - PPG[0]) / AL.fs / (PPG.length - 1)) : NaN;
+  const { ctx, w, h } = fit($('c-alarm'), narrow() ? 310 : 350), mid = Math.round(h / 2);
+  let plo = Infinity, phi = -Infinity; AL.ppg.forEach(v => { plo = Math.min(plo, v); phi = Math.max(phi, v); });
+  const PE = plotArea(w, h, [AL.t0, AL.t0 + T], [-1.6, 2.2], { l: 54, r: 10, t: 22, b: h - mid + 4 });
+  const PP = plotArea(w, h, [AL.t0, AL.t0 + T], [plo - 0.03, phi + 0.08], { l: 54, r: 10, t: mid + 18, b: 38 });
+  const g0 = gE.at + AL.t0; if (gE.g >= 4) { ctx.fillStyle = alpha(C('red'), 0.13); ctx.fillRect(PE.X(g0), PE.pad.t, PE.X(g0 + gE.g) - PE.X(g0), h - PE.pad.t - PP.pad.b);
+    text(ctx, `${fmt(gE.g, 1)} s with no beat found`, PE.X(g0) + 4, mid + 12, C('red'), 'left', 11, true); }
+  axes(ctx, PE, { grid: false }); axes(ctx, PP, { xlabel: 'time into the record (min:s)', xticks: [285, 290, 295, 300, 305].map(v => [v, Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0')]), grid: false });
+  const clipDraw = (P, fn) => { ctx.save(); ctx.beginPath(); ctx.rect(P.pad.l, P.pad.t, w - P.pad.l - P.pad.r, h - P.pad.t - P.pad.b); ctx.clip(); fn(); ctx.restore(); };
+  clipDraw(PE, () => trace(ctx, PE, AL.ecg, AL.fs, AL.t0, 0, n, C('blue'), 1));
+  clipDraw(PP, () => trace(ctx, PP, AL.ppg, AL.fs, AL.t0, 0, n, C('green'), 1.5));
+  det.forEach(s => marker(ctx, PE, AL.t0 + s / AL.fs, C('yellow')));
+  PPG.forEach(s => marker(ctx, PP, AL.t0 + s / AL.fs, C('yellow')));
+  ctx.save(); ctx.strokeStyle = C('red'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(PE.X(300), PE.pad.t - 14); ctx.lineTo(PE.X(300), h - PP.pad.b); ctx.stroke(); ctx.restore();
+  text(ctx, 'ALARM', PE.X(300) + 5, PE.pad.t - 6, C('red'), 'left', 11, true);
+  text(ctx, 'ECG', PE.pad.l - 8, (PE.pad.t + mid) / 2, C('blue'), 'right', 11, true); text(ctx, 'PPG', PP.pad.l - 8, (PP.pad.t + h - PP.pad.b) / 2, C('green'), 'right', 11, true);
+  const fires = gE.g >= 4;
+  $('al-status').innerHTML =
+    `<div>ECG: ${det.length} beats found · longest gap <b>${fmt(gE.g, 1)} s</b> → ${fires ? '<span class="bad">≥ 4 s: ASYSTOLE alarm fires</span>' : '<span class="good">&lt; 4 s: no asystole alarm</span>'}</div>` +
+    `<div>PPG: ${PPG.length} pulses · longest gap <b>${fmt(gP.g, 1)} s</b> → <span class="good">regular pulse ≈ ${fmt(rate)}/min: the heart kept beating</span></div>`;
+}
+$('al-thr').addEventListener('input', alarmDraw);
+register(alarmDraw);
+
+// ═════ 6. brain waves ═════
+const BANDS = [
+  { k: 'all', name: 'Raw', lo: 0, hi: 0 }, { k: 'delta', name: 'Delta 0.5–4', lo: 0.5, hi: 4, c: 'blue' }, { k: 'theta', name: 'Theta 4–8', lo: 4, hi: 8, c: 'green' },
+  { k: 'alpha', name: 'Alpha 8–12', lo: 8, hi: 12, c: 'orange' }, { k: 'sigma', name: 'Sigma 12–16', lo: 12, hi: 16, c: 'purple' }, { k: 'beta', name: 'Beta 16–30', lo: 16, hi: 30, c: 'pink' }];
+const EP_TIPS = [
+  { band: 'alpha', tip: '<strong>Awake and relaxed?</strong> Look for 8–12 Hz <strong>alpha</strong> waves, here at the back of the head (P4–O2). Alpha is strongest at the back of the head when a person is relaxed with eyes closed, and fades when the eyes open (StatPearls). This piece comes from the first minutes of the recording, before any slow waves appear.' },
+  { band: 'sigma', tip: '<strong>Light sleep.</strong> Look for <strong>sleep spindles</strong>: short bursts at 11–16 Hz lasting at least 0.5 s, a sign of stage N2 sleep (AASM, in Coppieters \'t Wallant et al., 2016). Pick the Sigma band and look around 10 s and 21 s.' },
+  { band: 'delta', tip: '<strong>Deep sleep.</strong> Big, slow waves. An epoch is scored as deep sleep (N3) when slow waves of 0.5–2 Hz, at least 75 µV peak-to-peak, fill more than 20% of it (Lambert &amp; Peter-Derex, 2023). Pick the Delta band.' }];
+let egEp = 0, egBand = 'all';
+const EEG_SPEC = SIG.eeg.epochs.map(e => welch(e.uV, SIG.eeg.fs));
+function bandPower(S, lo, hi) { let s = 0; for (let f = 0; f < S.P.length; f++) { const hz = f * S.df; if (hz >= lo && hz < hi) s += S.P[f]; } return s; }
+function buildButtons() {
+  $('eg-ep').innerHTML = ''; $('eg-band').innerHTML = '';
+  SIG.eeg.epochs.forEach((e, k) => { const b = document.createElement('button'); b.className = 'btn' + (k === egEp ? ' on' : '');
+    b.textContent = `${e.name} · ${e.min < 60 ? Math.round(e.min) + ' min' : fmt(e.min / 60, 1) + ' h'} into the night`;
+    b.onclick = () => { egEp = k; egBand = EP_TIPS[k].band; buildButtons(); eegDraw(); }; $('eg-ep').appendChild(b); });
+  BANDS.forEach(bd => { const b = document.createElement('button'); b.className = 'btn' + (bd.k === egBand ? ' on' : ''); b.textContent = bd.name;
+    b.onclick = () => { egBand = bd.k; buildButtons(); eegDraw(); }; $('eg-band').appendChild(b); });
+}
+function eegDraw() {
+  const e = SIG.eeg.epochs[egEp], fs = SIG.eeg.fs, x = Float64Array.from(e.uV), w0 = +$('eg-win').value;
+  $('eg-winv').textContent = `${w0}–${w0 + 10} s`;
+  const bd = BANDS.find(b => b.k === egBand);
+  const filt = bd.k === 'all' ? null : filtfilt(x, [biq('hp', bd.lo, fs), biq('lp', bd.hi, fs)], fs * 2);
+  let mx = 0; for (let i = 0; i < x.length; i++) mx = Math.max(mx, Math.abs(x[i])); mx = Math.ceil(mx / 25) * 25;
+  let c = fit($('c-eeg1'), narrow() ? 220 : 250);
+  let P = plotArea(c.w, c.h, [w0, w0 + 10], [-mx, mx], { l: 50, r: 10, t: 10, b: 38 });
+  axes(c.ctx, P, { xlabel: 'seconds', ylabel: 'µV · ' + e.ch, xticks: Array.from({ length: 11 }, (_, k) => [w0 + k, w0 + k]), yticks: [-mx, 0, mx].map(v => [v, v]) });
+  trace(c.ctx, P, x, fs, 0, w0 * fs, (w0 + 10) * fs, filt ? alpha(C('muted'), 0.5) : C('text'), 1);
+  if (filt) trace(c.ctx, P, filt, fs, 0, w0 * fs, (w0 + 10) * fs, C(bd.c), 1.8);
+  // spectrum
+  const S = EEG_SPEC[egEp]; const db = Array.from(S.P, v => 10 * Math.log10(v + 1e-9));
+  const fmax = 30, i1 = Math.floor(fmax / S.df), i0 = Math.ceil(0.5 / S.df);
+  let lo = Infinity, hi = -Infinity; for (let i = i0; i <= i1; i++) { lo = Math.min(lo, db[i]); hi = Math.max(hi, db[i]); }
+  c = fit($('c-eeg2'), narrow() ? 160 : 180);
+  P = plotArea(c.w, c.h, [0, fmax], [lo - 2, hi + 2], { l: 50, r: 10, t: 10, b: 38 });
+  BANDS.slice(1).forEach(b => { c.ctx.fillStyle = alpha(C(b.c), b.k === egBand ? 0.28 : 0.08); c.ctx.fillRect(P.X(b.lo), P.pad.t, P.X(b.hi) - P.X(b.lo), c.h - P.pad.t - P.pad.b); });
+  axes(c.ctx, P, { xlabel: 'frequency (Hz)', ylabel: 'power (dB)', xticks: [0, 4, 8, 12, 16, 20, 25, 30].map(v => [v, v]), grid: false });
+  c.ctx.save(); c.ctx.strokeStyle = C('text'); c.ctx.lineWidth = 1.6; c.ctx.beginPath();
+  for (let i = i0; i <= i1; i++) { const px = P.X(i * S.df), py = P.Y(db[i]); i === i0 ? c.ctx.moveTo(px, py) : c.ctx.lineTo(px, py); } c.ctx.stroke(); c.ctx.restore();
+  const tot = bandPower(S, 0.5, 30);
+  $('eg-read').innerHTML = BANDS.slice(1).map(b => `<span style="color:var(--${b.c})">${b.name.split(' ')[0]}: <b>${fmt(100 * bandPower(S, b.lo, b.hi) / tot)}%</b></span>`).join('');
+  $('eg-cap').textContent = `Top: 10 of the 30 seconds (channel ${e.ch}). Bottom: power spectrum of the whole 30-second epoch; the shaded areas are the bands. Percentages = share of power between 0.5 and 30 Hz.`;
+  $('eg-tip').innerHTML = EP_TIPS[egEp].tip;
+}
+$('eg-win').addEventListener('input', eegDraw);
+buildButtons(); register(eegDraw);
+
+// ═════ 7. a night of sleep ═════
+const NT = SIG.night, NEP = NT.spec.length;
+const MAGMA = ['#000004', '#2c115f', '#721f81', '#b73779', '#f1605d', '#feb078', '#fcfdbf'];
+function cmap(v) { v = Math.max(0, Math.min(1, v)); const p = v * (MAGMA.length - 1), i = Math.min(MAGMA.length - 2, Math.floor(p)), f = p - i;
+  const a = parseInt(MAGMA[i].slice(1), 16), b = parseInt(MAGMA[i + 1].slice(1), 16);
+  return [0, 8, 16].map(s => Math.round(((a >> (16 - s)) & 255) * (1 - f) + ((b >> (16 - s)) & 255) * f)); }
+const SPEC_IMG = (() => { const cv = document.createElement('canvas'); cv.width = NEP; cv.height = NT.freqs.length;
+  const g = cv.getContext('2d'), im = g.createImageData(NEP, NT.freqs.length);
+  for (let e = 0; e < NEP; e++) for (let f = 0; f < NT.freqs.length; f++) { const [r, gg, b] = cmap((NT.spec[e][f] + 10) / 36), p = ((NT.freqs.length - 1 - f) * NEP + e) * 4;
+    im.data[p] = r; im.data[p + 1] = gg; im.data[p + 2] = b; im.data[p + 3] = 255; }
+  g.putImageData(im, 0, 0); return cv; })();
+function clock(ep) { const [hh, mm, ss] = NT.start.split(':').map(Number); const t = hh * 3600 + mm * 60 + ss + ep * NT.epochSec;
+  return `${String(Math.floor(t / 3600) % 24).padStart(2, '0')}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}`; }
+function nightDraw() {
+  const T = +$('nt-thr').value, j = NT.thr.indexOf(T), sel = +$('nt-ep').value, hours = NEP * NT.epochSec / 3600;
+  $('nt-thrv').textContent = T + ' µV'; $('nt-epv').textContent = clock(sel);
+  const meets = NT.sw.map(r => r[j] > 20), nMeet = meets.filter(Boolean).length, nFirst = meets.slice(0, NEP / 2).filter(Boolean).length;
+  const xt = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(hh => [hh, clock(hh * 120)]);
+  let c = fit($('c-night1'), narrow() ? 190 : 230);
+  let P = plotArea(c.w, c.h, [0, hours], [0.5, 30.5], { l: 44, r: 10, t: 8, b: 26 });
+  c.ctx.imageSmoothingEnabled = true;
+  c.ctx.drawImage(SPEC_IMG, P.X(0), P.Y(30.5), P.X(hours) - P.X(0), P.Y(0.5) - P.Y(30.5));
+  axes(c.ctx, P, { ylabel: 'Hz', xticks: xt.filter((_, k) => !narrow() || k % 2 === 0), yticks: [1, 4, 8, 12, 16, 20, 25, 30].map(v => [v, v]), grid: false });
+  vline(c.ctx, P, sel * NT.epochSec / 3600, alpha('#ffffff', 0.9));
+  c = fit($('c-night2'), narrow() ? 162 : 182);
+  P = plotArea(c.w, c.h, [0, hours], [0, 1.12], { l: 44, r: 10, t: 8, b: 38 });
+  axes(c.ctx, P, { xlabel: 'clock time', ylabel: 'share', xticks: xt.filter((_, k) => !narrow() || k % 2 === 0), yticks: [0, 0.5, 1].map(v => [v, v]) });
+  meets.forEach((m, e) => { if (m) { c.ctx.fillStyle = alpha(C('purple'), 0.85); c.ctx.fillRect(P.X(e * NT.epochSec / 3600), P.Y(1.12), Math.max(1.5, P.X(NT.epochSec / 3600) - P.X(0)), P.Y(1.02) - P.Y(1.12)); } });
+  const smooth = (a, k = 5) => a.map((_, i) => { let s = 0, n = 0; for (let q = i - k; q <= i + k; q++) if (q >= 0 && q < a.length) { s += a[q]; n++; } return s / n; });
+  [[NT.delta, 'blue'], [NT.alpha, 'orange']].forEach(([arr, col]) => { const sm = smooth(arr); c.ctx.save(); c.ctx.strokeStyle = C(col); c.ctx.lineWidth = 1.5; c.ctx.beginPath();
+    sm.forEach((v, e) => { const x = P.X((e + 0.5) * NT.epochSec / 3600), y = P.Y(v); e ? c.ctx.lineTo(x, y) : c.ctx.moveTo(x, y); }); c.ctx.stroke(); c.ctx.restore(); });
+  vline(c.ctx, P, sel * NT.epochSec / 3600, C('text'));
+  $('nt-read').innerHTML = `<span>Epochs meeting the rule: <b>${nMeet}</b> (${fmt(nMeet * NT.epochSec / 60)} min)</span>` +
+    `<span>In the first half of the night: <b>${nMeet ? fmt(100 * nFirst / nMeet) : '–'}%</b></span>` +
+    `<span>Epoch at ${clock(sel)}: slow waves fill <b>${NT.sw[sel][j]}%</b>, delta share <b>${fmt(100 * NT.delta[sel])}%</b></span>`;
+}
+['nt-thr', 'nt-ep'].forEach(id => $(id).addEventListener('input', nightDraw));
+register(nightDraw);
+
+// ═════ 9. quiz ═════
+buildQuiz('sg-quiz', [
+  { q: 'You want heart rate from a noisy ECG. What do you do first?', options: ['Compute RMSSD', 'Clean the signal (filter)', 'Train a model'],
+    answer: 'Clean the signal (filter)', why: 'Look → clean → detect → measure. Noise you leave in becomes false beats or missed beats.' },
+  { q: 'Why remove early (ectopic) beats before computing RMSSD?', options: ['They make the file bigger', 'They create a short-then-long pair of intervals that inflates RMSSD', 'They lower the heart rate'],
+    answer: 'They create a short-then-long pair of intervals that inflates RMSSD', why: 'RMSSD looks at differences between neighbouring intervals, so one early beat produces two big differences. That is why HRV uses NN (normal-to-normal) intervals.' },
+  { q: 'The monitor shouted "asystole" but the PPG showed a regular pulse. What is most likely?', options: ['The heart stopped', 'The ECG was too noisy to find the beats: a false alarm', 'The PPG sensor is broken'],
+    answer: 'The ECG was too noisy to find the beats: a false alarm', why: 'In this recording, experts labelled the alarm as false. The pulse kept going while the ECG was buried in noise.' },
+  { q: 'Which EEG pattern marks deep sleep (N3)?', options: ['Alpha waves, 8–12 Hz', 'Large slow waves, 0.5–2 Hz', 'Fast beta waves'],
+    answer: 'Large slow waves, 0.5–2 Hz', why: 'N3 = slow waves of 0.5–2 Hz and at least 75 µV filling more than 20% of a 30-second epoch.' },
+  { q: 'You change the slow-wave amplitude threshold from 75 to 60 µV. What happens to the minutes of "deep sleep"?', options: ['Nothing', 'They go up', 'They go down'],
+    answer: 'They go up', why: 'A lower bar lets more waves count. Rules and thresholds change the answer, so always report them.' }
+]);
+</script>
+</body>
+</html>
