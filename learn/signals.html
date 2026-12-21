@@ -173,7 +173,7 @@
     <div class="caption">20 seconds around the alarm. The detector here is our simple Pan–Tompkins version, not the monitor's own, so its gap doesn't line up exactly with the alarm time.</div>
   </div>
   <div class="callout">The ECG was buried in noise, and the detector missed its small beats. The pulse sensor tells a different story: the
-    heart kept beating. ICU false-alarm rates as high as 86% have been reported (Clifford et al., 2015), and checking one signal
+    heart kept beating. False-alarm rates as high as 86% have been reported in intensive care (Lawless, 1994, quoted in the Challenge 2015 description), and checking one signal
     against another is one way to catch them. Lower the threshold and see whether the ECG detector finds the small beats again.</div>
 </section>
 
@@ -214,8 +214,9 @@
     <canvas id="c-night2"></canvas>
     <div class="legend"><span><i style="background:var(--blue)"></i>delta share (0.5–4 Hz)</span><span><i style="background:var(--orange)"></i>alpha share at the back of the head (8–12 Hz)</span><span><i style="background:var(--purple)"></i>epoch meets the slow-wave rule</span></div>
     <div class="readout" id="nt-read"></div>
-    <div class="caption">Channel C4–A1 (centre of the head to the ear). The official rule uses a frontal channel, which this copy doesn't have,
-      so this is an approximation, not a sleep score.</div>
+    <div class="caption">Channel C4–A1 (centre of the head to the opposite ear). The official rule measures slow waves on a frontal channel
+      referenced to the opposite mastoid (e.g. F4–M1). This copy only has frontal channels measured between two nearby scalp points
+      (Fp2–F4, F4–C4), not against the mastoid, so this is an approximation, not a sleep score.</div>
   </div>
   <div class="callout">In this night, almost every epoch that meets the slow-wave rule falls in the <strong>first 3 hours</strong>. That matches the
     textbook pattern: as the night goes on, deep sleep gets shorter and REM sleep gets longer (StatPearls, <i>Physiology, Sleep Stages</i>).
@@ -262,12 +263,15 @@
     <li><b>EEG, sections 6–7:</b> CAP Sleep Database, record n16 (control with no pathology; 5 EEG channels at 100 Hz in this copy). Terzano MG, Parrino L,
       et al. Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep. <i>Sleep Med</i> 2001;2(6):537–553.
       <a href="https://physionet.org/content/capslpdb/" target="_blank" rel="noopener">PhysioNet</a></li>
-    <li><b>PhysioNet:</b> Pollard T, et al. PhysioNet as a global platform for biomedical research. <i>Nature Health</i> 2026.</li>
+    <li><b>PhysioNet:</b> Pollard T, Moody BE, Lehman L, et al. PhysioNet as a global platform for biomedical research. <i>Nature Health</i> 2026.
+      And: Goldberger AL, Amaral LAN, Glass L, et al. PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex
+      physiologic signals. <i>Circulation</i> 2000;101(23):e215–e220.</li>
   </ul>
   <h3>Methods and definitions</h3>
   <ul class="credits">
     <li>Pan J, Tompkins WJ. A real-time QRS detection algorithm. <i>IEEE Trans Biomed Eng</i> 1985;32(3):230–236.</li>
     <li>Shaffer F, Ginsberg JP. An overview of heart rate variability metrics and norms. <i>Front Public Health</i> 2017;5:258.</li>
+    <li>Lawless ST. Crying wolf: false alarms in a pediatric intensive care unit. <i>Crit Care Med</i> 1994;22(6):981–985.</li>
     <li>Allen J. Photoplethysmography and its application in clinical physiological measurement. <i>Physiol Meas</i> 2007;28(3):R1–39.</li>
     <li>Lambert I, Peter-Derex L. Spotlight on sleep stage classification based on EEG. <i>Nat Sci Sleep</i> 2023;15:479–490.</li>
     <li>Coppieters 't Wallant D, Maquet P, Phillips C. Sleep spindles as an electrographic element: description and automatic detection methods.
