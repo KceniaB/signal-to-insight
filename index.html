@@ -948,6 +948,72 @@
     background: radial-gradient(circle, rgba(26,127,55,0.05) 0%, transparent 70%);
   }
 
+  /* ── SEASONAL: Christmas tree drawn as a bar chart (shown 1 Dec – 6 Jan only) ── */
+  .xmas { padding-top: 8px; padding-bottom: 0; }
+  .xmas[hidden] { display: none; }
+  .xm-card { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+    gap: clamp(20px, 4vw, 56px); align-items: center; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 26px clamp(18px, 4vw, 48px); }
+  .xmas {
+    --tree1: #2ea043; --tree2: #238636; --trunk: #8b5a2b; --gold: #e3b341;
+    --bulb-off: #4b5563; --bulb-on: #ffe08a; --snow: rgba(230,237,243,0.85);
+  }
+  [data-theme="light"] .xmas {
+    --tree1: #2da44e; --tree2: #1a7f37; --trunk: #8a5a2e; --gold: #bf8700;
+    --bulb-off: #c9d1d9; --bulb-on: #f7c948; --snow: #a9bccf;
+  }
+  .xm-tree { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; position: relative; z-index: 1; overflow: visible; }
+  .xm-bar  { transition: fill .4s; }
+  .xm-bar.a { fill: var(--tree1); } .xm-bar.b { fill: var(--tree2); }
+  .xm-trunk { fill: var(--trunk); }
+  .xm-axis { stroke: var(--border2); stroke-width: 1; }
+  .xm-cap  { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; fill: var(--muted); }
+  .xm-star { cursor: pointer; outline: none; }
+  .xm-star path { fill: var(--bulb-off); stroke: var(--gold); stroke-width: 1.5; transition: fill .3s; transform-box: fill-box; transform-origin: center; }
+  .xm-card.lit .xm-star path { fill: var(--gold); filter: drop-shadow(0 0 6px var(--gold)); animation: xm-spin 6s ease-in-out infinite; }
+  .xm-star:focus-visible path { stroke: var(--blue); stroke-width: 2.5; }
+  @keyframes xm-spin { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+  .xm-bulb { fill: var(--bulb-off); transition: fill .25s; }
+  .xm-card.lit .xm-bulb { fill: var(--bulb-on); animation: xm-twinkle 2.4s ease-in-out infinite; }
+  @keyframes xm-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .xm-bauble { cursor: pointer; outline: none; }
+  .xm-bauble .ball { transform-box: fill-box; transform-origin: 50% 0; transition: transform .2s; }
+  .xm-bauble circle.b { stroke: rgba(0,0,0,.25); stroke-width: .8; }
+  .xm-bauble .shine { fill: rgba(255,255,255,.55); pointer-events: none; }
+  .xm-bauble .cap { fill: var(--gold); }
+  .xm-bauble:hover .ball, .xm-bauble:focus-visible .ball, .xm-bauble.on .ball { animation: xm-swing .9s ease-in-out; transform: scale(1.25); }
+  .xm-bauble:focus-visible circle.b, .xm-bauble.on circle.b { stroke: var(--text); stroke-width: 1.6; }
+  @keyframes xm-swing { 0% { transform: scale(1.25) rotate(0); } 25% { transform: scale(1.25) rotate(14deg); }
+    50% { transform: scale(1.25) rotate(-10deg); } 75% { transform: scale(1.25) rotate(5deg); } 100% { transform: scale(1.25) rotate(0); } }
+  .xm-text { position: relative; z-index: 1; }
+  .xm-text h2 { margin-bottom: 10px; }
+  .xm-text > p { color: var(--muted); font-size: .98rem; line-height: 1.7; max-width: 520px; }
+  .xm-pick { margin-top: 18px; min-height: 52px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace; font-size: .85rem; padding: 12px 16px; border-radius: 10px;
+    border: 1px dashed var(--border2); background: color-mix(in srgb, var(--bg) 60%, transparent); }
+  .xm-pick .hint { color: var(--muted); }
+  .xm-pick .name { color: var(--text); font-weight: 600; }
+  .xm-pick a { color: var(--blue); text-decoration: none; white-space: nowrap; }
+  .xm-pick a:hover { text-decoration: underline; }
+  .xm-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .xm-btn { font-family: 'JetBrains Mono', monospace; font-size: .8rem; padding: 9px 14px; border-radius: 8px; cursor: pointer;
+    background: transparent; color: var(--text); border: 1px solid var(--border2); transition: border-color .2s, color .2s, transform .2s; }
+  @media (hover: hover) { .xm-btn:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); } }
+  .xm-btn[aria-pressed="true"] { border-color: var(--gold); }
+  .xm-art { position: relative; align-self: stretch; display: flex; align-items: center; }
+  .xm-snow { position: absolute; inset: -26px -20px; pointer-events: none; z-index: 0; }   /* snow only on the tree side */
+  .xm-flake { position: absolute; top: -8px; border-radius: 50%; background: var(--snow); opacity: .8;
+    animation: xm-fall linear infinite; }
+  @keyframes xm-fall { from { transform: translate(0, -10px); } to { transform: translate(var(--drift, 20px), var(--fall, 420px)); } }
+  @media (max-width: 720px) {
+    .xm-card { grid-template-columns: 1fr; text-align: left; }
+    .xm-tree { max-width: 230px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xm-snow { display: none; }
+    .xm-card.lit .xm-bulb, .xm-card.lit .xm-star path, .xm-bauble .ball { animation: none !important; }
+  }
+
   /* Smooth transition for theme switch */
   body, nav, .card, .modal, .method-item, .stat, .tool-item, footer {
     transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
@@ -1225,6 +1291,189 @@
   if (reduceMotion) { $('pw-tl').textContent = 'animation off (reduced motion)'; dist = 100; }
   place();
   start();
+})();
+</script>
+
+<!-- SEASONAL: a Christmas tree drawn as a bar chart; each bauble links to a project.
+     Shown from 1 December to 6 January only (add ?xmas to the URL to preview it at other times). -->
+<section class="xmas" id="xmas" hidden aria-labelledby="xm-title">
+  <div class="xm-card fade-in" id="xm-card">
+    <div class="xm-art">
+    <div class="xm-snow" id="xm-snow" aria-hidden="true"></div>
+    <svg class="xm-tree" id="xm-tree" viewBox="0 0 260 320" role="group"
+         aria-label="A Christmas tree drawn as a bar chart. Each bauble is a link to one of the projects."></svg>
+    </div>
+    <div class="xm-text">
+      <div class="section-label">// season's greetings</div>
+      <h2 id="xm-title">Merry Christmas 🎄</h2>
+      <p>A Christmas tree, drawn the way a data person would: as a bar chart.
+         Every bauble is one of my projects. Hover or tap one to see which, then open it.
+         Press the star to switch the lights off and on.</p>
+      <div class="xm-pick" id="xm-pick" aria-live="polite"><span class="hint">✦ pick a bauble</span></div>
+      <div class="xm-btns">
+        <button type="button" class="xm-btn" id="xm-lights" aria-pressed="false">⭐ Lights on</button>
+        <button type="button" class="xm-btn" id="xm-gift">🎁 Surprise me</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ── SEASONAL Christmas tree: horizontal bars = the tree, baubles = links to projects, star = lights ──
+(function () {
+  const sec = document.getElementById('xmas');
+  if (!sec) return;
+  const now = new Date(), mo = now.getMonth(), day = now.getDate();
+  const inSeason = mo === 11 || (mo === 0 && day <= 6);              // 1 Dec – 6 Jan
+  if (!inSeason && !/[?&]xmas\b/.test(location.search)) return;
+  sec.hidden = false;
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('xm-tree'), card = document.getElementById('xm-card');
+  const pick = document.getElementById('xm-pick'), lightsBtn = document.getElementById('xm-lights');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  };
+
+  // the tree: 9 horizontal bars, narrow at the top, wide at the bottom
+  const CX = 130, TOP = 60, H = 18, GAP = 4, N = 9, AXIS = 292;
+  const hw = i => (30 + i * 23.75) / 2;
+  const top = i => TOP + i * (H + GAP);
+  el('rect', { class: 'xm-trunk', x: CX - 12, y: top(N - 1) + H + 2, width: 24, height: AXIS - (top(N - 1) + H + 2), rx: 2 });
+  for (let i = 0; i < N; i++)
+    el('rect', { class: 'xm-bar ' + (i % 2 ? 'b' : 'a'), x: CX - hw(i), y: top(i), width: 2 * hw(i), height: H, rx: 4 });
+  el('line', { class: 'xm-axis', x1: 14, y1: AXIS, x2: 246, y2: AXIS });
+  for (let x = 20; x <= 240; x += 22) el('line', { class: 'xm-axis', x1: x, y1: AXIS, x2: x, y2: AXIS + 4 });
+  const cap = el('text', { class: 'xm-cap', x: CX, y: AXIS + 20, 'text-anchor': 'middle' });
+  cap.textContent = 'fig. 1 · a very seasonal bar chart';
+
+  // baubles: [bar it hangs from, position along that bar (-1 = left end, 1 = right end)]
+  const SPOTS = [[0, 0], [1, -0.65], [2, 0.6], [3, -0.7], [3, 0.15], [4, 0.75], [4, -0.3],
+                 [5, -0.8], [5, 0.3], [6, 0.85], [7, -0.85], [7, 0.45]];
+  const GH = 'https://github.com/KceniaB/signal-to-insight/blob/main/notebooks/';
+  const PROJECTS = [
+    { e: '🎵', n: 'From beat to pace', h: 'notebooks/pace_and_beats/session_builder.html' },
+    { e: '😴', n: 'Case study: sleep signals vs self-reports', h: 'case-studies/sleep_hrv.html' },
+    { e: '🎯', n: 'Shot chance: will it go in?', h: '#shot-chance' },
+    { e: '🤖', n: 'Machine learning, visually', h: 'learn/ml_basics.html' },
+    { e: '📊', n: 'Statistics, visually', h: 'learn/stats_basics.html' },
+    { e: '💓', n: 'Signals, visually', h: 'learn/signals.html' },
+    { e: '🧠', n: 'Memory Gym', h: 'learn/memory_gym.html' },
+    { e: '🏋️', n: 'Visualize your exercise', h: 'exercise_chat_parser.html' },
+    { e: '🗓️', n: 'Training planner', h: 'notebooks/running_training_planner.html' },
+    { e: '👟', n: 'Super-shoes & world records', h: GH + '06_running_shoes_performance.ipynb' },
+    { e: '📈', n: 'Team xG explorer', h: 'notebooks/09_xg_worldcup2022/team_xg_explorer.html' },
+    { e: '❤️', n: 'The heart during sleep', h: GH + '04_sleep_hr_analysis.ipynb' }
+  ];
+  const COLORS = ['var(--red)', 'var(--blue)', 'var(--gold)', 'var(--purple)', 'var(--orange)'];
+  const R = 7;
+  const centres = SPOTS.map(([i, f]) => ({ x: CX + f * hw(i), y0: top(i) + H, y: top(i) + H + 6 + R }));
+
+  // garland lights along each bar (kept clear of the baubles); they switch on bottom-up, like a wave
+  for (let i = 0; i < N; i++) {
+    const w = 2 * hw(i), n = Math.max(2, Math.round(w / 20));
+    for (let k = 0; k < n; k++) {
+      const x = CX - hw(i) + (k + 0.5) * (w / n), y = top(i) + H / 2 + (k % 2 ? 3 : -3);
+      if (centres.some(c => Math.hypot(c.x - x, c.y - y) < R + 4)) continue;
+      const b = el('circle', { class: 'xm-bulb', cx: x.toFixed(1), cy: y, r: 2.2 });
+      b.style.transitionDelay = ((N - 1 - i) * 0.09 + k * 0.02).toFixed(2) + 's';
+      b.style.animationDelay = (-Math.random() * 2.4).toFixed(2) + 's';
+    }
+  }
+
+  // star on top = light switch
+  const starPts = [];
+  for (let k = 0; k < 10; k++) {
+    const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 7 : 17;
+    starPts.push((CX + r * Math.cos(a)).toFixed(1) + ',' + (40 + r * Math.sin(a)).toFixed(1));
+  }
+  const star = el('g', { class: 'xm-star', role: 'button', tabindex: 0, 'aria-label': 'Star: switch the tree lights on or off' });
+  el('path', { d: 'M' + starPts.join('L') + 'Z' }, star);
+
+  // baubles = links
+  const baubles = SPOTS.map((s, j) => {
+    const p = PROJECTS[j], c = centres[j], internal = p.h.charAt(0) === '#';
+    const a = el('a', { class: 'xm-bauble', href: p.h, 'aria-label': p.n });
+    if (!internal) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
+    const g = el('g', { class: 'ball' }, a);
+    el('line', { x1: c.x, y1: c.y0, x2: c.x, y2: c.y0 + 4, stroke: 'var(--gold)', 'stroke-width': 1 }, g);
+    el('rect', { class: 'cap', x: c.x - 2.5, y: c.y0 + 3, width: 5, height: 3, rx: 1 }, g);
+    el('circle', { class: 'b', cx: c.x, cy: c.y, r: R, fill: COLORS[j % COLORS.length] }, g);
+    el('circle', { class: 'shine', cx: c.x - 2.4, cy: c.y - 2.4, r: 1.8 }, g);
+    a._p = p; a._internal = internal;
+    return a;
+  });
+
+  // pick a bauble → show which project it is, with a link
+  let current = null;
+  function select(a) {
+    if (current) current.classList.remove('on');
+    current = a;
+    a.classList.remove('on'); void a.getBBox(); a.classList.add('on');   // restart the swing
+    const p = a._p;
+    pick.innerHTML = '';
+    const name = document.createElement('span');
+    name.className = 'name'; name.textContent = p.e + ' ' + p.n;
+    const link = document.createElement('a');
+    link.href = p.h; link.textContent = 'open →';
+    if (!a._internal) { link.target = '_blank'; link.rel = 'noopener'; }
+    pick.append(name, link);
+  }
+  // mouse: hover shows it, click opens it. Touch: first tap shows it, second tap opens it.
+  let ptr = { type: '', t: 0 };
+  const recentTouch = () => ptr.type !== 'mouse' && ptr.type !== '' && performance.now() - ptr.t < 800;
+  baubles.forEach(a => {
+    a.addEventListener('pointerdown', e => { ptr = { type: e.pointerType, t: performance.now() }; });
+    a.addEventListener('mouseenter', () => { if (!recentTouch()) select(a); });
+    a.addEventListener('focus', () => { if (!recentTouch()) select(a); });
+    a.addEventListener('click', e => { if (recentTouch() && current !== a) { e.preventDefault(); select(a); } });
+  });
+  document.getElementById('xm-gift').addEventListener('click', () => {
+    let a;
+    do { a = baubles[Math.floor(Math.random() * baubles.length)]; } while (a === current && baubles.length > 1);
+    select(a);
+  });
+
+  // lights
+  let lit = false;
+  function setLights(on) {
+    lit = on;
+    card.classList.toggle('lit', on);
+    lightsBtn.setAttribute('aria-pressed', on);
+    lightsBtn.textContent = on ? '⭐ Lights off' : '⭐ Lights on';
+    star.setAttribute('aria-pressed', on);
+  }
+  lightsBtn.addEventListener('click', () => setLights(!lit));
+  star.addEventListener('click', () => setLights(!lit));
+  star.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLights(!lit); } });
+
+  // gentle snow inside the card (none with reduced motion); pauses off-screen
+  if (!reduce) {
+    const snow = document.getElementById('xm-snow');
+    for (let k = 0; k < 28; k++) {
+      const f = document.createElement('span'), s = 2 + Math.random() * 2.5;
+      f.className = 'xm-flake';
+      f.style.cssText = 'left:' + (Math.random() * 100).toFixed(1) + '%;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px;' +
+        'animation-duration:' + (7 + Math.random() * 7).toFixed(1) + 's;animation-delay:' + (-Math.random() * 14).toFixed(1) + 's;' +
+        '--drift:' + Math.round(Math.random() * 60 - 30) + 'px';
+      snow.appendChild(f);
+    }
+    const setFall = () => card.style.setProperty('--fall', (snow.offsetHeight + 20) + 'px');
+    setFall(); window.addEventListener('resize', setFall);
+  }
+
+  // switch the lights on (bottom-up wave) the first time the tree scrolls into view
+  if (reduce || !('IntersectionObserver' in window)) { setLights(true); return; }
+  let first = true;
+  new IntersectionObserver(es => {
+    const vis = es[0].isIntersecting;
+    card.querySelectorAll('.xm-flake').forEach(f => { f.style.animationPlayState = vis ? 'running' : 'paused'; });
+    if (vis && first) { first = false; setTimeout(() => setLights(true), 500); }
+  }, { threshold: 0.35 }).observe(card);
 })();
 </script>
 
