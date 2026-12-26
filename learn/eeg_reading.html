@@ -79,7 +79,7 @@
   <div class="label">// learn · interactive · sleep EEG</div>
   <h1>How to read an EEG, step by step</h1>
   <p>A sleep EEG looks like scribbles until you know what to ask. Here are six questions to ask, in order,
-     tried out on a real night of sleep from a healthy adult (CAP Sleep Database, record n16, on PhysioNet). This page builds on
+     tried out on a real night of sleep (CAP Sleep Database, record n16, on PhysioNet). This page builds on
      <a href="signals.html#eeg">Signals, visually</a> (brain waves and a whole night) and adds what it left out: electrode names, artifacts and REM sleep.</p>
   <div class="stepnav">
     <a href="#setup"><b>STEP 1</b>Check the setup</a>
@@ -140,21 +140,25 @@
     <div class="fb" id="ar-fb"></div>
     <div class="score" id="ar-score"></div>
     <div class="caption">Real: CAP n16, channel C4–A1, 10 s of light sleep. The real EEG was recorded at 100 samples per second; the simulated artifacts are drawn at
-      500 per second so that a 50 Hz hum can be seen. Their shapes follow the descriptions in the sources; their sizes are only illustrative.</div>
+      500 per second so that a 50 Hz hum can be seen. Their shapes follow the descriptions in the sources; their sizes are only illustrative.
+      <b>About the blink:</b> real blinks happen only with the eyes open, and they are much bigger at the forehead (Fp1, Fp2) than at C4. Here one is pasted onto a
+      sleep page at forehead size, only so you can learn its shape.</div>
   </div>
   <div class="cards4">
-    <div class="mini"><h4>👁️ Blink</h4>A large, smooth bump lasting a fraction of a second. The eye is electrically charged, front against back, so when the eye or the
-      eyelid moves, the electrodes near it see a big change. Biggest at the front of the head (Fp, F), and only when the eyes are open.</div>
-    <div class="mini"><h4>💪 Muscle</h4>Fast, spiky "fuzz" from chewing, clenching the jaw or frowning. Muscle activity is spread over a very wide range of frequencies,
-      from near 0 to over 200 Hz (Jiang et al., 2019), so it covers the brain's own rhythms (Arpaia et al., 2025).</div>
-    <div class="mini"><h4>🔌 Mains hum</h4>A perfectly regular wave at the frequency of the power lines: 50 Hz in Europe, 60 Hz in North America. It shows up as a thick,
-      even band and is removed with a notch filter (try it on the <a href="signals.html#clean">Signals page</a>).</div>
-    <div class="mini"><h4>⚡ Electrode pop</h4>A sudden jump at a single electrode, caused by a sudden change in its contact with the skin (Arpaia et al., 2025),
-      often followed by a slow return.</div>
+    <div class="mini"><h4>👁️ Blink</h4>A large, short, smooth bump, the same on both sides. The eye works like a small battery: the front (cornea) is positive and the
+      back (retina) negative. In a blink the eyes move up a little and the eyelid connects the charged cornea to the skin, so the forehead electrodes (Fp1, Fp2)
+      see a big change (Benbadis; Plöchl et al., 2012).</div>
+    <div class="mini"><h4>💪 Muscle</h4>Fast, spiky "fuzz" of very short spikes from the forehead and jaw muscles: clenching, chewing or frowning (Benbadis; Arpaia
+      et al., 2025). The most common artifact (Benbadis). It spreads over a wide range of frequencies, from near 0 to over 200 Hz (Jiang et al., 2019), so it
+      overlaps the brain's own rhythms.</div>
+    <div class="mini"><h4>🔌 Mains hum</h4>A wave at the exact frequency of the power lines: 50 Hz in Europe (Tomasini et al., 2016), 60 Hz in North America (Britton
+      et al., 2016). It gets in when an electrode has poor contact (Benbadis). On a 10-second page its 50 waves per second blur into a thick, even band. A notch
+      filter removes it (Tomasini et al., 2016; try it on the <a href="signals.html#clean">Signals page</a>).</div>
+    <div class="mini"><h4>⚡ Electrode pop</h4>An abrupt, sharp jump at a <b>single electrode</b> that doesn't change the background waves, caused by a sudden change
+      in that electrode's contact with the skin (Benbadis; Arpaia et al., 2025).</div>
   </div>
-  <p class="src">Sources: blinks give large, short-lived deflections (Arpaia et al., 2025) that are strongest over the front of the head (Sadiya et al., 2021);
-    eye signals come from the cornea–retina dipole and are many times larger than EEG (Jiang et al., 2019); mains noise is 50 or 60 Hz depending on the
-    country (Arpaia et al., 2025).</p>
+  <p class="src">More detail from the sources: blinks give large, short-lived deflections (Arpaia et al., 2025) that are strongest over the front of the head
+    (Sadiya et al., 2021; Benbadis); eye signals are many times larger than EEG (Jiang et al., 2019).</p>
 </section>
 
 <!-- 3 · count -->
@@ -228,7 +232,7 @@
   <h3>What REM looks like, and why this recording can't show it</h3>
   <p class="lead">In REM sleep the EEG is <strong>low and mixed</strong>, much like N1 (Lambert &amp; Peter-Derex, 2023) and close to waking (NINDS, 2025). What gives REM away is not the brain
     channel: it is the <strong>eyes</strong>, which make rapid side-to-side movements, and the <strong>chin</strong>, whose muscle tone drops to its lowest
-    (Lambert &amp; Peter-Derex, 2023). That is why the scoring rules require eye (EOG) and chin (EMG) channels next to the EEG.</p>
+    (Lambert &amp; Peter-Derex, 2023; Keenan &amp; Hirshkowitz, 2011). That is why the scoring rules require eye (EOG) and chin (EMG) channels next to the EEG.</p>
   <div class="widget">
     <div class="mono" style="font-size:.78rem;color:var(--muted);margin-bottom:8px">N1 vs REM, side by side <span class="sketch-tag">SKETCH · not a recording</span></div>
     <canvas id="c-rem"></canvas>
@@ -302,18 +306,24 @@
   <ul class="credits">
     <li>Britton JW, Frey LC, Hopp JL, et al. <i>Electroencephalography (EEG): An Introductory Text and Atlas of Normal and Abnormal Findings in Adults, Children,
       and Infants.</i> St. Louis EK, Frey LC, editors. Chicago: American Epilepsy Society; 2016. (10–20 electrode names; channels as differences between electrodes.)</li>
-    <li>StatPearls: <i>Normal EEG Waveforms</i> (updated 2025). StatPearls Publishing, Treasure Island (FL). (Alpha at the back of the head with eyes closed; spindles,
+    <li>StatPearls: <i>Normal EEG Waveforms</i> (last updated 3 August 2025). StatPearls Publishing, Treasure Island (FL). (Alpha at the back of the head with eyes closed; spindles,
       K-complexes and vertex sharp waves; frequency bands.)</li>
     <li>Lambert I, Peter-Derex L. Spotlight on sleep stage classification based on EEG. <i>Nat Sci Sleep</i> 2023;15:479–490. (30-s epochs; rules for W, N1, N2, N3, REM;
       EEG, EOG and chin EMG.)</li>
     <li>Keenan S, Hirshkowitz M. Monitoring and staging human sleep. In: Kryger MH, Roth T, Dement WC, eds. <i>Principles and Practice of Sleep Medicine</i>, 5th ed.
       Elsevier Saunders; 2011:1602–1609. (Stages 3 and 4 of the older rules combined into N3.)</li>
     <li>Coppieters 't Wallant D, Maquet P, Phillips C. Sleep spindles as an electrographic element: description and automatic detection methods.
-      <i>Neural Plast</i> 2016;2016:6783812.</li>
-    <li>Jiang X, Bian GB, Tian Z. Removal of artifacts from EEG signals: a review. <i>Sensors</i> 2019;19(5):987.</li>
+      <i>Neural Plast</i> 2016;2016:6783812. (Spindles: 11–16 Hz, at least 0.5 s, usually largest on central channels, as defined in the AASM manual.)</li>
+    <li>Jiang X, Bian GB, Tian Z. Removal of artifacts from EEG signals: a review. <i>Sensors</i> 2019;19(5):987. (Muscle activity from 0 to over 200 Hz.)</li>
+    <li>Plöchl M, Ossandón JP, König P. Combining EEG and eye tracking: identification, characterization, and correction of eye movement artifacts in
+      electroencephalographic data. <i>Front Hum Neurosci</i> 2012;6:278. (How blinks reach the electrodes.)</li>
+    <li>Benbadis SR. <i>EEG Artifacts</i>. Medscape (eMedicine), updated 2019. (The eye as a dipole; blinks at Fp1–Fp2; muscle, line and electrode-pop artifacts.)</li>
+    <li>Tomasini M, Benatti S, Milosevic B, Farella E, Benini L. Power line interference removal for high-quality continuous biosignal monitoring with low-power
+      wearable devices. <i>IEEE Sensors J</i> 2016;16(10):3887–3895. (50 Hz in Europe; notch filters.)</li>
     <li>Arpaia P, De Luca M, Di Marino L, et al. A systematic review of techniques for artifact detection and artifact category identification in electroencephalography
-      from wearable devices. <i>Sensors</i> 2025;25(18):5770.</li>
-    <li>Sadiya S, Alhanai T, Ghassemi MM. Artifact detection and correction in EEG data: a review. arXiv:2106.13081, 2021.</li>
+      from wearable devices. <i>Sensors</i> 2025;25(18):5770. (Blinks, muscles, mains noise and electrode pops.)</li>
+    <li>Sadiya S, Alhanai T, Ghassemi MM. Artifact detection and correction in EEG data: a review. IEEE/EMBS Conference on Neural Engineering (NER) 2021;
+      doi:10.1109/NER49283.2021.9441341 (arXiv:2106.13081). (Blinks strongest at the front of the head.)</li>
     <li>National Institute of Neurological Disorders and Stroke (NINDS). <i>Brain Basics: Understanding Sleep</i> (reviewed 2025).</li>
     <li>National Heart, Lung, and Blood Institute (NHLBI). <i>How Sleep Works: Sleep Phases and Stages</i> (updated 2022).</li>
   </ul>
@@ -508,10 +518,10 @@ register(pageDraw);
 // ═════ 2. spot what isn't brain (game) ═════
 const AR_KINDS = [{ k: 'blink', n: '👁️ Blink' }, { k: 'muscle', n: '💪 Muscle' }, { k: 'mains', n: '🔌 Mains hum' }, { k: 'pop', n: '⚡ Electrode pop' }, { k: 'none', n: '🧠 Only brain' }];
 const AR_WHY = {
-  blink: 'A big, smooth bump lasting a fraction of a second: the eye and eyelid changing the electrical field at the front of the head. In a real recording it is biggest at the front of the head (Fp, F).',
+  blink: 'A big, short, smooth bump: the eyelid connects the charged front of the eye to the skin. In a real recording it is much bigger at the forehead (Fp1, Fp2) and happens only with the eyes open.',
   muscle: 'Dense, fast fuzz riding on top of the brain waves: muscle activity, for example from the jaw. It covers a very wide range of frequencies.',
-  mains: 'A thick, perfectly even band from start to end: 50 Hz hum from the power lines. A notch filter at 50 Hz removes it.',
-  pop: 'A sudden jump and a slow return, at a single electrode: a change in the electrode contact, not the brain.',
+  mains: 'A thick, perfectly even band from start to end: 50 Hz hum from the power lines, usually from an electrode with poor contact. A notch filter at 50 Hz removes it.',
+  pop: 'An abrupt, sharp jump that leaves the background waves unchanged, at a single electrode: a change in the electrode contact, not the brain.',
   none: 'Nothing was added: this is the real recording, with its spindles and slow waves. Being sure that nothing is wrong is part of the job too.' };
 const AR_FS = 500, AR_T = 10, AR_BASE = (() => { const x = PAGES[1].x, n = AR_T * AR_FS, y = new Float64Array(n);
   for (let i = 0; i < n; i++) { const t = i / AR_FS * FS, j = Math.floor(t), f = t - j; y[i] = x[j] * (1 - f) + x[Math.min(x.length - 1, j + 1)] * f; } return y; })();
@@ -526,8 +536,8 @@ function arMake(kind) {
     const hf = filtfilt(w, [biq('hp', 25, AR_FS)], 100);
     for (let i = 0; i < n; i++) { const t = i / AR_FS; const e = t < t0 || t > t0 + d ? 0 : Math.sin(Math.PI * (t - t0) / d) ** 0.5; a[i] = 22 * e * hf[i]; } }
   if (kind === 'mains') { span = [0, AR_T]; const ph = arR() * 6.28; for (let i = 0; i < n; i++) a[i] = 14 * Math.sin(2 * Math.PI * 50 * i / AR_FS + ph); }
-  if (kind === 'pop') { const t0 = 2 + arR() * 6, s = arR() < 0.5 ? 1 : -1; span = [t0 - 0.05, t0 + 1.2];
-    for (let i = 0; i < n; i++) { const t = i / AR_FS - t0; if (t >= 0) a[i] = s * 120 * Math.exp(-t / 0.3); } }
+  if (kind === 'pop') { const t0 = 2 + arR() * 6, s = arR() < 0.5 ? 1 : -1; span = [t0 - 0.1, t0 + 0.5];
+    for (let i = 0; i < n; i++) { const t = i / AR_FS - t0; if (t >= 0) a[i] = s * 120 * Math.exp(-t / 0.08); } }
   return { kind, a, span, answered: null };
 }
 function arNew() { const k = AR_KINDS[Math.floor(arR() * AR_KINDS.length)].k; ar = arMake(ar && ar.kind === k ? AR_KINDS[(AR_KINDS.findIndex(o => o.k === k) + 1) % 5].k : k); $('ar-fb').innerHTML = ''; $('ar-fb').className = 'fb'; arButtons(); arDraw(); }
@@ -624,11 +634,11 @@ register(amDraw);
 // ═════ 4b. place: where is each feature biggest? ═════
 const FEATURES = [
   { n: 'Alpha', c: 'orange', at: ['O1', 'O2'], ch: 'P4–O2', d: 'The 8–12 Hz rhythm of relaxed waking. It is largest at the <b>back of the head</b> (occipital), strongest with the eyes closed, and fades when the eyes open (StatPearls).' },
-  { n: 'Spindles', c: 'purple', at: ['Fz', 'Cz', 'F3', 'F4', 'C3', 'C4'], ch: 'C4–A1', d: 'Short bursts of about 12–16 Hz, the sign of N2 sleep. They are most prominent over the <b>front and centre</b> of the head (StatPearls); the scoring rules look for them on central channels.' },
+  { n: 'Spindles', c: 'purple', at: ['Fz', 'Cz', 'F3', 'F4', 'C3', 'C4'], ch: 'C4–A1', d: 'Short bursts of about 12–16 Hz, the sign of N2 sleep. They are most prominent over the <b>front and centre</b> of the head (StatPearls), and usually largest on central channels in the scoring manual\'s definition (Coppieters \'t Wallant et al., 2016).' },
   { n: 'K-complexes', c: 'blue', at: ['Fz', 'F3', 'F4'], ch: 'C4–A1 (front would be better)', d: 'A sharp, large wave lasting more than half a second, a hallmark of N2. Most prominent at the <b>front</b> of the head (StatPearls).' },
   { n: 'Vertex waves', c: 'green', at: ['Cz'], ch: 'C4–A1', d: 'Short sharp waves (about 0.1 s) at the very <b>top</b> of the head (the vertex, Cz), seen in drowsiness and non-REM sleep (StatPearls).' },
   { n: 'Slow waves', c: 'pink', at: ['F4', 'A1'], ch: 'C4–A1 (rule: F4–M1)', d: 'The big 0.5–2 Hz waves of deep sleep. The rule measures them on a <b>frontal</b> channel against the mastoid on the other side (F4–M1) (Lambert &amp; Peter-Derex, 2023).' },
-  { n: 'Blinks', c: 'red', at: ['Fp1', 'Fp2'], ch: 'Fp2–F4', d: 'Not brain at all: the eyes. Blinks are strongest over the <b>front</b> of the head, closest to the eyes (Sadiya et al., 2021).' }];
+  { n: 'Blinks', c: 'red', at: ['Fp1', 'Fp2'], ch: 'Fp2–F4', d: 'Not brain at all: the eyes. Blinks are strongest over the <b>front</b> of the head, closest to the eyes (Benbadis; Sadiya et al., 2021).' }];
 let ftSel = 0;
 const head2 = makeHead('head2', n => { const k = FEATURES.findIndex(f => f.at.includes(n)); if (k >= 0) { ftSel = k; placeDraw(); } });
 function placeDraw() {
@@ -752,8 +762,8 @@ register(cyDraw);
 buildQuiz('ee-quiz', [
   { q: 'An electrode is called C3. Where is it?', options: ['Centre of the head, left side', 'Centre of the head, right side', 'Back of the head, midline'],
     answer: 'Centre of the head, left side', why: 'C = central; odd numbers are on the left, even on the right, z on the midline.' },
-  { q: 'A big, smooth bump lasting a fraction of a second, largest at Fp1 and Fp2, while the person is awake. What is it most likely?', options: ['A K-complex', 'A blink', 'Mains hum'],
-    answer: 'A blink', why: 'Blinks are large, short deflections that are strongest at the front of the head, closest to the eyes.' },
+  { q: 'A big, short, smooth bump, the same on both sides and largest at Fp1 and Fp2, while the person is awake. What is it most likely?', options: ['A K-complex', 'A blink', 'Mains hum'],
+    answer: 'A blink', why: 'Blinks are large, short deflections that are strongest at the front of the head (Fp1, Fp2), closest to the eyes.' },
   { q: 'You count about 10 waves per second at the back of the head, eyes closed. Which rhythm is it?', options: ['Delta', 'Alpha', 'Beta'],
     answer: 'Alpha', why: 'Alpha (about 8–12 Hz) is largest at the back of the head with the eyes closed and fades when the eyes open.' },
   { q: 'Slow waves of at least 75 µV fill 9 of the 30 seconds of a page. Which stage?', options: ['N1', 'N2', 'N3'],
