@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Read an EEG, Step by Step · Signal to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="learn.css">
+<script src="common.js"></script>
+<script src="data/signals_data.js"></script>
+<style>
+  .stepnav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 24px 0 8px; }
+  .stepnav a { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+  .stepnav a b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--blue); letter-spacing: 0.1em; margin-bottom: 2px; }
+  .stepnav a:hover { border-color: var(--blue); text-decoration: none; color: var(--text); }
+  @media (max-width: 820px) { .stepnav { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 480px) { .stepnav { grid-template-columns: repeat(2, 1fr); } }
+  .controls .group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .sim { color: var(--orange); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+  .src { font-size: 0.8rem; color: var(--muted); max-width: 800px; }
+  .credits li { margin: 8px 0; color: var(--muted); font-size: 0.9rem; }
+  .note { border: 1px dashed var(--border2); border-radius: 10px; padding: 10px 14px; color: var(--muted); font-size: 0.9rem; margin: 16px 0; max-width: 800px; }
+  /* head map */
+  .headwrap { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 720px) { .headwrap { grid-template-columns: 1fr; } .headwrap svg { max-width: 320px; margin: 0 auto; } }
+  .headwrap svg { width: 100%; height: auto; display: block; background: var(--bg); border-radius: 10px; }
+  .head-outline { fill: none; stroke: var(--border2); stroke-width: 0.018; }
+  .el circle { fill: var(--surface2); stroke: var(--border2); stroke-width: 0.012; cursor: pointer; transition: fill .15s; }
+  .el text { fill: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 0.068px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  .el:hover circle { stroke: var(--blue); }
+  .el.on circle { fill: var(--blue); stroke: var(--blue); }
+  .el.on text { fill: var(--bg); font-weight: 600; }
+  .el.used circle { stroke: var(--blue); stroke-width: 0.02; }
+  .pairline { stroke: var(--blue); stroke-width: 0.03; stroke-linecap: round; }
+  .side { fill: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.08px; text-anchor: middle; }
+  .panel { background: var(--bg); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; color: var(--muted); min-height: 120px; }
+  .panel b { color: var(--text); }
+  .panel .big { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; color: var(--text); margin-bottom: 6px; display: block; }
+  .panel p + p { margin-top: 8px; }
+  /* game + checklist */
+  .fb { margin-top: 10px; font-size: 0.92rem; color: var(--muted); min-height: 1.3em; }
+  .fb.ok b:first-child { color: var(--green); } .fb.no b:first-child { color: var(--red); }
+  .score { font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: 0.8rem; }
+  .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+  @media (max-width: 820px) { .cards4 { grid-template-columns: 1fr 1fr; } }
+  .mini { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 0.86rem; color: var(--muted); }
+  .mini h4 { color: var(--text); font-size: 0.95rem; margin-bottom: 4px; }
+  .stepper { display: inline-flex; align-items: center; gap: 6px; }
+  .stepper b { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; min-width: 2ch; text-align: center; color: var(--text); }
+  .checklist { display: grid; gap: 8px; margin-top: 12px; }
+  .qrow { background: var(--bg); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 12px; }
+  .qrow .qq { color: var(--text); font-weight: 600; margin-bottom: 6px; }
+  .qrow .hint { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+  .qrow.done { opacity: 0.75; }
+  .verdict { margin-top: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--blue); color: var(--muted); }
+  .verdict .st { font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; color: var(--blue); font-weight: 600; margin-right: 8px; }
+  .sketch-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--orange); border: 1px solid var(--orange); border-radius: 10px; padding: 1px 8px; margin-left: 6px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">← Signal to Insight</a>
+  <nav>
+    <a href="ml_basics.html">Machine Learning</a>
+    <a href="stats_basics.html">Statistics</a>
+    <a href="signals.html">Signals</a>
+    <a class="active" href="eeg_reading.html">Reading an EEG</a>
+    <a href="memory_gym.html">Memory Gym</a>
+  </nav>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme(this)">🌙</button>
+</div>
+
+<main>
+<div class="hero">
+  <div class="label">// learn · interactive · sleep EEG</div>
+  <h1>How to read an EEG, step by step</h1>
+  <p>A sleep EEG looks like scribbles until you know what to ask. Here are six questions to ask, in order,
+     tried out on a real night of sleep from a healthy adult (CAP Sleep Database, record n16, on PhysioNet). This page builds on
+     <a href="signals.html#eeg">Signals, visually</a> (brain waves and a whole night) and adds what it left out: electrode names, artifacts and REM sleep.</p>
+  <div class="stepnav">
+    <a href="#setup"><b>STEP 1</b>Check the setup</a>
+    <a href="#artifacts"><b>STEP 2</b>Spot what isn't brain</a>
+    <a href="#count"><b>STEP 3</b>Count the waves</a>
+    <a href="#height"><b>STEP 4</b>Height and place</a>
+    <a href="#stage"><b>STEP 5</b>Name the stage</a>
+    <a href="#night"><b>STEP 6</b>Zoom out</a>
+  </div>
+  <div class="toc"><a href="#cheat">Cheat sheet</a><a href="#quiz">Quiz</a><a href="#credits">Data &amp; credits</a></div>
+  <div class="note">📌 <b>About the data.</b> The traces are real: three 30-second pages and a summary of the whole night, the same excerpts used on the
+    Signals page. This copy of the recording has EEG only. It has no eye (EOG) or chin-muscle (EMG) channels and no expert scoring, so the
+    stage labels are my reading of the signal. Where that matters, for REM sleep, the page says so. The artifacts in step 2 are simulated and labelled.</div>
+</div>
+
+<!-- 1 · setup -->
+<section class="lesson" id="setup">
+  <div class="label">step 1 — check the setup</div>
+  <h2>Where are the electrodes, and what is one line?</h2>
+  <p class="lead">Before looking at any wave, read the labels. In the standard <strong>10–20 system</strong>, each electrode name is a letter for the area of the
+    head and a number or a "z" for the side: <strong>odd numbers on the left, even numbers on the right, z on the midline</strong> (Britton et al., 2016).
+    Each line of an EEG is not one electrode: it is the <strong>voltage difference between two electrodes</strong>, in microvolts (µV).</p>
+  <div class="widget">
+    <div class="headwrap">
+      <svg id="head1" viewBox="-1.3 -1.22 2.6 2.48" role="img" aria-label="Map of EEG electrode positions seen from above, nose at the top"></svg>
+      <div>
+        <div class="controls"><span class="mono" style="font-size:.75rem;color:var(--muted)">Channels in this recording:</span><div class="group" id="ch-btns"></div></div>
+        <div class="panel" id="head1-panel"></div>
+        <div class="caption">Tap any electrode to decode its name. Tap a second one to make your own channel. Seen from above, nose at the top.</div>
+      </div>
+    </div>
+  </div>
+  <h3>One page = 30 seconds</h3>
+  <p class="lead">Sleep is read one page at a time, and each page (an <strong>epoch</strong>) is 30 seconds long (Lambert &amp; Peter-Derex, 2023).
+    The second thing to read is the <strong>scale</strong>: the same signal looks calm or dramatic depending on how many µV fit on the screen.</p>
+  <div class="widget">
+    <div class="controls"><div class="group" id="pg-btns"></div>
+      <label>Screen shows ± <input type="range" id="pg-scale" min="25" max="200" step="25" value="100"> <b id="pg-scalev"></b></label></div>
+    <canvas id="c-page"></canvas>
+    <div class="readout" id="pg-read"></div>
+    <div class="caption">Thin lines mark every second. The bar on the right is always 50 µV tall, so you can compare sizes at any scale.</div>
+  </div>
+  <div class="callout">Set the screen to ±25 µV on the deep-sleep page: the waves run off the screen and everything looks huge. Set ±200 µV on the awake page:
+    it looks flat. <strong>Read the scale bar before the waves.</strong></div>
+</section>
+
+<!-- 2 · artifacts -->
+<section class="lesson" id="artifacts">
+  <div class="label">step 2 — spot what isn't brain</div>
+  <h2>Brain or not?</h2>
+  <p class="lead">An electrode picks up any electrical signal near it, not only the brain. The eyes, the muscles of the face and jaw, the power lines in the
+    walls and a loose electrode all leave marks that can look like brain waves. Find them before you read anything else.
+    Below is a real 10-second piece of sleep EEG with one simulated artifact added, or none. Which is it?</p>
+  <div class="widget">
+    <div class="controls"><button class="btn primary" id="ar-new">New page</button><span class="sim">← real EEG + one simulated artifact (or none)</span></div>
+    <canvas id="c-art"></canvas>
+    <div class="controls" style="margin-top:12px"><div class="group" id="ar-opts"></div></div>
+    <div class="fb" id="ar-fb"></div>
+    <div class="score" id="ar-score"></div>
+    <div class="caption">Real: CAP n16, channel C4–A1, 10 s of light sleep. The real EEG was recorded at 100 samples per second; the simulated artifacts are drawn at
+      500 per second so that a 50 Hz hum can be seen. Their shapes follow the descriptions in the sources; their sizes are only illustrative.</div>
+  </div>
+  <div class="cards4">
+    <div class="mini"><h4>👁️ Blink</h4>A large, smooth bump lasting a fraction of a second. The eye is electrically charged, front against back, so when the eye or the
+      eyelid moves, the electrodes near it see a big change. Biggest at the front of the head (Fp, F), and only when the eyes are open.</div>
+    <div class="mini"><h4>💪 Muscle</h4>Fast, spiky "fuzz" from chewing, clenching the jaw or frowning. Muscle activity is spread over a very wide range of frequencies,
+      from near 0 to over 200 Hz (Jiang et al., 2019), so it covers the brain's own rhythms (Arpaia et al., 2025).</div>
+    <div class="mini"><h4>🔌 Mains hum</h4>A perfectly regular wave at the frequency of the power lines: 50 Hz in Europe, 60 Hz in North America. It shows up as a thick,
+      even band and is removed with a notch filter (try it on the <a href="signals.html#clean">Signals page</a>).</div>
+    <div class="mini"><h4>⚡ Electrode pop</h4>A sudden jump at a single electrode, caused by a sudden change in its contact with the skin (Arpaia et al., 2025),
+      often followed by a slow return.</div>
+  </div>
+  <p class="src">Sources: blinks give large, short-lived deflections (Arpaia et al., 2025) that are strongest over the front of the head (Sadiya et al., 2021);
+    eye signals come from the cornea–retina dipole and are many times larger than EEG (Jiang et al., 2019); mains noise is 50 or 60 Hz depending on the
+    country (Arpaia et al., 2025).</p>
+</section>
+
+<!-- 3 · count -->
+<section class="lesson" id="count">
+  <div class="label">step 3 — count the waves per second</div>
+  <h2>How fast is it?</h2>
+  <p class="lead">EEG rhythms are named by speed: how many waves fit in one second (hertz, Hz). You don't need a computer for this.
+    Pick a page, move the one-second window, count the peaks you see in it, then check your count.</p>
+  <div class="widget">
+    <div class="controls"><div class="group" id="cn-btns"></div>
+      <label>Second <input type="range" id="cn-sec" min="0" max="29" step="1" value="6"> <b id="cn-secv"></b></label></div>
+    <canvas id="c-cnt1"></canvas>
+    <canvas id="c-cnt2" style="margin-top:8px"></canvas>
+    <div class="controls" style="margin-top:12px">
+      <span class="mono" style="font-size:.78rem;color:var(--muted)">Peaks I count in this second:</span>
+      <span class="stepper"><button class="btn" id="cn-minus">−</button><b id="cn-n">5</b><button class="btn" id="cn-plus">+</button></span>
+      <button class="btn primary" id="cn-check">Check</button>
+    </div>
+    <canvas id="c-band" style="margin-top:4px"></canvas>
+    <div class="readout" id="cn-read"></div>
+    <div class="caption">The computer looks at the 2 seconds around your window and finds the strongest rhythm in its spectrum, tilted so that slow drift doesn't
+      always win. The dots mark that rhythm's peaks. The whole-page answer comes from the spectrum of all 30 seconds.</div>
+  </div>
+  <div class="callout">Count by eye on the awake page: around 10 peaks per second, which is <strong>alpha</strong>. On the deep-sleep page you will see only one or two big waves
+    per second, which is <strong>delta</strong>. One second is short, so single seconds disagree a little with the whole page. That's normal: scorers look at the whole page.</div>
+  <p class="src">Bands used here, the same as on the Signals page: delta 0.5–4, theta 4–8, alpha 8–12, sigma 12–16, beta 16–30 Hz. Sources draw the borders slightly
+    differently: StatPearls gives theta 4–7 and beta 13–30 Hz, and the sleep-scoring rules use 8–13 Hz for alpha (Lambert &amp; Peter-Derex, 2023).</p>
+</section>
+
+<!-- 4 · height and place -->
+<section class="lesson" id="height">
+  <div class="label">step 4 — look at height and place</div>
+  <h2>How big, and where?</h2>
+  <p class="lead">Speed alone is not enough. The rule for deep sleep (N3) also needs <strong>height</strong>: slow waves of 0.5–2 Hz that are at least
+    <strong>75 µV</strong> from trough to peak, filling more than 20% of the page (Lambert &amp; Peter-Derex, 2023). Tap a wave to measure it.</p>
+  <div class="widget">
+    <div class="controls"><div class="group" id="am-btns"></div></div>
+    <canvas id="c-amp" style="cursor:crosshair"></canvas>
+    <div class="legend"><span><i style="background:var(--muted)"></i>raw EEG</span><span><i style="background:var(--purple)"></i>slow part (0.3–4 Hz)</span>
+      <span><i style="background:var(--green)"></i>wave meets the slow-wave rule</span><span><i style="background:var(--yellow)"></i>the wave you tapped</span></div>
+    <div class="readout" id="am-tap"></div>
+    <div class="readout" id="am-read"></div>
+    <div class="caption">Channel C4–A1. The official rule measures slow waves on a frontal channel (F4 against the opposite mastoid), which this copy doesn't have,
+      so this is an approximation. Each wave runs from one upward zero crossing of the slow part to the next.</div>
+  </div>
+  <h3>Place: where on the head is each feature biggest?</h3>
+  <p class="lead">Each sleep feature has a favourite spot. That is why the scoring rules ask for channels at the front, centre and back of the head.</p>
+  <div class="widget">
+    <div class="headwrap">
+      <svg id="head2" viewBox="-1.3 -1.22 2.6 2.48" role="img" aria-label="Map of where each EEG feature is largest"></svg>
+      <div>
+        <div class="controls"><div class="group" id="ft-btns"></div></div>
+        <div class="panel" id="head2-panel"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · stage -->
+<section class="lesson" id="stage">
+  <div class="label">step 5 — name the sleep stage</div>
+  <h2>Awake, N1, N2, N3 or REM?</h2>
+  <p class="lead">Now put it together. Pick a page and answer the questions in order, like a scorer does. This is a simplified version of the
+    scoring rules (Lambert &amp; Peter-Derex, 2023); the page shows what its own measurements say after each answer.</p>
+  <div class="widget">
+    <div class="controls"><div class="group" id="st-btns"></div></div>
+    <canvas id="c-stage"></canvas>
+    <div class="checklist" id="st-list"></div>
+  </div>
+  <p class="src">Older rules (Rechtschaffen &amp; Kales, 1968) split deep sleep into stages 3 and 4; today's rules combine them into N3 (Keenan &amp; Hirshkowitz, 2011).</p>
+  <h3>What REM looks like, and why this recording can't show it</h3>
+  <p class="lead">In REM sleep the EEG is <strong>low and mixed</strong>, much like N1 (Lambert &amp; Peter-Derex, 2023) and close to waking (NINDS, 2025). What gives REM away is not the brain
+    channel: it is the <strong>eyes</strong>, which make rapid side-to-side movements, and the <strong>chin</strong>, whose muscle tone drops to its lowest
+    (Lambert &amp; Peter-Derex, 2023). That is why the scoring rules require eye (EOG) and chin (EMG) channels next to the EEG.</p>
+  <div class="widget">
+    <div class="mono" style="font-size:.78rem;color:var(--muted);margin-bottom:8px">N1 vs REM, side by side <span class="sketch-tag">SKETCH · not a recording</span></div>
+    <canvas id="c-rem"></canvas>
+    <div class="caption">A drawing to show the pattern, not data. Real REM: rapid eye movements, very low chin tone, low mixed-frequency EEG without spindles
+      or K-complexes, for more than half of the page (Lambert &amp; Peter-Derex, 2023). In REM the arm and leg muscles are temporarily paralysed (NINDS, 2025).</div>
+  </div>
+  <div class="callout orange">This copy of n16 has EEG only, so <strong>REM and N1 can't be told apart here</strong>. Any analysis that stages sleep from EEG alone
+    has to guess at exactly this point.</div>
+</section>
+
+<!-- 6 · night -->
+<section class="lesson" id="night">
+  <div class="label">step 6 — zoom out to the whole night</div>
+  <h2>The rhythm of the night</h2>
+  <p class="lead">One page tells you the stage; all 1,026 pages tell you the story. Sleep runs in cycles of non-REM and REM sleep that repeat every
+    <strong>80 to 100 minutes</strong>, usually <strong>four to six times</strong> a night, with more deep sleep early and more REM later (NHLBI, 2022).
+    Below, the blue line is how much of the EEG is slow (delta) in each page. Tap the top of each hill of deep sleep.</p>
+  <div class="widget">
+    <div class="controls"><button class="btn" id="cy-auto">Show my picks</button><button class="btn" id="cy-clear">Clear</button></div>
+    <canvas id="c-cyc" style="cursor:pointer"></canvas>
+    <div class="legend"><span><i style="background:var(--blue)"></i>delta share (smoothed over ~5 min)</span><span><i style="background:var(--purple)"></i>page meets the slow-wave rule (75 µV)</span>
+      <span><i style="background:var(--yellow)"></i>your hilltops</span></div>
+    <div class="readout" id="cy-read"></div>
+    <div class="caption">Channel C4–A1, all 8.5 hours. The first quarter of an hour, before sleep starts, is skipped when looking for hills.</div>
+  </div>
+  <div class="callout">The hills come back roughly every hour and a half, and the deepest ones are early: on this channel, all the pages that meet the slow-wave
+    rule are in the first half. The valleys can be light sleep, REM or brief waking: with EEG alone you can't say which. Splitting them needs the spindles (N2), the eyes and the chin (REM).
+    For the full picture of this night as a spectrogram, see <a href="signals.html#night">A night of sleep</a> on the Signals page.</div>
+</section>
+
+<!-- cheat sheet -->
+<section class="lesson" id="cheat">
+  <div class="label">summary</div>
+  <h2>Cheat sheet: six questions for any EEG page</h2>
+  <div class="table-wrap">
+  <table class="cheat">
+    <tr><th>Step</th><th>Ask</th><th>Look for</th><th>Watch out for</th></tr>
+    <tr><td>1 · Setup</td><td>Which two electrodes? What scale? How long is the page?</td><td>odd = left, even = right, z = midline; µV; 30 s</td><td>a different scale makes the same waves look big or small</td></tr>
+    <tr><td>2 · Not brain</td><td>Is it the eyes, muscles, mains or a loose electrode?</td><td>big smooth bumps at the front; fast fuzz; an even 50 Hz band; a jump at one electrode</td><td>blinks and muscle can look like slow waves or fast rhythms</td></tr>
+    <tr><td>3 · Speed</td><td>How many waves per second?</td><td>delta &lt; 4, theta 4–8, alpha 8–12, spindles 12–16 Hz</td><td>one second is short; judge the whole page</td></tr>
+    <tr><td>4 · Height &amp; place</td><td>How big, and where on the head?</td><td>slow waves ≥ 75 µV; alpha at the back; spindles centre; K-complexes front</td><td>the rule assumes a specific channel</td></tr>
+    <tr><td>5 · Stage</td><td>W, N1, N2, N3 or REM?</td><td>alpha → W; spindles or K-complexes → N2; slow waves &gt; 20% → N3</td><td>REM needs the eyes and the chin, not just EEG</td></tr>
+    <tr><td>6 · Night</td><td>What is the pattern over the night?</td><td>cycles of 80–100 min; deep sleep early, REM later</td><td>EEG alone can't split the valleys into light sleep, REM and waking</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- quiz -->
+<section class="lesson quiz" id="quiz">
+  <div class="label">check yourself</div>
+  <h2>Quick quiz</h2>
+  <div id="ee-quiz"></div>
+</section>
+
+<!-- credits -->
+<section class="lesson" id="credits">
+  <div class="label">data &amp; credits</div>
+  <h2>Data &amp; credits</h2>
+  <p class="lead">The EEG traces are real and come from <a href="https://physionet.org" target="_blank" rel="noopener">PhysioNet</a>, shared under the Open Data
+    Commons Attribution License v1.0: the short excerpts that come as sample records with the WFDB Python package (MIT Laboratory for Computational Physiology),
+    the same ones used on the Signals page. Simulated: the artifacts in step 2 and the N1 vs REM sketch in step 5, both labelled.</p>
+  <ul class="credits">
+    <li><b>EEG, all steps:</b> CAP Sleep Database, record n16 (control with no pathology; 5 EEG channels at 100 Hz in this copy). Terzano MG, Parrino L,
+      et al. Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep. <i>Sleep Med</i> 2001;2(6):537–553.
+      <a href="https://physionet.org/content/capslpdb/" target="_blank" rel="noopener">PhysioNet</a></li>
+    <li><b>PhysioNet:</b> Pollard T, Moody BE, Lehman L, et al. PhysioNet as a global platform for biomedical research. <i>Nature Health</i> 2026.
+      And: Goldberger AL, Amaral LAN, Glass L, et al. PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex
+      physiologic signals. <i>Circulation</i> 2000;101(23):e215–e220.</li>
+  </ul>
+  <h3>Methods and definitions</h3>
+  <ul class="credits">
+    <li>Britton JW, Frey LC, Hopp JL, et al. <i>Electroencephalography (EEG): An Introductory Text and Atlas of Normal and Abnormal Findings in Adults, Children,
+      and Infants.</i> St. Louis EK, Frey LC, editors. Chicago: American Epilepsy Society; 2016. (10–20 electrode names; channels as differences between electrodes.)</li>
+    <li>StatPearls: <i>Normal EEG Waveforms</i> (updated 2025). StatPearls Publishing, Treasure Island (FL). (Alpha at the back of the head with eyes closed; spindles,
+      K-complexes and vertex sharp waves; frequency bands.)</li>
+    <li>Lambert I, Peter-Derex L. Spotlight on sleep stage classification based on EEG. <i>Nat Sci Sleep</i> 2023;15:479–490. (30-s epochs; rules for W, N1, N2, N3, REM;
+      EEG, EOG and chin EMG.)</li>
+    <li>Keenan S, Hirshkowitz M. Monitoring and staging human sleep. In: Kryger MH, Roth T, Dement WC, eds. <i>Principles and Practice of Sleep Medicine</i>, 5th ed.
+      Elsevier Saunders; 2011:1602–1609. (Stages 3 and 4 of the older rules combined into N3.)</li>
+    <li>Coppieters 't Wallant D, Maquet P, Phillips C. Sleep spindles as an electrographic element: description and automatic detection methods.
+      <i>Neural Plast</i> 2016;2016:6783812.</li>
+    <li>Jiang X, Bian GB, Tian Z. Removal of artifacts from EEG signals: a review. <i>Sensors</i> 2019;19(5):987.</li>
+    <li>Arpaia P, De Luca M, Di Marino L, et al. A systematic review of techniques for artifact detection and artifact category identification in electroencephalography
+      from wearable devices. <i>Sensors</i> 2025;25(18):5770.</li>
+    <li>Sadiya S, Alhanai T, Ghassemi MM. Artifact detection and correction in EEG data: a review. arXiv:2106.13081, 2021.</li>
+    <li>National Institute of Neurological Disorders and Stroke (NINDS). <i>Brain Basics: Understanding Sleep</i> (reviewed 2025).</li>
+    <li>National Heart, Lung, and Blood Institute (NHLBI). <i>How Sleep Works: Sleep Phases and Stages</i> (updated 2022).</li>
+  </ul>
+</section>
+</main>
+
+<footer>Part of <a href="../index.html">Signal to Insight</a> · Kcenia Bougrova · Real EEG from PhysioNet (CAP Sleep Database, ODC-By 1.0); the artifacts and the REM sketch are simulated.
+  · See also: <a href="signals.html">Signals, visually →</a><br><span style="font-size:.8rem">Made with the help of Claude · Dec 2026</span></footer>
+
+<script>
+// ═════ DSP helpers (same as the Signals page; all computed live in the browser) ═════
+function biq(type, fc, fs, Q = Math.SQRT1_2) {
+  fc = Math.min(fc, 0.45 * fs);
+  const w = 2 * Math.PI * fc / fs, c = Math.cos(w), s = Math.sin(w), al = s / (2 * Q), a0 = 1 + al;
+  const b = type === 'lp' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : type === 'hp' ? [(1 + c) / 2, -(1 + c), (1 + c) / 2] : [1, -2 * c, 1];
+  return { b0: b[0] / a0, b1: b[1] / a0, b2: b[2] / a0, a1: -2 * c / a0, a2: (1 - al) / a0 };
+}
+function runBiq(x, f) {
+  const y = new Float64Array(x.length); let x1 = x[0], x2 = x[0], y1 = 0, y2 = 0;
+  if (f.b0 + f.b1 + f.b2 !== 0) { const g = (f.b0 + f.b1 + f.b2) / (1 + f.a1 + f.a2); y1 = y2 = g * x[0]; }
+  for (let i = 0; i < x.length; i++) { const v = x[i], o = f.b0 * v + f.b1 * x1 + f.b2 * x2 - f.a1 * y1 - f.a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = o; y[i] = o; }
+  return y;
+}
+function filtfilt(x, filters, pad) {
+  const n = x.length; pad = Math.min(pad, n - 2);
+  const z = new Float64Array(n + 2 * pad);
+  for (let i = 0; i < pad; i++) { z[i] = 2 * x[0] - x[pad - i]; z[n + pad + i] = 2 * x[n - 1] - x[n - 2 - i]; }
+  for (let i = 0; i < n; i++) z[pad + i] = x[i];
+  let y = z; for (const f of filters) y = runBiq(y, f); y.reverse(); for (const f of filters) y = runBiq(y, f); y.reverse();
+  return y.slice(pad, pad + n);
+}
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), half = len / 2;
+    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+      for (let j = 0; j < half; j++) {
+        const a = i + j, b = a + half, vr = re[b] * cr - im[b] * ci, vi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - vr; im[b] = im[a] - vi; re[a] += vr; im[a] += vi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      } }
+  }
+}
+function welch(x, fs, seg = 400, nfft = 512) {
+  const step = seg / 2, P = new Float64Array(nfft / 2 + 1); let k = 0;
+  const win = Array.from({ length: seg }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (seg - 1)));
+  for (let s = 0; s + seg <= x.length; s += step) {
+    const re = new Float64Array(nfft), im = new Float64Array(nfft); let m = 0;
+    for (let i = 0; i < seg; i++) m += x[s + i]; m /= seg;
+    for (let i = 0; i < seg; i++) re[i] = (x[s + i] - m) * win[i];
+    fft(re, im); for (let f = 0; f <= nfft / 2; f++) P[f] += re[f] * re[f] + im[f] * im[f]; k++;
+  }
+  for (let f = 0; f < P.length; f++) P[f] /= k;
+  return { P, df: fs / nfft };
+}
+function bandShare(S, lo, hi, tlo = 0.5, thi = 30) { let s = 0, t = 0; for (let f = 0; f < S.P.length; f++) { const hz = f * S.df;
+  if (hz >= tlo && hz < thi) { t += S.P[f]; if (hz >= lo && hz < hi) s += S.P[f]; } } return s / t; }
+function trace(ctx, P, y, fs, t0, i0, i1, color, lw = 1.2, offset = 0) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+  for (let i = i0; i < i1; i++) { const px = P.X(t0 + i / fs), py = P.Y(y[i] + offset); i === i0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+  ctx.stroke(); ctx.restore();
+}
+function clipTo(ctx, P, fn) { ctx.save(); ctx.beginPath(); ctx.rect(P.pad.l, P.pad.t, P.w - P.pad.l - P.pad.r, P.h - P.pad.t - P.pad.b); ctx.clip(); fn(); ctx.restore(); }
+function secGrid(ctx, P, t0, t1) { ctx.save(); ctx.strokeStyle = alpha(C('border2'), 0.35); ctx.lineWidth = 1;
+  for (let s = Math.ceil(t0); s <= t1; s++) { ctx.beginPath(); ctx.moveTo(P.X(s), P.pad.t); ctx.lineTo(P.X(s), P.h - P.pad.b); ctx.stroke(); } ctx.restore(); }
+const PADS = { l: 52, r: 46, t: 10, b: 34 }; // the right margin holds the scale bar
+function scaleBar(ctx, P, uV = 50) { const x = P.w - P.pad.r + 14, y0 = P.Y(-uV / 2), y1 = P.Y(uV / 2);
+  ctx.save(); ctx.strokeStyle = C('yellow'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); ctx.restore();
+  text(ctx, uV + ' µV', x + 4, y1 - 5, C('yellow'), 'center', 10, true); }
+const fmt = (v, d = 0) => Number.isFinite(v) ? v.toFixed(d) : '–';
+const $ = id => document.getElementById(id);
+const narrow = () => window.innerWidth < 640;
+const smooth = (a, k = 5) => a.map((_, i) => { let s = 0, n = 0; for (let q = i - k; q <= i + k; q++) if (q >= 0 && q < a.length) { s += a[q]; n++; } return s / n; });
+function rhythm(x, centre) { // strongest rhythm (Hz) in the 2 s around `centre`, spectrum weighted by frequency
+  const L = 2 * FS, a = Math.max(0, Math.min(x.length - L, Math.round(centre - L / 2))), nfft = 2048, re = new Float64Array(nfft), im = new Float64Array(nfft);
+  let m = 0; for (let i = 0; i < L; i++) m += x[a + i]; m /= L;
+  for (let i = 0; i < L; i++) re[i] = (x[a + i] - m) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (L - 1)));
+  fft(re, im); let best = 0, bf = 0;
+  for (let k = 1; k < nfft / 2; k++) { const f = k * FS / nfft; if (f < 0.5 || f > 30) continue; const pw = (re[k] ** 2 + im[k] ** 2) * f; if (pw > best) { best = pw; bf = f; } }
+  return bf;
+}
+const BANDS = [{ k: 'delta', lo: 0.5, hi: 4, c: 'blue' }, { k: 'theta', lo: 4, hi: 8, c: 'green' }, { k: 'alpha', lo: 8, hi: 12, c: 'orange' },
+  { k: 'sigma', lo: 12, hi: 16, c: 'purple' }, { k: 'beta', lo: 16, hi: 30, c: 'pink' }];
+const bandOf = f => f < 0.5 ? 'slower than delta' : f >= 30 ? 'faster than beta' : BANDS.find(b => f >= b.lo && f < b.hi).k;
+
+// ═════ the data: three real pages + the whole-night summary (CAP n16) ═════
+const FS = SIG.eeg.fs;
+const META = [{ key: 'awake', short: '😌 Awake', read: 'W' }, { key: 'light', short: '😴 Light sleep', read: 'N2' }, { key: 'deep', short: '🌊 Deep sleep', read: 'N3' }];
+const PAGES = SIG.eeg.epochs.map((e, k) => ({ ...META[k], ch: e.ch.replace('-', '–'), min: e.min, ep: e.i, x: Float64Array.from(e.uV) }));
+PAGES.forEach(p => { const m = mean(Array.from(p.x)); p.x = p.x.map(v => v - m); p.S = welch(p.x, FS);
+  p.low = filtfilt(p.x, [biq('hp', 0.3, FS), biq('lp', 4, FS)], FS * 3);
+  p.waves = slowWaves(p.low); p.swSec = p.waves.filter(w => w.slow).reduce((s, w) => s + w.dur, 0);
+  p.spindles = spindles(p.x); });
+const clockOf = min => { const [hh, mm] = SIG.night.start.split(':').map(Number), t = hh * 60 + mm + Math.round(min); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+function slowWaves(z) { // one wave = from one upward zero crossing to the next
+  const zc = []; for (let i = 1; i < z.length; i++) if (z[i - 1] < 0 && z[i] >= 0) zc.push(i);
+  const out = [];
+  for (let k = 1; k < zc.length; k++) { const a = zc[k - 1], b = zc[k]; let lo = Infinity, hi = -Infinity, ilo = a, ihi = a;
+    for (let i = a; i < b; i++) { if (z[i] < lo) { lo = z[i]; ilo = i; } if (z[i] > hi) { hi = z[i]; ihi = i; } }
+    const dur = (b - a) / FS, f = 1 / dur, p2p = hi - lo;
+    out.push({ a, b, dur, f, p2p, ilo, ihi, slow: f >= 0.5 && f <= 2 && p2p >= 75 }); }
+  return out;
+}
+function spindles(x) { // bursts of 11–16 Hz lasting ≥ 0.5 s (envelope > 2 × its median)
+  const s = filtfilt(x, [biq('hp', 11, FS), biq('lp', 16, FS)], FS * 2), n = s.length, w = Math.round(0.3 * FS), env = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let q = 0, c = 0; for (let j = Math.max(0, i - w / 2); j < Math.min(n, i + w / 2); j++) { q += s[j] * s[j]; c++; } env[i] = Math.sqrt(2 * q / c); }
+  const thr = 2 * median(Array.from(env)), out = []; let st = -1;
+  for (let i = 0; i <= n; i++) { const on = i < n && env[i] > thr; if (on && st < 0) st = i; if (!on && st >= 0) { if (i - st >= 0.5 * FS) out.push([st / FS, i / FS]); st = -1; } }
+  return out;
+}
+function pageButtons(id, keys, get, set) {
+  const root = $(id); root.innerHTML = '';
+  keys.forEach(k => { const p = PAGES[k], b = document.createElement('button'); b.className = 'btn' + (get() === k ? ' on' : '');
+    b.textContent = p.short; b.title = `${p.ch}, ${clockOf(p.min)}`; b.onclick = () => { set(k); pageButtons(id, keys, get, set); }; root.appendChild(b); });
+}
+
+// ═════ head map (10–20 system) ═════
+const EL = (() => { const o = {}, ring = (n, d) => o[n] = [0.8 * Math.sin(d * Math.PI / 180), -0.8 * Math.cos(d * Math.PI / 180)];
+  ring('Fp2', 18); ring('F8', 54); ring('T4', 90); ring('T6', 126); ring('O2', 162); ring('O1', 198); ring('T5', 234); ring('T3', 270); ring('F7', 306); ring('Fp1', 342);
+  Object.assign(o, { Fz: [0, -0.4], Cz: [0, 0], Pz: [0, 0.4], F3: [-0.32, -0.44], F4: [0.32, -0.44], C3: [-0.4, 0], C4: [0.4, 0],
+    P3: [-0.32, 0.44], P4: [0.32, 0.44], A1: [-1.14, 0], A2: [1.14, 0] });
+  return o; })();
+const REGION = { Fp: 'frontopolar (forehead)', F: 'frontal', C: 'central (top of the head)', T: 'temporal (side of the head)', P: 'parietal', O: 'occipital (back of the head)', A: 'ear (earlobe or mastoid)' };
+function decode(n) { const m = n.match(/^(Fp|[FCTPOA])(\d|z)$/), side = m[2] === 'z' ? '<b>z</b> = zero, the midline' : (+m[2] % 2 ? `<b>${m[2]}</b> is odd → left side` : `<b>${m[2]}</b> is even → right side`);
+  return `<b>${m[1]}</b> = ${REGION[m[1]]} · ${side}`; }
+function makeHead(svgId, onTap) {
+  const svg = $(svgId), NS = 'http://www.w3.org/2000/svg', mk = (tag, at, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent.appendChild(e); return e; };
+  mk('circle', { class: 'head-outline', cx: 0, cy: 0, r: 1 });
+  mk('path', { class: 'head-outline', d: 'M -0.13 -0.99 L 0 -1.13 L 0.13 -0.99' });
+  mk('ellipse', { class: 'head-outline', cx: -1.04, cy: 0, rx: 0.06, ry: 0.16 }); mk('ellipse', { class: 'head-outline', cx: 1.04, cy: 0, rx: 0.06, ry: 0.16 });
+  const tl = mk('text', { class: 'side', x: -1.14, y: -0.95 }); tl.textContent = 'LEFT';
+  const tr = mk('text', { class: 'side', x: 1.14, y: -0.95 }); tr.textContent = 'RIGHT';
+  const tn = mk('text', { class: 'side', x: 0, y: -1.16 }); tn.textContent = 'nose';
+  const glow = mk('g', {}), lines = mk('g', {}), els = {};
+  for (const n in EL) { const g = mk('g', { class: 'el', tabindex: 0, role: 'button', 'aria-label': n }); const [x, y] = EL[n];
+    mk('circle', { cx: x, cy: y, r: 0.1 }, g); const t = mk('text', { x, y }, g); t.textContent = n;
+    g.addEventListener('click', () => onTap(n)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(n); } }); els[n] = g; }
+  return {
+    set({ on = [], used = [], pairs = [], glows = [], glowColor = 'blue' } = {}) {
+      for (const n in els) { els[n].classList.toggle('on', on.includes(n)); els[n].classList.toggle('used', used.includes(n)); }
+      lines.innerHTML = ''; pairs.forEach(([a, b]) => { // long pairs bend upwards so the line doesn't run through other electrodes
+        const [x1, y1] = EL[a], [x2, y2] = EL[b], L = Math.hypot(x2 - x1, y2 - y1), bend = L > 0.6 ? 0.3 * L : 0;
+        let nx = -(y2 - y1) / L, ny = (x2 - x1) / L; if (ny > 0) { nx = -nx; ny = -ny; }
+        mk('path', { class: 'pairline', fill: 'none', d: `M ${x1} ${y1} Q ${(x1 + x2) / 2 + bend * nx} ${(y1 + y2) / 2 + bend * ny} ${x2} ${y2}` }, lines); });
+      glow.innerHTML = ''; glows.forEach(n => mk('circle', { cx: EL[n][0], cy: EL[n][1], r: 0.3, fill: C(glowColor), opacity: 0.22 }, glow));
+    } };
+}
+
+// ═════ 1. setup: electrodes and channels ═════
+const CHANNELS = [
+  { n: 'P4–O2', a: 'P4', b: 'O2', d: 'Right parietal minus right occipital: two neighbours at the back of the head. On these pages it shows the alpha rhythm.' },
+  { n: 'C4–A1', a: 'C4', b: 'A1', d: 'Right central measured against the <b>left</b> ear. The sleep-scoring rules use the same kind of channel, C4–M1: the centre of the head against the mastoid on the other side (Lambert &amp; Peter-Derex, 2023). On these pages it shows the sleep waves.' },
+  { n: 'Fp2–F4', a: 'Fp2', b: 'F4', d: 'Right forehead minus right frontal, just above the eye. Blinks show up most at the front of the head.' },
+  { n: 'F4–C4', a: 'F4', b: 'C4', d: 'Right frontal minus right central: two neighbours on the top of the head.' }];
+let h1sel = [], h1ch = 1;
+const head1 = makeHead('head1', n => { h1ch = -1; h1sel = h1sel.length >= 2 ? [n] : [...h1sel, n]; setupDraw(); });
+function setupDraw() {
+  $('ch-btns').innerHTML = '';
+  CHANNELS.forEach((c, k) => { const b = document.createElement('button'); b.className = 'btn' + (k === h1ch ? ' on' : ''); b.textContent = c.n;
+    b.onclick = () => { h1ch = k; h1sel = [c.a, c.b]; setupDraw(); }; $('ch-btns').appendChild(b); });
+  const used = [...new Set(CHANNELS.flatMap(c => [c.a, c.b]))];
+  if (h1ch >= 0) { const c = CHANNELS[h1ch]; h1sel = [c.a, c.b]; }
+  head1.set({ on: h1sel, used, pairs: h1sel.length === 2 ? [h1sel] : [] });
+  let html;
+  if (!h1sel.length) html = '<span class="big">Tap an electrode</span>';
+  else if (h1sel.length === 1) html = `<span class="big">${h1sel[0]}</span><p>${decode(h1sel[0])}</p><p>Tap a second electrode to make a channel.</p>`;
+  else { const [a, b] = h1sel, c = h1ch >= 0 ? CHANNELS[h1ch] : null;
+    html = `<span class="big">${a}–${b}</span><p>${decode(a)}</p><p>${decode(b)}</p>` +
+      `<p>This line = the voltage at <b>${a}</b> minus the voltage at <b>${b}</b>, in µV. Whatever both electrodes pick up equally cancels out.</p>` + (c ? `<p>${c.d}</p>` : ''); }
+  $('head1-panel').innerHTML = html;
+}
+setupDraw();
+
+let pgPage = 1;
+function pageDraw() {
+  pageButtons('pg-btns', [0, 1, 2], () => pgPage, k => { pgPage = k; pageDraw(); });
+  const p = PAGES[pgPage], lim = +$('pg-scale').value; $('pg-scalev').textContent = lim + ' µV';
+  const c = fit($('c-page'), narrow() ? 200 : 230), P = plotArea(c.w, c.h, [0, 30], [-lim, lim], PADS);
+  secGrid(c.ctx, P, 0, 30);
+  axes(c.ctx, P, { xlabel: 'seconds (one page = 30 s)', ylabel: 'µV · ' + p.ch, xticks: [0, 5, 10, 15, 20, 25, 30].map(v => [v, v]), yticks: [[-lim, -lim], [0, 0], [lim, lim]], grid: false });
+  clipTo(c.ctx, P, () => trace(c.ctx, P, p.x, FS, 0, 0, p.x.length, C('text'), 1));
+  scaleBar(c.ctx, P, 50);
+  let lo = Infinity, hi = -Infinity; p.x.forEach(v => { lo = Math.min(lo, v); hi = Math.max(hi, v); });
+  $('pg-read').innerHTML = `<span>Channel: <b>${p.ch}</b></span><span>Page: <b>30 s</b>, 3,000 samples (100 per second)</span>` +
+    `<span>Biggest swing: <b>${fmt(hi - lo)} µV</b></span><span>Clock: <b>${clockOf(p.min)}</b></span>`;
+}
+$('pg-scale').addEventListener('input', pageDraw);
+register(pageDraw);
+
+// ═════ 2. spot what isn't brain (game) ═════
+const AR_KINDS = [{ k: 'blink', n: '👁️ Blink' }, { k: 'muscle', n: '💪 Muscle' }, { k: 'mains', n: '🔌 Mains hum' }, { k: 'pop', n: '⚡ Electrode pop' }, { k: 'none', n: '🧠 Only brain' }];
+const AR_WHY = {
+  blink: 'A big, smooth bump lasting a fraction of a second: the eye and eyelid changing the electrical field at the front of the head. In a real recording it is biggest at the front of the head (Fp, F).',
+  muscle: 'Dense, fast fuzz riding on top of the brain waves: muscle activity, for example from the jaw. It covers a very wide range of frequencies.',
+  mains: 'A thick, perfectly even band from start to end: 50 Hz hum from the power lines. A notch filter at 50 Hz removes it.',
+  pop: 'A sudden jump and a slow return, at a single electrode: a change in the electrode contact, not the brain.',
+  none: 'Nothing was added: this is the real recording, with its spindles and slow waves. Being sure that nothing is wrong is part of the job too.' };
+const AR_FS = 500, AR_T = 10, AR_BASE = (() => { const x = PAGES[1].x, n = AR_T * AR_FS, y = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const t = i / AR_FS * FS, j = Math.floor(t), f = t - j; y[i] = x[j] * (1 - f) + x[Math.min(x.length - 1, j + 1)] * f; } return y; })();
+const arR = rng(2026);
+let ar = null, arScore = 0, arDone = 0;
+function arMake(kind) {
+  const n = AR_BASE.length, a = new Float64Array(n); let span = null;
+  if (kind === 'blink') { const t0 = 1.5 + arR() * 6.5; span = [t0 - 0.05, t0 + 0.45];
+    for (let i = 0; i < n; i++) { const t = i / AR_FS - t0; if (t > 0 && t < 0.4) a[i] = 140 * Math.sin(Math.PI * t / 0.4) ** 2 * (1 - 0.25 * t / 0.4); } }
+  if (kind === 'muscle') { const t0 = 1.5 + arR() * 5.5, d = 1.6 + arR() * 1.2; span = [t0, t0 + d]; const w = new Float64Array(n), r2 = rng(Math.floor(arR() * 1e6));
+    for (let i = 0; i < n; i++) w[i] = randn(r2);
+    const hf = filtfilt(w, [biq('hp', 25, AR_FS)], 100);
+    for (let i = 0; i < n; i++) { const t = i / AR_FS; const e = t < t0 || t > t0 + d ? 0 : Math.sin(Math.PI * (t - t0) / d) ** 0.5; a[i] = 22 * e * hf[i]; } }
+  if (kind === 'mains') { span = [0, AR_T]; const ph = arR() * 6.28; for (let i = 0; i < n; i++) a[i] = 14 * Math.sin(2 * Math.PI * 50 * i / AR_FS + ph); }
+  if (kind === 'pop') { const t0 = 2 + arR() * 6, s = arR() < 0.5 ? 1 : -1; span = [t0 - 0.05, t0 + 1.2];
+    for (let i = 0; i < n; i++) { const t = i / AR_FS - t0; if (t >= 0) a[i] = s * 120 * Math.exp(-t / 0.3); } }
+  return { kind, a, span, answered: null };
+}
+function arNew() { const k = AR_KINDS[Math.floor(arR() * AR_KINDS.length)].k; ar = arMake(ar && ar.kind === k ? AR_KINDS[(AR_KINDS.findIndex(o => o.k === k) + 1) % 5].k : k); $('ar-fb').innerHTML = ''; $('ar-fb').className = 'fb'; arButtons(); arDraw(); }
+function arButtons() {
+  $('ar-opts').innerHTML = '';
+  AR_KINDS.forEach(o => { const b = document.createElement('button'); b.className = 'btn' + (ar.answered === o.k ? ' on' : ''); b.textContent = o.n;
+    b.onclick = () => { if (ar.answered) return; ar.answered = o.k; arDone++; const ok = o.k === ar.kind; if (ok) arScore++;
+      const right = AR_KINDS.find(q => q.k === ar.kind).n;
+      $('ar-fb').className = 'fb ' + (ok ? 'ok' : 'no');
+      $('ar-fb').innerHTML = `<b>${ok ? '✓ Yes.' : '✗ Not this time: it was ' + right + '.'}</b> ${AR_WHY[ar.kind]}`;
+      $('ar-score').textContent = `Score: ${arScore} / ${arDone} · press "New page" for another`; arButtons(); arDraw(); };
+    $('ar-opts').appendChild(b); });
+}
+function arDraw() {
+  if (!ar) return;
+  const n = AR_BASE.length, y = new Float64Array(n); for (let i = 0; i < n; i++) y[i] = AR_BASE[i] + ar.a[i];
+  const c = fit($('c-art'), narrow() ? 200 : 240), P = plotArea(c.w, c.h, [0, AR_T], [-160, 160], PADS);
+  if (ar.answered && ar.span) { c.ctx.fillStyle = alpha(C('orange'), 0.16); c.ctx.fillRect(P.X(Math.max(0, ar.span[0])), P.pad.t, P.X(Math.min(AR_T, ar.span[1])) - P.X(Math.max(0, ar.span[0])), c.h - P.pad.t - P.pad.b); }
+  secGrid(c.ctx, P, 0, AR_T);
+  axes(c.ctx, P, { xlabel: 'seconds', ylabel: 'µV · C4–A1', xticks: Array.from({ length: 11 }, (_, k) => [k, k]), yticks: [[-150, -150], [0, 0], [150, 150]], grid: false });
+  clipTo(c.ctx, P, () => trace(c.ctx, P, y, AR_FS, 0, 0, n, C('text'), 1));
+  scaleBar(c.ctx, P, 50);
+}
+$('ar-new').onclick = arNew;
+ar = arMake('muscle'); arButtons(); register(arDraw);
+
+// ═════ 3. count the waves ═════
+let cnPage = 0, cnN = 5, cnShown = false;
+function cnDraw() {
+  pageButtons('cn-btns', [0, 1, 2], () => cnPage, k => { cnPage = k; cnShown = false; cnDraw(); });
+  const p = PAGES[cnPage], s0 = +$('cn-sec').value, i0 = s0 * FS, i1 = i0 + FS; $('cn-secv').textContent = `${s0}–${s0 + 1} s`; $('cn-n').textContent = cnN;
+  let lim = 0; p.x.forEach(v => lim = Math.max(lim, Math.abs(v))); lim = Math.ceil(lim / 10) * 10;
+  let c = fit($('c-cnt1'), narrow() ? 120 : 140), P = plotArea(c.w, c.h, [0, 30], [-lim, lim], { l: 52, r: 12, t: 8, b: 30 });
+  c.ctx.fillStyle = alpha(C('blue'), 0.18); c.ctx.fillRect(P.X(s0), P.pad.t, P.X(s0 + 1) - P.X(s0), c.h - P.pad.t - P.pad.b);
+  axes(c.ctx, P, { ylabel: 'µV', xticks: [0, 5, 10, 15, 20, 25, 30].map(v => [v, v + ' s']), yticks: [[-lim, -lim], [lim, lim]], grid: false });
+  trace(c.ctx, P, p.x, FS, 0, 0, p.x.length, alpha(C('text'), 0.8), 1);
+  // zoomed second
+  let lo = Infinity, hi = -Infinity; for (let i = i0; i <= Math.min(i1, p.x.length - 1); i++) { lo = Math.min(lo, p.x[i]); hi = Math.max(hi, p.x[i]); }
+  const pad = 0.12 * (hi - lo || 1);
+  c = fit($('c-cnt2'), narrow() ? 190 : 220); P = plotArea(c.w, c.h, [s0, s0 + 1], [lo - pad, hi + pad], { l: 52, r: 12, t: 12, b: 34 });
+  c.ctx.save(); c.ctx.strokeStyle = alpha(C('border2'), 0.4); for (let k = 0; k <= 10; k++) { const x = P.X(s0 + k / 10); c.ctx.beginPath(); c.ctx.moveTo(x, P.pad.t); c.ctx.lineTo(x, c.h - P.pad.b); c.ctx.stroke(); } c.ctx.restore();
+  axes(c.ctx, P, { xlabel: `the second from ${s0} to ${s0 + 1} s, zoomed in (lines every 0.1 s)`, ylabel: 'µV', xticks: [0, 0.25, 0.5, 0.75, 1].map(v => [s0 + v, fmt(s0 + v, 2)]), grid: false });
+  trace(c.ctx, P, p.x, FS, 0, i0, Math.min(i1 + 1, p.x.length), C('blue'), 2);
+  const est = rhythm(p.x, i0 + FS / 2), yb = filtfilt(p.x, [biq('hp', Math.max(0.3, est / 1.6), FS), biq('lp', Math.min(45, est * 1.6), FS)], FS * 2), pk = [];
+  for (let i = Math.max(1, i0); i < Math.min(i1, p.x.length - 1); i++) if (yb[i] > yb[i - 1] && yb[i] >= yb[i + 1] && yb[i] > 0) pk.push(i);
+  if (cnShown) pk.forEach(i => dot(c.ctx, P.X(i / FS), P.Y(p.x[i]), 5, C('yellow'), C('bg')));
+  // band ruler
+  const peakF = (() => { let b = 0, bi = 0; for (let f = 0; f < p.S.P.length; f++) { const hz = f * p.S.df; if (hz >= 0.5 && hz <= 30 && p.S.P[f] > b) { b = p.S.P[f]; bi = hz; } } return bi; })();
+  c = fit($('c-band'), 70); P = plotArea(c.w, c.h, [0, 30], [0, 1], { l: 52, r: 12, t: 6, b: 22 });
+  BANDS.forEach(b => { c.ctx.fillStyle = alpha(C(b.c), 0.28); c.ctx.fillRect(P.X(b.lo), P.Y(0.62), P.X(b.hi) - P.X(b.lo), P.Y(0.12) - P.Y(0.62));
+    text(c.ctx, b.k, (P.X(b.lo) + P.X(b.hi)) / 2, P.Y(0.3), C(b.c), 'center', narrow() ? 9 : 11, true); });
+  axes(c.ctx, P, { xticks: [0, 4, 8, 12, 16, 20, 25, 30].map(v => [v, v + (v === 30 ? ' Hz' : '')]), grid: false });
+  const mark = (f, col, lab, up) => { if (f > 30) f = 30; const x = P.X(f); c.ctx.fillStyle = col; c.ctx.beginPath();
+    if (up) { c.ctx.moveTo(x - 6, P.Y(1)); c.ctx.lineTo(x + 6, P.Y(1)); c.ctx.lineTo(x, P.Y(0.66)); } else { c.ctx.moveTo(x - 6, P.Y(0)); c.ctx.lineTo(x + 6, P.Y(0)); c.ctx.lineTo(x, P.Y(0.1)); }
+    c.ctx.fill(); text(c.ctx, lab, x + 8, up ? P.Y(0.8) : P.Y(0.02), col, 'left', 10, true); };
+  mark(cnN, C('text'), 'you', true);
+  if (cnShown) mark(est, C('yellow'), 'computer', false);
+  $('cn-read').innerHTML = `<span>You: <b>${cnN} per second</b> → <b>${bandOf(cnN)}</b></span>` +
+    (cnShown ? `<span>Computer, around this second: <b style="color:var(--yellow)">${fmt(est, 1)} waves per second</b> → <b>${bandOf(est)}</b></span>` +
+      `<span>Whole page: strongest rhythm at <b>${fmt(peakF, 1)} Hz</b> → <b>${bandOf(peakF)}</b></span>` : '<span>Press <b>Check</b> to see the computer\'s count</span>');
+}
+$('cn-sec').addEventListener('input', () => { cnShown = false; cnDraw(); });
+$('cn-minus').onclick = () => { cnN = Math.max(0, cnN - 1); cnDraw(); };
+$('cn-plus').onclick = () => { cnN = Math.min(30, cnN + 1); cnDraw(); };
+$('cn-check').onclick = () => { cnShown = true; cnDraw(); };
+register(cnDraw);
+
+// ═════ 4a. height: tap a wave ═════
+let amPage = 2, amSel = null;
+function amDraw() {
+  pageButtons('am-btns', [1, 2], () => amPage, k => { amPage = k; amSel = null; amDraw(); });
+  const p = PAGES[amPage], lim = 150;
+  const c = fit($('c-amp'), narrow() ? 220 : 260), P = plotArea(c.w, c.h, [0, 30], [-lim, lim], PADS);
+  secGrid(c.ctx, P, 0, 30);
+  p.waves.filter(w => w.slow).forEach(w => { c.ctx.fillStyle = alpha(C('green'), 0.16); c.ctx.fillRect(P.X(w.a / FS), P.pad.t, P.X(w.b / FS) - P.X(w.a / FS), c.h - P.pad.t - P.pad.b); });
+  if (amSel) { c.ctx.fillStyle = alpha(C('yellow'), 0.25); c.ctx.fillRect(P.X(amSel.a / FS), P.pad.t, P.X(amSel.b / FS) - P.X(amSel.a / FS), c.h - P.pad.t - P.pad.b); }
+  axes(c.ctx, P, { xlabel: 'seconds · tap a wave', ylabel: 'µV · ' + p.ch, xticks: [0, 5, 10, 15, 20, 25, 30].map(v => [v, v]), yticks: [[-150, -150], [-75, -75], [0, 0], [75, 75], [150, 150]], grid: false });
+  clipTo(c.ctx, P, () => { trace(c.ctx, P, p.x, FS, 0, 0, p.x.length, alpha(C('muted'), 0.7), 1); trace(c.ctx, P, p.low, FS, 0, 0, p.low.length, C('purple'), 2); });
+  if (amSel) { const w = amSel; c.ctx.save(); c.ctx.strokeStyle = C('yellow'); c.ctx.lineWidth = 2; c.ctx.setLineDash([4, 3]);
+    [w.ihi, w.ilo].forEach(i => { c.ctx.beginPath(); c.ctx.moveTo(P.X(w.a / FS) - 6, P.Y(p.low[i])); c.ctx.lineTo(P.X(w.b / FS) + 6, P.Y(p.low[i])); c.ctx.stroke(); }); c.ctx.restore();
+    text(c.ctx, `${fmt(w.p2p)} µV`, P.X(w.b / FS) + 8, P.Y((p.low[w.ihi] + p.low[w.ilo]) / 2) + 4, C('yellow'), 'left', 12, true); }
+  scaleBar(c.ctx, P, 75);
+  const ns = p.waves.filter(w => w.slow).length, pct = 100 * p.swSec / 30;
+  $('am-read').innerHTML = `<span>Slow waves (0.5–2 Hz, ≥ 75 µV) on this page: <b>${ns}</b></span><span>They cover <b>${fmt(p.swSec, 1)} s</b> = <b>${fmt(pct)}%</b> of the page</span>` +
+    `<span>Deep-sleep rule (more than 20%, i.e. 6 s): <b style="color:var(--${pct > 20 ? 'green' : 'red'})">${pct > 20 ? 'met' : 'not met'}</b></span>`;
+  $('am-tap').innerHTML = amSel ? `<span>Your wave: <b>${fmt(amSel.dur, 2)} s</b> long → <b>${fmt(amSel.f, 1)} Hz</b></span><span>Height, trough to peak: <b>${fmt(amSel.p2p)} µV</b></span>` +
+    `<span>${amSel.slow ? '<b style="color:var(--green)">✓ counts as a slow wave</b>' : '<b style="color:var(--red)">✗ not a slow wave</b> (' + (amSel.f < 0.5 || amSel.f > 2 ? 'outside 0.5–2 Hz' : 'smaller than 75 µV') + ')'}</span>`
+    : '<span>Tap or click on a wave to measure it</span>';
+}
+$('c-amp').addEventListener('click', e => { const p = PAGES[amPage], r = e.target.getBoundingClientRect(), P = plotArea(r.width, r.height, [0, 30], [-150, 150], PADS);
+  const t = P.invX(e.clientX - r.left) * FS; amSel = p.waves.find(w => t >= w.a && t < w.b) || null; amDraw(); });
+register(amDraw);
+
+// ═════ 4b. place: where is each feature biggest? ═════
+const FEATURES = [
+  { n: 'Alpha', c: 'orange', at: ['O1', 'O2'], ch: 'P4–O2', d: 'The 8–12 Hz rhythm of relaxed waking. It is largest at the <b>back of the head</b> (occipital), strongest with the eyes closed, and fades when the eyes open (StatPearls).' },
+  { n: 'Spindles', c: 'purple', at: ['Fz', 'Cz', 'F3', 'F4', 'C3', 'C4'], ch: 'C4–A1', d: 'Short bursts of about 12–16 Hz, the sign of N2 sleep. They are most prominent over the <b>front and centre</b> of the head (StatPearls); the scoring rules look for them on central channels.' },
+  { n: 'K-complexes', c: 'blue', at: ['Fz', 'F3', 'F4'], ch: 'C4–A1 (front would be better)', d: 'A sharp, large wave lasting more than half a second, a hallmark of N2. Most prominent at the <b>front</b> of the head (StatPearls).' },
+  { n: 'Vertex waves', c: 'green', at: ['Cz'], ch: 'C4–A1', d: 'Short sharp waves (about 0.1 s) at the very <b>top</b> of the head (the vertex, Cz), seen in drowsiness and non-REM sleep (StatPearls).' },
+  { n: 'Slow waves', c: 'pink', at: ['F4', 'A1'], ch: 'C4–A1 (rule: F4–M1)', d: 'The big 0.5–2 Hz waves of deep sleep. The rule measures them on a <b>frontal</b> channel against the mastoid on the other side (F4–M1) (Lambert &amp; Peter-Derex, 2023).' },
+  { n: 'Blinks', c: 'red', at: ['Fp1', 'Fp2'], ch: 'Fp2–F4', d: 'Not brain at all: the eyes. Blinks are strongest over the <b>front</b> of the head, closest to the eyes (Sadiya et al., 2021).' }];
+let ftSel = 0;
+const head2 = makeHead('head2', n => { const k = FEATURES.findIndex(f => f.at.includes(n)); if (k >= 0) { ftSel = k; placeDraw(); } });
+function placeDraw() {
+  $('ft-btns').innerHTML = '';
+  FEATURES.forEach((f, k) => { const b = document.createElement('button'); b.className = 'btn' + (k === ftSel ? ' on' : ''); b.textContent = f.n; b.onclick = () => { ftSel = k; placeDraw(); }; $('ft-btns').appendChild(b); });
+  const f = FEATURES[ftSel]; head2.set({ on: f.at, glows: f.at, glowColor: f.c });
+  $('head2-panel').innerHTML = `<span class="big" style="color:var(--${f.c})">${f.n}</span><p>${f.d}</p><p>Best channel in this recording: <b>${f.ch}</b></p>`;
+}
+register(placeDraw);
+
+// ═════ 5. name the stage ═════
+let stPage = 0, stAns = [];
+const alphaBack = p => SIG.night.alpha[p.ep]; // alpha share at the back (P4–O2) for this page
+const STQ = [
+  { q: 'Is there alpha (8–13 Hz) at the back of the head for more than half of the page?', yes: 'W',
+    hint: p => `Alpha makes up ${fmt(100 * alphaBack(p))}% of the power at the back of the head (P4–O2) on this page.` },
+  { q: 'Do slow waves (0.5–2 Hz, at least 75 µV) fill more than 20% of the page (6 s)?', yes: 'N3',
+    hint: p => `Slow waves cover ${fmt(p.swSec, 1)} s of the 30 (${fmt(100 * p.swSec / 30)}%), measured on C4–A1.` },
+  { q: 'Can you see sleep spindles (short 11–16 Hz bursts) or K-complexes?', yes: 'N2',
+    hint: p => p.spindles.length ? `The spindle finder found ${p.spindles.length} burst${p.spindles.length > 1 ? 's' : ''} at ${p.spindles.map(s => fmt(s[0], 1) + ' s').join(' and ')}.` : 'The spindle finder found no bursts on this page.' },
+  { q: 'Low, mixed waves (mostly 4–7 Hz)? Then it is N1 or REM.', yes: 'N1 or REM',
+    hint: () => 'To split N1 from REM you need the eyes (rapid movements?) and the chin (muscle tone at its lowest?). This recording has neither.' }];
+const ST_WHY = { W: 'Awake (W)', N3: 'deep sleep (N3)', N2: 'light sleep (N2)', 'N1 or REM': 'N1 or REM — can\'t tell without the eyes and the chin' };
+function stageDraw() {
+  pageButtons('st-btns', [0, 1, 2], () => stPage, k => { stPage = k; stAns = []; stageDraw(); });
+  const p = PAGES[stPage];
+  let lim = 0; p.x.forEach(v => lim = Math.max(lim, Math.abs(v))); lim = Math.max(25, Math.ceil(lim / 25) * 25);
+  const c = fit($('c-stage'), narrow() ? 180 : 210), P = plotArea(c.w, c.h, [0, 30], [-lim, lim], PADS);
+  p.spindles.forEach(([a, b]) => { if (stAns.length >= 3) { c.ctx.fillStyle = alpha(C('purple'), 0.22); c.ctx.fillRect(P.X(a), P.pad.t, P.X(b) - P.X(a), c.h - P.pad.t - P.pad.b); } });
+  secGrid(c.ctx, P, 0, 30);
+  axes(c.ctx, P, { xlabel: `seconds · ${clockOf(p.min)}`, ylabel: 'µV · ' + p.ch, xticks: [0, 5, 10, 15, 20, 25, 30].map(v => [v, v]), yticks: [[-lim, -lim], [0, 0], [lim, lim]], grid: false });
+  trace(c.ctx, P, p.x, FS, 0, 0, p.x.length, C('text'), 1);
+  scaleBar(c.ctx, P, lim <= 30 ? 10 : 50);
+  // checklist
+  const root = $('st-list'); root.innerHTML = ''; let verdict = null;
+  for (let k = 0; k < STQ.length; k++) {
+    const q = STQ[k], a = stAns[k], row = document.createElement('div'); row.className = 'qrow' + (a ? ' done' : '');
+    row.innerHTML = `<div class="qq">${k + 1}. ${q.q}</div>`;
+    if (!a) { const g = document.createElement('div'); g.className = 'group';
+      ['Yes', 'No'].forEach(l => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = l; b.onclick = () => { stAns[k] = l; stageDraw(); }; g.appendChild(b); });
+      row.appendChild(g); root.appendChild(row); break; }
+    row.innerHTML += `<div class="hint">Your answer: <b>${a}</b> · ${q.hint(p)}</div>`; root.appendChild(row);
+    if (a === 'Yes') { verdict = q.yes; break; }
+    if (k === STQ.length - 1) verdict = 'unsure';
+  }
+  if (verdict) { const v = document.createElement('div'); v.className = 'verdict';
+    const mine = p.read, agree = verdict === mine;
+    v.innerHTML = verdict === 'unsure' ? 'No rule matched. Go back and look again: every page fits one of these questions.' :
+      `<span class="st">${verdict}</span> You scored this page as ${ST_WHY[verdict]}. My reading: <b>${mine}</b>. ` +
+      (agree ? 'We agree.' : 'We disagree: look at the numbers under each answer.') + ' (The experts\' scoring isn\'t in this copy of the recording.)' +
+      ' <button class="btn" id="st-again" style="margin-left:6px">Start again</button>';
+    root.appendChild(v); $('st-again').onclick = () => { stAns = []; stageDraw(); }; }
+}
+register(stageDraw);
+
+// ═════ 5b. N1 vs REM sketch (a drawing, not data) ═════
+function remDraw() {
+  const nar = narrow(), c = fit($('c-rem'), nar ? 300 : 260), ctx = c.ctx, w = c.w, h = c.h, colW = (w - 70) / 2, rowH = (h - 34) / 3;
+  const rows = [['EEG', 'text'], [nar ? 'Eyes' : 'Eyes (EOG)', 'blue'], [nar ? 'Chin' : 'Chin (EMG)', 'green']], r = rng(5), n = 600, eeg = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const t = i / 60; eeg[i] = 0.35 * Math.sin(2 * Math.PI * 5 * t) + 0.25 * Math.sin(2 * Math.PI * 6.6 * t + 1) + 0.2 * Math.sin(2 * Math.PI * 3.1 * t + 2) + 0.15 * randn(r); }
+  const chinN1 = Array.from({ length: n }, () => 0.45 * randn(r)), chinR = Array.from({ length: n }, () => 0.06 * randn(r));
+  const eyeN1 = Array.from({ length: n }, (_, i) => 0.8 * Math.sin(2 * Math.PI * 0.3 * i / 60 + 0.5));
+  const eyeR = (() => { const a = new Float64Array(n); let lvl = 0; const jumps = [70, 95, 230, 250, 270, 420, 445, 520];
+    for (let i = 1; i < n; i++) { if (jumps.includes(i)) lvl = (jumps.indexOf(i) % 2 ? -1 : 1) * (0.6 + 0.3 * r()); lvl *= 0.985; a[i] = a[i - 1] + (lvl - a[i - 1]) * 0.5; } return a; })();
+  const draw = (arr, x0, y0, col, gain = 1) => { ctx.save(); ctx.strokeStyle = C(col); ctx.lineWidth = 1.4; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const x = x0 + i / (n - 1) * (colW - 16), y = y0 - arr[i] * rowH * 0.32 * gain; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.restore(); };
+  (nar ? ['N1', 'REM'] : ['N1 (drowsy, light sleep)', 'REM sleep']).forEach((t, k) => text(ctx, t, 70 + k * colW + colW / 2 - 8, 16, C('text'), 'center', 12, true));
+  rows.forEach(([lab, col], j) => { const yc = 30 + rowH * (j + 0.5);
+    text(ctx, lab, 4, yc + 4, C('muted'), 'left', 11, true);
+    ctx.save(); ctx.strokeStyle = alpha(C('border2'), 0.5); ctx.beginPath(); ctx.moveTo(66, 30 + rowH * (j + 1)); ctx.lineTo(w - 4, 30 + rowH * (j + 1)); ctx.stroke(); ctx.restore();
+    if (j === 0) { draw(eeg, 70, yc, col); draw(eeg, 70 + colW, yc, col); }
+    if (j === 1) { draw(eyeN1, 70, yc, col); draw(eyeR, 70 + colW, yc, col, 1.3); }
+    if (j === 2) { draw(chinN1, 70, yc, col); draw(chinR, 70 + colW, yc, col); } });
+  if (!narrow()) { text(ctx, 'slow, rolling', 70 + colW - 18, 30 + rowH * 1.95, C('muted'), 'right', 10); text(ctx, 'rapid, sharp jumps', w - 10, 30 + rowH * 1.95, C('muted'), 'right', 10);
+    text(ctx, 'some tone', 70 + colW - 18, 30 + rowH * 2.95, C('muted'), 'right', 10); text(ctx, 'lowest of the night', w - 10, 30 + rowH * 2.95, C('muted'), 'right', 10);
+    text(ctx, 'low, mixed: looks the same', w - 10, 30 + rowH * 0.95, C('muted'), 'right', 10); }
+  ctx.save(); ctx.strokeStyle = alpha(C('border2'), 0.7); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(66 + colW, 24); ctx.lineTo(66 + colW, h - 4); ctx.stroke(); ctx.restore();
+}
+register(remDraw);
+
+// ═════ 6. the whole night: find the cycles ═════
+const NT = SIG.night, NEP = NT.delta.length, J75 = NT.thr.indexOf(75), SKIP = 30;
+const DSM = smooth(NT.delta, 5);
+const AUTO = (() => { // hilltops: local maxima that stand out by ≥ 0.08 and are ≥ 45 min apart
+  const cand = []; for (let i = SKIP; i < NEP - 1; i++) if (DSM[i] > DSM[i - 1] && DSM[i] >= DSM[i + 1]) {
+    let l = DSM[i], j = i - 1; while (j >= 0 && DSM[j] <= DSM[i]) { l = Math.min(l, DSM[j]); j--; }
+    let r = DSM[i], k = i + 1; while (k < NEP && DSM[k] <= DSM[i]) { r = Math.min(r, DSM[k]); k++; }
+    if (DSM[i] - Math.max(l, r) >= 0.08) cand.push(i); }
+  const keep = []; cand.sort((a, b) => DSM[b] - DSM[a]).forEach(i => { if (keep.every(k => Math.abs(k - i) >= 90)) keep.push(i); });
+  return keep.sort((a, b) => a - b); })();
+let cyMarks = [];
+const epMin = e => e * NT.epochSec / 60;
+function cyDraw() {
+  const hours = NEP * NT.epochSec / 3600, c = fit($('c-cyc'), narrow() ? 200 : 240);
+  const P = plotArea(c.w, c.h, [0, hours], [0, 1.12], { l: 44, r: 12, t: 10, b: 38 });
+  c.ctx.fillStyle = alpha(C('border2'), 0.12); c.ctx.fillRect(P.X(0), P.pad.t, P.X(SKIP * NT.epochSec / 3600) - P.X(0), c.h - P.pad.t - P.pad.b);
+  const xt = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(hh => [hh, clockOf(hh * 60)]).filter((_, k) => !narrow() || k % 2 === 0);
+  axes(c.ctx, P, { xlabel: 'clock time · tap the hilltops', ylabel: 'delta share', xticks: xt, yticks: [0, 0.5, 1].map(v => [v, v]) });
+  NT.sw.forEach((row, e) => { if (row[J75] > 20) { c.ctx.fillStyle = alpha(C('purple'), 0.85); c.ctx.fillRect(P.X(e * NT.epochSec / 3600), P.Y(1.12), Math.max(1.5, P.X(NT.epochSec / 3600) - P.X(0)), P.Y(1.03) - P.Y(1.12)); } });
+  c.ctx.save(); c.ctx.strokeStyle = C('blue'); c.ctx.lineWidth = 1.8; c.ctx.beginPath();
+  DSM.forEach((v, e) => { const x = P.X((e + 0.5) * NT.epochSec / 3600), y = P.Y(v); e ? c.ctx.lineTo(x, y) : c.ctx.moveTo(x, y); }); c.ctx.stroke(); c.ctx.restore();
+  cyMarks.forEach(e => { const x = P.X((e + 0.5) * NT.epochSec / 3600); c.ctx.save(); c.ctx.strokeStyle = alpha(C('yellow'), 0.6); c.ctx.setLineDash([3, 3]);
+    c.ctx.beginPath(); c.ctx.moveTo(x, P.Y(DSM[e])); c.ctx.lineTo(x, c.h - P.pad.b); c.ctx.stroke(); c.ctx.restore(); dot(c.ctx, x, P.Y(DSM[e]), 6, C('yellow'), C('bg')); });
+  const gaps = cyMarks.slice(1).map((e, k) => epMin(e - cyMarks[k]));
+  const meets = NT.sw.map(r => r[J75] > 20), nMeet = meets.filter(Boolean).length, nFirst = meets.slice(0, NEP / 2).filter(Boolean).length;
+  $('cy-read').innerHTML = `<span>Hilltops: <b>${cyMarks.length}</b>${cyMarks.length ? ' at ' + cyMarks.map(e => clockOf(epMin(e))).join(', ') : ''}</span>` +
+    (gaps.length ? `<span>Gaps: <b>${gaps.map(g => fmt(g)).join(', ')} min</b></span><span>Average cycle: <b>${fmt(mean(gaps))} min</b></span>` : '<span>Tap at least two hilltops to measure a cycle</span>') +
+    `<span>Pages meeting the slow-wave rule: <b>${nMeet}</b>, of which <b>${fmt(100 * nFirst / nMeet)}%</b> in the first half of the night</span>`;
+}
+$('c-cyc').addEventListener('click', e => {
+  const r = e.target.getBoundingClientRect(), hours = NEP * NT.epochSec / 3600, P = plotArea(r.width, r.height, [0, hours], [0, 1.12], { l: 44, r: 12, t: 10, b: 38 });
+  let ep = Math.round(P.invX(e.clientX - r.left) * 3600 / NT.epochSec); if (ep < 0 || ep >= NEP) return;
+  const near = cyMarks.findIndex(m => Math.abs(m - ep) < 12); if (near >= 0) { cyMarks.splice(near, 1); cyDraw(); return; }
+  let best = ep; for (let q = Math.max(0, ep - 20); q <= Math.min(NEP - 1, ep + 20); q++) if (DSM[q] > DSM[best]) best = q; // snap to the local top
+  if (!cyMarks.includes(best)) cyMarks.push(best); cyMarks.sort((a, b) => a - b); cyDraw(); });
+$('cy-auto').onclick = () => { cyMarks = [...AUTO]; cyDraw(); };
+$('cy-clear').onclick = () => { cyMarks = []; cyDraw(); };
+register(cyDraw);
+
+// ═════ quiz ═════
+buildQuiz('ee-quiz', [
+  { q: 'An electrode is called C3. Where is it?', options: ['Centre of the head, left side', 'Centre of the head, right side', 'Back of the head, midline'],
+    answer: 'Centre of the head, left side', why: 'C = central; odd numbers are on the left, even on the right, z on the midline.' },
+  { q: 'A big, smooth bump lasting a fraction of a second, largest at Fp1 and Fp2, while the person is awake. What is it most likely?', options: ['A K-complex', 'A blink', 'Mains hum'],
+    answer: 'A blink', why: 'Blinks are large, short deflections that are strongest at the front of the head, closest to the eyes.' },
+  { q: 'You count about 10 waves per second at the back of the head, eyes closed. Which rhythm is it?', options: ['Delta', 'Alpha', 'Beta'],
+    answer: 'Alpha', why: 'Alpha (about 8–12 Hz) is largest at the back of the head with the eyes closed and fades when the eyes open.' },
+  { q: 'Slow waves of at least 75 µV fill 9 of the 30 seconds of a page. Which stage?', options: ['N1', 'N2', 'N3'],
+    answer: 'N3', why: '9 of 30 seconds is 30%, more than the 20% (6 s) the deep-sleep rule needs.' },
+  { q: 'Why can\'t the EEG alone tell REM sleep from N1?', options: ['REM has no EEG', 'In both the EEG is low and mixed; REM needs the eyes and the chin', 'N1 only happens in the morning'],
+    answer: 'In both the EEG is low and mixed; REM needs the eyes and the chin', why: 'REM is recognised by rapid eye movements and the lowest chin-muscle tone, so the rules require EOG and chin EMG.' },
+  { q: 'In a normal night, when is there most deep sleep?', options: ['In the first half', 'Evenly through the night', 'In the last hours'],
+    answer: 'In the first half', why: 'Deep sleep is longest early in the night, and REM periods get longer towards the morning. In this night almost all slow-wave pages are in the first half.' }
+]);
+</script>
+</body>
+</html>
