@@ -579,7 +579,7 @@ function cnDraw() {
   const pad = 0.12 * (hi - lo || 1);
   c = fit($('c-cnt2'), narrow() ? 190 : 220); P = plotArea(c.w, c.h, [s0, s0 + 1], [lo - pad, hi + pad], { l: 52, r: 12, t: 12, b: 34 });
   c.ctx.save(); c.ctx.strokeStyle = alpha(C('border2'), 0.4); for (let k = 0; k <= 10; k++) { const x = P.X(s0 + k / 10); c.ctx.beginPath(); c.ctx.moveTo(x, P.pad.t); c.ctx.lineTo(x, c.h - P.pad.b); c.ctx.stroke(); } c.ctx.restore();
-  axes(c.ctx, P, { xlabel: `the second from ${s0} to ${s0 + 1} s, zoomed in (lines every 0.1 s)`, ylabel: 'µV', xticks: [0, 0.25, 0.5, 0.75, 1].map(v => [s0 + v, fmt(s0 + v, 2)]), grid: false });
+  axes(c.ctx, P, { xlabel: [`the second from ${s0} to ${s0 + 1} s, zoomed in (lines every 0.1 s)`, `${s0} to ${s0 + 1} s, zoomed in (lines every 0.1 s)`], ylabel: 'µV', xticks: [0, 0.25, 0.5, 0.75, 1].map(v => [s0 + v, fmt(s0 + v, 2)]), grid: false });
   trace(c.ctx, P, p.x, FS, 0, i0, Math.min(i1 + 1, p.x.length), C('blue'), 2);
   const est = rhythm(p.x, i0 + FS / 2), yb = filtfilt(p.x, [biq('hp', Math.max(0.3, est / 1.6), FS), biq('lp', Math.min(45, est * 1.6), FS)], FS * 2), pk = [];
   for (let i = Math.max(1, i0); i < Math.min(i1, p.x.length - 1); i++) if (yb[i] > yb[i - 1] && yb[i] >= yb[i + 1] && yb[i] > 0) pk.push(i);
