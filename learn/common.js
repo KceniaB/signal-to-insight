@@ -79,17 +79,48 @@ function plotArea(w, h, xr, yr, pad = { l: 44, r: 14, t: 14, b: 34 }) {
   const invY = py => yr[0] + (h - pad.b - py) / (h - pad.t - pad.b) * (yr[1] - yr[0]);
   return { X, Y, invX, invY, pad, w, h, xr, yr };
 }
+// ── keep canvas text inside the canvas (narrow phone screens) ──
+// Sets ctx.font for `s` and returns the x to draw it at. Nothing changes when the text already fits,
+// so wide screens look exactly as before. Otherwise the font shrinks (down to FIT_MIN px) and, if
+// still needed, the text slides back inside the edge. shrink = false only slides (used for tick labels).
+const FIT_MIN = 9;
+function fitText(ctx, s, x, size, fontOf, shrink = true) {
+  ctx.font = fontOf(size);
+  const t = ctx.getTransform();
+  if (!t.a || Math.abs(t.b) > 1e-6 || Math.abs(t.c) > 1e-6) return x;   // rotated text: leave as is
+  const lo = -t.e / t.a + 3, hi = (ctx.canvas.width - t.e) / t.a - 3;   // visible x-range in drawing units
+  const a = ctx.textAlign, right = a === 'right' || a === 'end', centre = a === 'center';
+  const left0 = m => centre ? x - m / 2 : right ? x - m : x;
+  const room = centre ? hi - lo : right ? x - lo : hi - x;
+  let sz = size;
+  while (shrink && ctx.measureText(s).width > room && sz > FIT_MIN) { sz = Math.max(FIT_MIN, sz - 0.5); ctx.font = fontOf(sz); }
+  const m = ctx.measureText(s).width, x0 = left0(m);
+  if (x0 + m > hi) x -= Math.min(x0 + m - hi, x0 - lo);   // slide left, but never past the left edge
+  else if (x0 < lo) x += lo - x0;
+  return x;
+}
+const MONO = (size, bold = false) => `${bold ? '600 ' : ''}${size}px JetBrains Mono, monospace`;
+
+// xlabel can be one string, or a list from longest to shortest: the first one that fits at full size is
+// used (else the shortest one, shrunk to fit).
+function pickLabel(ctx, labels, room, size) {
+  const list = Array.isArray(labels) ? labels : [labels];
+  ctx.font = MONO(size);
+  return list.find(s => ctx.measureText(s).width <= room) || list[list.length - 1];
+}
 function axes(ctx, P, { xlabel = '', ylabel = '', xticks = null, yticks = null, grid = true } = {}) {
   const { X, Y, pad, w, h, xr, yr } = P;
   ctx.save();
   ctx.strokeStyle = C('border2'); ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
   ctx.fillStyle = C('muted'); ctx.font = '11px JetBrains Mono, monospace';
-  if (xticks) { ctx.textAlign = 'center'; for (const [v, t] of xticks) { ctx.fillText(t, X(v), h - pad.b + 15);
+  if (xticks) { ctx.textAlign = 'center'; for (const [v, t] of xticks) { ctx.fillText(t, fitText(ctx, t, X(v), 11, MONO, false), h - pad.b + 15);
     if (grid) { ctx.strokeStyle = alpha(C('border2'), 0.4); ctx.beginPath(); ctx.moveTo(X(v), pad.t); ctx.lineTo(X(v), h - pad.b); ctx.stroke(); } } }
   if (yticks) { ctx.textAlign = 'right'; for (const [v, t] of yticks) { ctx.fillText(t, pad.l - 6, Y(v) + 4);
     if (grid) { ctx.strokeStyle = alpha(C('border2'), 0.4); ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(w - pad.r, Y(v)); ctx.stroke(); } } }
-  ctx.textAlign = 'center'; if (xlabel) ctx.fillText(xlabel, (pad.l + w - pad.r) / 2, h - 4);
+  ctx.textAlign = 'center';
+  if (xlabel) { const s = pickLabel(ctx, xlabel, w - 6, 11); ctx.fillText(s, fitText(ctx, s, (pad.l + w - pad.r) / 2, 11, MONO), h - 4); }
+  ctx.font = '11px JetBrains Mono, monospace';
   if (ylabel) { ctx.translate(12, (pad.t + h - pad.b) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(ylabel, 0, 0); }
   ctx.restore();
 }
@@ -99,12 +130,16 @@ function dot(ctx, x, y, r, fill, stroke) {
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
 }
 function text(ctx, s, x, y, color, align = 'left', size = 12, bold = false) {
-  ctx.fillStyle = color; ctx.textAlign = align; ctx.font = `${bold ? '600 ' : ''}${size}px JetBrains Mono, monospace`; ctx.fillText(s, x, y);
+  ctx.fillStyle = color; ctx.textAlign = align;
+  ctx.fillText(s, fitText(ctx, s, x, size, sz => MONO(sz, bold)), y);
 }
 function vline(ctx, P, x, color, label, dash = []) {
   ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash);
   ctx.beginPath(); ctx.moveTo(P.X(x), P.pad.t); ctx.lineTo(P.X(x), P.h - P.pad.b); ctx.stroke(); ctx.restore();
-  if (label) text(ctx, label, P.X(x) + 5, P.pad.t + 12, color);
+  if (!label) return;
+  ctx.font = MONO(12);   // label goes right of the line, or left of it if there is no room on the right
+  const onLeft = P.X(x) + 5 + ctx.measureText(label).width > P.w - 3;
+  text(ctx, label, onLeft ? P.X(x) - 5 : P.X(x) + 5, P.pad.t + 12, color, onLeft ? 'right' : 'left');
 }
 function histogram(values, lo, hi, bins) {
   const counts = new Array(bins).fill(0), bw = (hi - lo) / bins;
