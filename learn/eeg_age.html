@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How the EEG Changes with Age · Signal to Insight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="learn.css">
+<script src="common.js"></script>
+<script src="data/signals_data.js"></script>
+<style>
+  .stepnav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 24px 0 8px; }
+  .stepnav a { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; color: var(--muted); font-size: 0.82rem; line-height: 1.35; }
+  .stepnav a b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--blue); letter-spacing: 0.1em; margin-bottom: 2px; }
+  .stepnav a:hover { border-color: var(--blue); text-decoration: none; color: var(--text); }
+  @media (max-width: 820px) { .stepnav { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 480px) { .stepnav { grid-template-columns: repeat(2, 1fr); } }
+  .controls .group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .note { border: 1px dashed var(--border2); border-radius: 10px; padding: 10px 14px; color: var(--muted); font-size: 0.9rem; margin: 16px 0; max-width: 800px; }
+  .sim { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--orange); border: 1px solid var(--orange); border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+  .real { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--green); border: 1px solid var(--green); border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+  .pub { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--blue); border: 1px solid var(--blue); border-radius: 10px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px; }
+  .panel { background: var(--bg); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 14px; font-size: 0.92rem; color: var(--muted); margin-top: 12px; }
+  .panel b { color: var(--text); }
+  .src { font-size: 0.8rem; color: var(--muted); }
+  .credits li { margin: 8px 0; color: var(--muted); font-size: 0.9rem; }
+  .gap { height: 14px; }
+  /* stat cards */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+  @media (max-width: 820px) { .stats { grid-template-columns: 1fr 1fr; } }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; color: var(--muted); font-size: 0.86rem; }
+  .stat .big { display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 600; color: var(--text); line-height: 1.2; }
+  .stat .who { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--blue); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+  .stat .src { display: block; margin-top: 8px; font-size: 0.74rem; }
+  /* change-since-20 bars */
+  .bars { display: grid; gap: 12px; margin-top: 6px; }
+  .bar-row { display: grid; grid-template-columns: minmax(150px, 230px) 1fr minmax(80px, 100px); gap: 12px; align-items: center; }
+  .bar-row .nm { color: var(--text); font-size: 0.9rem; line-height: 1.3; }
+  .bar-row .nm small { display: block; color: var(--muted); font-size: 0.74rem; }
+  .bar-row .track { position: relative; height: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+  .bar-row .track::after { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--border2); }
+  .bar-row .fill { position: absolute; top: 2px; bottom: 2px; border-radius: 6px; transition: width .25s, left .25s; }
+  .bar-row .val { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text); text-align: right; }
+  @media (max-width: 560px) { .bar-row { grid-template-columns: 1fr 70px; } .bar-row .track { grid-column: 1 / -1; grid-row: 2; } }
+  .agebox { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+  .agebox input[type=range] { width: min(320px, 70vw); accent-color: var(--blue); }
+  .agebox b { color: var(--text); font-size: 1.1rem; }
+  /* direction table */
+  .dir { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .dir.dn { color: var(--blue); } .dir.up { color: var(--orange); }
+  /* timeline */
+  .tl { position: relative; margin: 18px 0 8px; padding-left: 26px; }
+  .tl::before { content: ''; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; background: var(--border2); }
+  .tl-item { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
+  .tl-item::before { content: ''; position: absolute; left: -23px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--blue)); box-shadow: 0 0 0 3px var(--bg); }
+  .tl-item .age { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--c, var(--blue)); font-weight: 600; }
+  .tl-item .kind { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); border: 1px solid var(--border2); border-radius: 10px; padding: 0 7px; margin-left: 8px; }
+  .tl-item p { color: var(--text); font-size: 0.93rem; margin-top: 3px; }
+  .tl-item .src { margin-top: 3px; }
+  .tl-item[hidden] { display: none; }
+  .ba-legend { margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">← Signal to Insight</a>
+  <nav>
+    <a href="ml_basics.html">Machine Learning</a>
+    <a href="stats_basics.html">Statistics</a>
+    <a href="signals.html">Signals</a>
+    <a href="eeg_reading.html">Reading an EEG</a>
+    <a class="active" href="eeg_age.html">EEG &amp; Age</a>
+    <a href="memory_gym.html">Memory Gym</a>
+  </nav>
+  <button class="theme-btn" id="theme-btn" onclick="toggleTheme(this)">🌙</button>
+</div>
+
+<main>
+<div class="hero">
+  <div class="label">// learn · interactive · EEG across the lifespan</div>
+  <h1>How the EEG changes with age, awake and asleep</h1>
+  <p>The same brain makes different waves at 3 months, at 30 and at 90. Here is what changes, step by step, and what counts as normal.
+     This page builds on <a href="eeg_reading.html">How to read an EEG, step by step</a> (electrode names, artifacts, sleep stages):
+     start there if “N2” or “75 µV” are new to you.</p>
+  <div class="stepnav">
+    <a href="#awake"><b>STEP 1</b>Awake: the rhythm speeds up</a>
+    <a href="#night"><b>STEP 2</b>The night changes shape</a>
+    <a href="#slow"><b>STEP 3</b>Slow waves shrink</a>
+    <a href="#spindles"><b>STEP 4</b>Spindles come and go</a>
+    <a href="#brainage"><b>STEP 5</b>Brain age</a>
+    <a href="#lifetime"><b>STEP 6</b>A lifetime on one line</a>
+  </div>
+  <div class="toc"><a href="#normal">Normal ageing or a warning sign?</a><a href="#cheat">Cheat sheet</a><a href="#quiz">Quiz</a><a href="#credits">Data &amp; credits</a></div>
+  <div class="note">📌 <b>About the data.</b> Three kinds of numbers appear here, each with a tag.
+    <span class="real">real</span> traces come from one healthy adult’s night (CAP Sleep Database, record n16, on PhysioNet), the same recording used on the other EEG pages.
+    <span class="pub">published</span> numbers are results from studies of many people, with the source next to each one.
+    <span class="sim">simulated</span> traces and points are drawn by the page to show an idea. No recording of a baby or an older adult is used.</div>
+</div>
+
+<!-- 1 · awake -->
+<section class="lesson" id="awake">
+  <div class="label">step 1 — awake, eyes closed</div>
+  <h2>The back-of-the-head rhythm speeds up</h2>
+  <p class="lead">Relax with your eyes closed and the back of your head shows a steady rhythm. In adults it runs at <strong>8–12 Hz, typically about 10 Hz</strong>
+    (Caplan et al., 2015): the alpha rhythm. Babies have a version of it too, only slower. Pick an age, then count the waves in the shaded second.</p>
+  <div class="widget">
+    <div class="controls"><div class="group" id="aw-btns"></div></div>
+    <canvas id="c-aw"></canvas>
+    <div class="legend"><span><i style="background:var(--green)"></i>real adult, eyes closed, P4–O2 (CAP n16)</span><span><i style="background:var(--orange)"></i>simulated rhythm at the typical speed for the chosen age</span></div>
+    <div class="readout" id="aw-read"></div>
+    <div class="panel" id="aw-note"></div>
+    <div class="gap"></div>
+    <canvas id="c-ladder" style="cursor:pointer"></canvas>
+    <div class="caption">Each dot is a published typical value, and the bar shows the range given in the source. Tap a dot to choose that age.
+      Studies measure this rhythm in slightly different ways (eyes closed or open, different channels), so treat the ages as approximate.
+      In the simulated trace only the speed changes: the height is kept the same on purpose.</div>
+  </div>
+</section>
+
+<!-- 2 · night -->
+<section class="lesson" id="night">
+  <div class="label">step 2 — the whole night</div>
+  <h2>The night changes shape</h2>
+  <p class="lead">Across a lifetime, the stages don’t just get longer or shorter. Each one takes a different share of the night. The biggest changes happen early in life.</p>
+  <div class="stats">
+    <div class="stat"><span class="who">newborn</span><span class="big">≈ 50%</span>of a full-term newborn’s sleep is REM sleep, called “active sleep” in babies.<span class="src">Chen et al., 2022 <span class="pub">published</span></span></div>
+    <div class="stat"><span class="who">from about age 3</span><span class="big">≈ 20%</span>REM settles at about a fifth of sleep, stays roughly there into adulthood, and dips slightly late in life.<span class="src">Chen et al., 2022 <span class="pub">published</span></span></div>
+    <div class="stat"><span class="who">ages 5–15</span><span class="big">≈ 7% / 5 y</span>Deep-sleep share falls, and N2 share rises, by about 7% every five years.<span class="src">Ohayon et al., 2004 <span class="pub">published</span></span></div>
+    <div class="stat"><span class="who">ages 12 → 14</span><span class="big">−25%</span>Deep-sleep (NREM delta) power fell by a quarter in two years, in children followed over time.<span class="src">Feinberg et al., 2006 <span class="pub">published</span></span></div>
+  </div>
+  <p class="lead">In adults the changes are slower but steady. Move the slider to compare a night at any age with a night at 20.</p>
+  <div class="widget">
+    <div class="agebox"><label for="lf-age">Age</label><input type="range" id="lf-age" min="20" max="90" step="1" value="60"><b id="lf-age-v">60</b> <span>compared with age 20</span></div>
+    <div class="bars" id="lf-bars"></div>
+    <div class="readout" id="lf-rem"></div>
+    <div class="caption"><span class="pub">published</span> Rough group trends from a meta-analysis of 65 studies of 3,577 healthy people aged 5–102 (Ohayon et al., 2004).
+      Rates: total sleep about 10 min less per decade; deep-sleep share about 2% less per decade; time awake after falling asleep about 10 min more per decade from age 30;
+      sleep efficiency about 3% less per decade, clearest from age 40 and still falling in very old age. After 60, only sleep efficiency kept falling significantly,
+      so the other bars stop growing at 60. These are averages: one person’s night can differ by much more.</div>
+  </div>
+</section>
+
+<!-- 3 · slow waves -->
+<section class="lesson" id="slow">
+  <div class="label">step 3 — deep sleep up close</div>
+  <h2>Slow waves get smaller, and fewer</h2>
+  <p class="lead">Deep sleep (N3) is scored when slow waves of 0.5–2 Hz, at least <strong>75 µV</strong> from trough to peak, fill more than 20% of a 30-second page
+    (Lambert &amp; Peter-Derex, 2023). The rule uses a fixed height, but slow waves get smaller with age.</p>
+  <div class="widget">
+    <div class="controls"><div class="group" id="sw-btns"></div></div>
+    <canvas id="c-sw"></canvas>
+    <div class="caption"><span class="pub">published</span> Average slow waves in healthy younger (20–28) and older (50–71) adults, testing group of Rosinvil et al. (2020), Table 3,
+      detected with the standard rule (at least 75 µV trough to peak). Older adults’ waves were smaller, and there were fewer of them, most of all in older men.</div>
+  </div>
+  <h3>What if the same night had smaller waves?</h3>
+  <p class="lead">Take a real deep-sleep page and shrink every wave a little. Watch how much of it still counts as N3.</p>
+  <div class="widget">
+    <div class="controls">
+      <label for="sh-pct">shrink waves by <input type="range" id="sh-pct" min="0" max="40" step="1" value="0"> <b id="sh-pct-v">0%</b></label>
+      <div class="group" id="sh-btns"></div>
+    </div>
+    <canvas id="c-shrink"></canvas>
+    <div class="legend"><span><i style="background:var(--muted)"></i>raw EEG</span><span><i style="background:var(--purple)"></i>slow part (0.3–4 Hz)</span><span><i style="background:var(--green)"></i>wave meets the slow-wave rule</span><span><i style="background:var(--yellow)"></i>75 µV</span></div>
+    <div class="readout" id="sh-read"></div>
+    <div class="caption"><span class="real">real</span> page: CAP n16, deep sleep, channel C4–A1. The rule really uses a frontal channel, which this copy doesn’t have, so this is an approximation
+      (as on the EEG page). <span class="sim">simulated</span> Shrinking it is a thought experiment, not an older person’s recording. The −14% and −18% buttons are the average height gaps
+      between older and younger women and men above. This page is very deep, so it stays N3 even then; pages closer to the 20% line are the ones that flip.</div>
+  </div>
+  <div class="callout purple"><b>Two things change, not one.</b> Smaller waves slip under the 75 µV bar, so less sleep gets scored as N3. Researchers have long thought the height rule
+    explains much of the age drop in deep sleep (Colrain et al., 2010). But when Rosinvil et al. (2020) loosened the height criteria for older adults, they <em>still</em> found fewer slow waves.
+    In their words, an age-related decline in slow-wave generation, “rather than an artifact in the detection amplitude criteria”. Older brains make smaller waves, and also fewer of them.</div>
+</section>
+
+<!-- 4 · spindles -->
+<section class="lesson" id="spindles">
+  <div class="label">step 4 — the signs of N2</div>
+  <h2>Spindles arrive at 6–9 weeks, and thin out later</h2>
+  <p class="lead">Sleep spindles are short bursts of about 11–16 Hz, the hallmark of N2 sleep. The first ones can be seen on the scalp EEG of babies <strong>as early as 6 to 9 weeks
+    after birth</strong> (Ventura et al., 2021). Below is a real N2 page from a healthy adult. The spindle finder marks the bursts.</p>
+  <div class="widget">
+    <canvas id="c-sp"></canvas>
+    <div class="legend"><span><i style="background:var(--muted)"></i>raw EEG, C4–A1</span><span><i style="background:var(--purple)"></i>spindle band (11–16 Hz), drawn ×1.6 below</span><span><i style="background:var(--purple);opacity:.35"></i>burst found</span></div>
+    <div class="readout" id="sp-read"></div>
+    <div class="caption"><span class="real">real</span> CAP n16, light sleep. Spindle finder: 11–16 Hz bursts lasting at least 0.5 s, the same one as on the EEG page.</div>
+  </div>
+  <p class="lead">In older adults these bursts become fewer and shorter. Crowley et al. (2002) compared 14 healthy young adults (mean age 21) with 20 healthy older adults (mean age 75.5):</p>
+  <div class="table-wrap"><table class="cheat">
+    <tr><th>Feature</th><th>Older vs young</th><th>Note</th></tr>
+    <tr><td>Spindles: number and density</td><td><span class="dir dn">↓ lower</span></td><td>also lower across the whole night in 60–85-year-olds vs 17–24-year-olds (Peters et al., 2014)</td></tr>
+    <tr><td>Spindle duration</td><td><span class="dir dn">↓ shorter</span></td><td></td></tr>
+    <tr><td>Frequency inside a spindle</td><td><span class="dir up">↑ slightly higher</span></td><td>by less than 0.5 Hz</td></tr>
+    <tr><td>K-complexes: number and density</td><td><span class="dir dn">↓ lower</span></td><td>spindle duration and K-complex density together predicted over 90% of the variance in age in that sample</td></tr>
+  </table></div>
+  <p class="src">Crowley et al., 2002; Peters et al., 2014 <span class="pub">published</span></p>
+</section>
+
+<!-- 5 · brain age -->
+<section class="lesson" id="brainage">
+  <div class="label">step 5 — let a model read the night</div>
+  <h2>Brain age: guessing age from one night of sleep</h2>
+  <p class="lead">Sleep EEG changes so steadily with age that a model can learn to guess someone’s age from a single night. Sun et al. (2019) trained one on
+    <strong>2,532</strong> sleep recordings (ages 18–80). From every 30-second page they took 102 time and frequency features, averaged them per sleep stage (510 numbers per night),
+    and predicted age. In healthy people the guess was off by <strong>7.6 years</strong> on average (correlation 0.83). The gap is the
+    <strong>brain age index: BAI = brain age − real age</strong>.</p>
+  <div class="widget">
+    <div class="controls"><div class="group" id="ba-btns"></div></div>
+    <canvas id="c-ba" style="cursor:crosshair"></canvas>
+    <div class="legend ba-legend"><span><i style="background:var(--blue)"></i>simulated people</span><span><i style="background:var(--orange)"></i>simulated group with brains 4 years “older”</span><span><i style="background:var(--muted)"></i>brain age = real age</span></div>
+    <div class="readout" id="ba-read"></div>
+    <div class="caption"><span class="sim">simulated</span> 260 made-up people, with guesses scattered so the average error is the 7.6 years reported by Sun et al. Tap a dot to see its BAI.
+      The orange group is shifted by 4 years, about the average excess Sun et al. found in people with significant neurological or psychiatric disease.
+      Notice the scale: a 4-year shift is smaller than the 7.6-year error for one person, so the shift shows up in group averages more clearly than in any single dot.</div>
+  </div>
+  <p class="lead">Does a higher BAI mean anything? Ye et al. (2020) computed it for sleep studies of 5,144 patients at a sleep clinic. The average BAI rose step by step with cognitive impairment:</p>
+  <div class="widget">
+    <canvas id="c-bai"></canvas>
+    <div class="caption"><span class="pub">published</span> Mean BAI (± standard error) by group, from the abstract of Ye et al. (2020): no dementia 0.20 (0.42), symptomatic 0.58 (0.41),
+      mild cognitive impairment (MCI) 1.65 (1.20), dementia 4.18 (1.02) years. This was a cross-sectional study: it shows an association, not a cause and not a test for one person.
+      The authors call BAI a promising biomarker.</div>
+  </div>
+
+  <h3 id="normal" style="scroll-margin-top:80px">Normal ageing or a warning sign?</h3>
+  <div class="callout green"><b>Usually normal with age.</b> Less deep sleep, smaller and fewer slow waves, fewer and shorter spindles, more time awake at night
+    (steps 2–4). The awake rhythm mostly holds its speed: healthy 60–74-year-olds had the same alpha peak frequency as 18–30-year-olds (Caplan et al., 2015).</div>
+  <div class="callout orange"><b>Worth a closer look.</b> An adult’s awake rhythm below <strong>8 Hz</strong> is considered abnormally slow by most clinicians (Peltz et al., 2010).
+    That line gets blurry in very old age, though: in 12 healthy people aged 91–99 the average was 8.6 Hz, and 4 of the 12 were below 8 Hz.</div>
+  <div class="callout purple"><b>What changes in Alzheimer’s disease.</b> The awake EEG slows: more delta and theta, less alpha and beta at the back of the head. In sleep, spindles are
+    less frequent, shorter and less well formed (Tsolaki et al., 2014). These are group findings from research, not a way to diagnose anyone: this page is for learning only.</div>
+</section>
+
+<!-- 6 · lifetime -->
+<section class="lesson" id="lifetime">
+  <div class="label">step 6 — zoom out</div>
+  <h2>A lifetime on one line</h2>
+  <p class="lead">Everything above in one timeline. Filter by awake or asleep.</p>
+  <div class="controls"><div class="group" id="tl-btns"></div></div>
+  <div class="tl" id="tl"></div>
+</section>
+
+<section class="lesson" id="cheat">
+  <div class="label">cheat sheet</div>
+  <h2>What to expect at each age</h2>
+  <div class="table-wrap"><table class="cheat">
+    <tr><th>Age</th><th>Awake, eyes closed (back of head)</th><th>Asleep</th></tr>
+    <tr><td>Newborn</td><td>no clear back rhythm yet</td><td>about half of sleep is REM (“active sleep”)</td></tr>
+    <tr><td>6–9 weeks</td><td></td><td>first sleep spindles</td></tr>
+    <tr><td>3 months</td><td>rhythm appears, ≈ 3–5 Hz</td><td></td></tr>
+    <tr><td>12 months</td><td>≈ 6–7 Hz</td><td></td></tr>
+    <tr><td>3 years</td><td></td><td>REM ≈ 20% of sleep, then roughly stable</td></tr>
+    <tr><td>7–8 years</td><td>enters the alpha range (≥ 8 Hz)</td><td>deep sleep share falling (ages 5–15)</td></tr>
+    <tr><td>Teens</td><td>still speeding up slightly</td><td>deep-sleep power drops fast (−25% from 12 to 14)</td></tr>
+    <tr><td>Adults</td><td>8–12 Hz, ≈ 10 Hz</td><td>per decade: −10 min sleep, −2% deep sleep; +10 min awake at night from 30</td></tr>
+    <tr><td>60–75</td><td>same speed as young adults (healthy)</td><td>fewer, smaller slow waves; fewer, shorter spindles; sleep efficiency keeps falling</td></tr>
+    <tr><td>90+</td><td>≈ 8.6 Hz on average; under 8 Hz in some healthy people</td><td></td></tr>
+  </table></div>
+  <p class="src">Sources: see each step above and Data &amp; credits below. Ages are approximate; individuals vary.</p>
+</section>
+
+<section class="lesson quiz" id="quiz">
+  <div class="label">check yourself</div>
+  <h2>Quick quiz</h2>
+  <div id="quizbox"></div>
+</section>
+
+<section class="lesson" id="credits">
+  <div class="label">data &amp; credits</div>
+  <h2>Data &amp; credits</h2>
+  <p class="lead">The EEG traces are real and come from <a href="https://physionet.org" target="_blank" rel="noopener">PhysioNet</a>, shared under the Open Data Commons
+    Attribution License v1.0. They are the short excerpts that come as sample records with the WFDB Python package (MIT Laboratory for Computational Physiology), the same ones used on the
+    Signals and EEG pages. Every age effect on this page is a published result, cited below. Simulated: the rhythms in step 1, the shrunken page in step 3 and the scatter in step 5, all labelled.</p>
+  <ul class="credits">
+    <li><b>EEG, steps 1, 3 and 4:</b> CAP Sleep Database, record n16 (control with no pathology; 5 EEG channels at 100 Hz in this copy). Terzano MG, Parrino L,
+      et al. Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep. <i>Sleep Med</i> 2001;2(6):537–553.
+      <a href="https://physionet.org/content/capslpdb/" target="_blank" rel="noopener">PhysioNet</a></li>
+    <li><b>PhysioNet:</b> Pollard T, Moody BE, Lehman L, et al. PhysioNet as a global platform for biomedical research. <i>Nature Health</i> 2026.
+      And: Goldberger AL, Amaral LAN, Glass L, et al. PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex
+      physiologic signals. <i>Circulation</i> 2000;101(23):e215–e220.</li>
+  </ul>
+  <h3>Published results used on this page</h3>
+  <ul class="credits">
+    <li>Saby JN, Marshall PJ. The utility of EEG band power analysis in the study of infancy and early childhood. <i>Dev Neuropsychol</i> 2012;37(3):253–273.
+      (Back rhythm from about 3 months at 3–5 Hz, 6–7 Hz by 12 months.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3347767" target="_blank" rel="noopener">PMC</a></li>
+    <li>Cellier D, Riddle J, Petersen I, Hwang K. The development of theta and alpha neural oscillations from ages 3 to 24 years. <i>Dev Cogn Neurosci</i> 2021;50:100969.
+      (Dominant posterior rhythm moves from theta to alpha around 7–8 years; peak frequency rises up to 24.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8249779" target="_blank" rel="noopener">PMC</a></li>
+    <li>Caplan JB, Bottomley M, Kang P, Dixon RA. Distinguishing rhythmic from non-rhythmic brain activity during rest in healthy neurocognitive aging. <i>NeuroImage</i> 2015;112:341–352.
+      (Alpha 8–12 Hz, typically ~10 Hz; peak frequency not dependent on age, 60–74 vs 18–30.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4408255" target="_blank" rel="noopener">PMC</a></li>
+    <li>Peltz CB, Kim HL, Kawas CH. Abnormal EEGs in cognitively and physically healthy oldest-old: findings from The 90+ Study. <i>J Clin Neurophysiol</i> 2010;27(4):292–295.
+      (Below 8 Hz considered abnormal; 12 healthy people aged 91–99: mean 8.6 Hz, 33% below 8 Hz.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2928050" target="_blank" rel="noopener">PMC</a></li>
+    <li>Chen HL, Gao JX, Chen YN, et al. Rapid eye movement sleep during early life: a comprehensive narrative review. <i>Int J Environ Res Public Health</i> 2022;19(20):13101.
+      (REM ≈ 50% of sleep in full-term newborns; ≈ 20% from about 3 years.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9602694" target="_blank" rel="noopener">PMC</a></li>
+    <li>Ohayon MM, Carskadon MA, Guilleminault C, Vitiello MV. Meta-analysis of quantitative sleep parameters from childhood to old age in healthy individuals: developing normative
+      sleep values across the human lifespan. <i>Sleep</i> 2004;27(7):1255–1273. (Per-decade rates in step 2; ages 5–15 changes; only sleep efficiency keeps falling after 60.)</li>
+    <li>Feinberg I, Higgins LM, Khaw WY, Campbell IG. The adolescent decline of NREM delta, an indicator of brain maturation, is linked to age and sex but not to pubertal stage.
+      <i>Am J Physiol Regul Integr Comp Physiol</i> 2006;291(6):R1724–R1729. (Delta power −25% between 12 and 14.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2730182" target="_blank" rel="noopener">PMC</a></li>
+    <li>Lambert I, Peter-Derex L. Spotlight on sleep stage classification based on EEG. <i>Nat Sci Sleep</i> 2023;15:479–490. (N3 rule: 0.5–2 Hz, ≥ 75 µV, more than 20% of the page.)</li>
+    <li>Rosinvil T, Bouvier J, Dubé J, et al. Are age and sex effects on sleep slow waves only a matter of electroencephalogram amplitude? <i>Sleep</i> 2021;44(3):zsaa186 (online 2020).
+      (Slow-wave height and density by age and sex, Table 3.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7953219" target="_blank" rel="noopener">PMC</a></li>
+    <li>Colrain IM, Crowley KE, Nicholas CL, et al. Sleep evoked delta frequency responses show a linear decline in amplitude across the adult lifespan. <i>Neurobiol Aging</i> 2010;31(5):874–883 (online 2008).
+      (The 75 µV rule and the age drop in deep sleep.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3607371" target="_blank" rel="noopener">PMC</a></li>
+    <li>Ventura S, Mathieson SR, O’Toole JM, Livingstone V, Ryan MA, Boylan GB. Electroencephalographic sleep macrostructure and sleep spindles in early infancy. <i>Sleep</i> 2022;45(1):zsab262 (online 2021).
+      (First spindles at 6–9 weeks.) <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8754499" target="_blank" rel="noopener">PMC</a></li>
+    <li>Crowley K, Trinder J, Kim Y, Carrington M, Colrain IM. The effects of normal aging on sleep spindle and K-complex production. <i>Clin Neurophysiol</i> 2002;113(10):1615–1622.</li>
+    <li>Peters KR, Ray LB, Fogel S, Smith V, Smith CT. Age differences in the variability and distribution of sleep spindle and rapid eye movement densities. <i>PLoS ONE</i> 2014;9(3):e91047.
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3944933" target="_blank" rel="noopener">PMC</a></li>
+    <li>Sun H, Paixao L, Oliva JT, et al. Brain age from the electroencephalogram of sleep. <i>Neurobiol Aging</i> 2019;74:112–120. (2,532 recordings; 7.6-year error; BAI.)
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6478501" target="_blank" rel="noopener">PMC</a></li>
+    <li>Ye E, Sun H, Leone MJ, et al. Association of sleep electroencephalography-based brain age index with dementia. <i>JAMA Netw Open</i> 2020;3(9):e2017357.
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7522697" target="_blank" rel="noopener">PMC</a></li>
+    <li>Tsolaki A, Kazis D, Kompatsiaris I, Kosmidou V, Tsolaki M. Electroencephalogram and Alzheimer’s disease: clinical and research approaches. <i>Int J Alzheimers Dis</i> 2014;2014:349249.
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4020452" target="_blank" rel="noopener">PMC</a></li>
+  </ul>
+</section>
+</main>
+
+<footer>Part of <a href="../index.html">Signal to Insight</a> · Kcenia Bougrova · Real EEG from PhysioNet (CAP Sleep Database, ODC-By 1.0); age effects from the published studies cited; simulated parts are labelled.
+  · See also: <a href="eeg_reading.html">How to read an EEG →</a><br><span style="font-size:.8rem">Made with the help of Claude · Dec 2026</span></footer>
+
+<script>
+// ═════ DSP helpers (same as the EEG page; all computed live in the browser) ═════
+function biq(type, fc, fs, Q = Math.SQRT1_2) {
+  fc = Math.min(fc, 0.45 * fs);
+  const w = 2 * Math.PI * fc / fs, c = Math.cos(w), s = Math.sin(w), al = s / (2 * Q), a0 = 1 + al;
+  const b = type === 'lp' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : [(1 + c) / 2, -(1 + c), (1 + c) / 2];
+  return { b0: b[0] / a0, b1: b[1] / a0, b2: b[2] / a0, a1: -2 * c / a0, a2: (1 - al) / a0 };
+}
+function runBiq(x, f) {
+  const y = new Float64Array(x.length); let x1 = x[0], x2 = x[0], y1 = 0, y2 = 0;
+  if (f.b0 + f.b1 + f.b2 !== 0) { const g = (f.b0 + f.b1 + f.b2) / (1 + f.a1 + f.a2); y1 = y2 = g * x[0]; }
+  for (let i = 0; i < x.length; i++) { const v = x[i], o = f.b0 * v + f.b1 * x1 + f.b2 * x2 - f.a1 * y1 - f.a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = o; y[i] = o; }
+  return y;
+}
+function filtfilt(x, filters, pad) {
+  const n = x.length; pad = Math.min(pad, n - 2);
+  const z = new Float64Array(n + 2 * pad);
+  for (let i = 0; i < pad; i++) { z[i] = 2 * x[0] - x[pad - i]; z[n + pad + i] = 2 * x[n - 1] - x[n - 2 - i]; }
+  for (let i = 0; i < n; i++) z[pad + i] = x[i];
+  let y = z; for (const f of filters) y = runBiq(y, f); y.reverse(); for (const f of filters) y = runBiq(y, f); y.reverse();
+  return y.slice(pad, pad + n);
+}
+function trace(ctx, P, y, fs, t0, i0, i1, color, lw = 1.2, offset = 0, gain = 1) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+  for (let i = i0; i < i1; i++) { const px = P.X(t0 + (i - i0) / fs), py = P.Y(y[i] * gain + offset); i === i0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+  ctx.stroke(); ctx.restore();
+}
+function clipTo(ctx, P, fn) { ctx.save(); ctx.beginPath(); ctx.rect(P.pad.l, P.pad.t, P.w - P.pad.l - P.pad.r, P.h - P.pad.t - P.pad.b); ctx.clip(); fn(); ctx.restore(); }
+function secGrid(ctx, P, t0, t1) { ctx.save(); ctx.strokeStyle = alpha(C('border2'), 0.35); ctx.lineWidth = 1;
+  for (let s = Math.ceil(t0); s <= t1; s++) { ctx.beginPath(); ctx.moveTo(P.X(s), P.pad.t); ctx.lineTo(P.X(s), P.h - P.pad.b); ctx.stroke(); } ctx.restore(); }
+const PADS = { l: 52, r: 46, t: 10, b: 34 };
+function scaleBar(ctx, P, uV = 50) { const x = P.w - P.pad.r + 14, y0 = P.Y(-uV / 2), y1 = P.Y(uV / 2);
+  ctx.save(); ctx.strokeStyle = C('yellow'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); ctx.restore();
+  text(ctx, uV + ' µV', x + 4, y1 - 5, C('yellow'), 'center', 10, true); }
+const fmt = (v, d = 0) => Number.isFinite(v) ? v.toFixed(d) : '–';
+const $ = id => document.getElementById(id);
+const narrow = () => window.innerWidth < 640;
+function buttons(id, items, get, set) {          // items: [{k, t}]
+  const box = $(id); box.innerHTML = '';
+  items.forEach(it => { const b = document.createElement('button'); b.className = 'btn' + (get() === it.k ? ' on' : ''); b.textContent = it.t;
+    b.onclick = () => set(it.k); box.appendChild(b); });
+}
+
+// ═════ the real data: CAP n16 pages (same excerpts as the EEG page) ═════
+const FS = SIG.eeg.fs;
+const PAGES = SIG.eeg.epochs.map(e => { const x = Float64Array.from(e.uV), m = mean(Array.from(x)); return { ch: e.ch.replace('-', '–'), x: x.map(v => v - m) }; });
+const AWAKE = PAGES[0], LIGHT = PAGES[1], DEEP = PAGES[2];
+function slowWaves(z, gain = 1) { // one wave = from one upward zero crossing to the next (rule: 0.5–2 Hz, ≥ 75 µV trough to peak)
+  const zc = []; for (let i = 1; i < z.length; i++) if (z[i - 1] < 0 && z[i] >= 0) zc.push(i);
+  const out = [];
+  for (let k = 1; k < zc.length; k++) { const a = zc[k - 1], b = zc[k]; let lo = Infinity, hi = -Infinity;
+    for (let i = a; i < b; i++) { if (z[i] < lo) lo = z[i]; if (z[i] > hi) hi = z[i]; }
+    const dur = (b - a) / FS, f = 1 / dur, p2p = (hi - lo) * gain;
+    out.push({ a, b, dur, f, p2p, slow: f >= 0.5 && f <= 2 && p2p >= 75 }); }
+  return out;
+}
+function spindles(x) { // bursts of 11–16 Hz lasting ≥ 0.5 s (envelope > 2 × its median)
+  const s = filtfilt(x, [biq('hp', 11, FS), biq('lp', 16, FS)], FS * 2), n = s.length, w = Math.round(0.3 * FS), env = new Float64Array(n);
+  for (let i = 0; i < n; i++) { let q = 0, c = 0; for (let j = Math.max(0, i - w / 2); j < Math.min(n, i + w / 2); j++) { q += s[j] * s[j]; c++; } env[i] = Math.sqrt(2 * q / c); }
+  const thr = 2 * median(Array.from(env)), out = []; let st = -1;
+  for (let i = 0; i <= n; i++) { const on = i < n && env[i] > thr; if (on && st < 0) st = i; if (!on && st >= 0) { if (i - st >= 0.5 * FS) out.push([st / FS, i / FS]); st = -1; } }
+  return { band: s, bursts: out };
+}
+
+// ═════ 1. awake: the back rhythm at different ages ═════
+const STOPS = [
+  { k: '3m',  t: '3 months',  f: 4,   lo: 3, hi: 5,  x: '3 mo',
+    note: 'A rhythm at the back of the head first appears around <b>3 months</b>, at about <b>3–5 Hz</b>: theta speed, not alpha yet.', src: 'Saby &amp; Marshall, 2012, summarising early studies' },
+  { k: '12m', t: '12 months', f: 6.5, lo: 6, hi: 7,  x: '12 mo',
+    note: 'By the first birthday it has sped up to about <b>6–7 Hz</b>.', src: 'Saby &amp; Marshall, 2012' },
+  { k: '8y',  t: '7–8 years', f: 8,   lo: null, hi: null, x: '7–8 y',
+    note: 'Around <b>7–8 years</b> the strongest rhythm at the back moves from the theta range into the <b>alpha range (8 Hz and up)</b>, and it keeps getting slightly faster into the early 20s.', src: 'Cellier et al., 2021' },
+  { k: 'ya',  t: 'young adult', f: 10, lo: 8, hi: 12, x: '18–30',
+    note: 'Adults: <b>8–12 Hz, typically about 10 Hz</b>. Compare it with the real adult trace above.', src: 'Caplan et al., 2015' },
+  { k: '60',  t: '60–74 years', f: 10, lo: 8, hi: 12, x: '60–74',
+    note: 'In healthy <b>60–74-year-olds</b> the alpha peak frequency was <b>no different</b> from 18–30-year-olds. Some researchers think alpha slows a little with normal ageing, so the evidence is mixed.', src: 'Caplan et al., 2015; Peltz et al., 2010' },
+  { k: '90',  t: '90+ years', f: 8.6, lo: 7, hi: 10, x: '90+',
+    note: 'In 12 healthy people aged <b>91–99</b>, the average was <b>8.6 Hz</b> (range 7–10 Hz), and 4 of the 12 were below 8 Hz, the usual line for “too slow” in adults.', src: 'Peltz et al., 2010' }];
+let awSel = 0;
+// the 3 seconds of the real awake page with the most alpha (8–12 Hz)
+const AW_ALPHA = filtfilt(AWAKE.x, [biq('hp', 8, FS), biq('lp', 12, FS)], FS * 2);
+const AW_START = (() => { let best = 0, bi = 0; for (let s = 0; s + 3 * FS <= AWAKE.x.length; s += 10) { let q = 0; for (let i = s; i < s + 3 * FS; i++) q += AW_ALPHA[i] ** 2; if (q > best) { best = q; bi = s; } } return bi; })();
+const AW_RMS = Math.sqrt(mean(Array.from(AWAKE.x.slice(AW_START, AW_START + 3 * FS)).map(v => v * v)));
+function simRhythm(f, seed) { // a waxing-and-waning rhythm at f Hz plus a little noise, same RMS as the real trace
+  const r = rng(seed), n = 3 * FS, y = new Float64Array(n); let ph = r() * 6.28, nz = 0;
+  for (let i = 0; i < n; i++) { const t = i / FS; ph += 2 * Math.PI * f / FS * (1 + 0.03 * Math.sin(2 * Math.PI * 0.7 * t));
+    nz = 0.8 * nz + 0.6 * randn(r); y[i] = (0.75 + 0.25 * Math.sin(2 * Math.PI * 0.45 * t + 1)) * Math.sin(ph) + 0.12 * nz; }
+  const rms = Math.sqrt(mean(Array.from(y).map(v => v * v)));
+  return y.map(v => v / rms * AW_RMS);
+}
+function awDraw() {
+  buttons('aw-btns', STOPS.map(s => ({ k: STOPS.indexOf(s), t: s.t })), () => awSel, k => { awSel = k; awDraw(); });
+  const s = STOPS[awSel], sim = simRhythm(s.f, 7 + awSel), off = 4 * AW_RMS, lim = 8.8 * AW_RMS;
+  const c = fit($('c-aw'), narrow() ? 230 : 250), P = plotArea(c.w, c.h, [0, 3], [-lim, lim], PADS);
+  c.ctx.fillStyle = alpha(C('blue'), 0.08); c.ctx.fillRect(P.X(1), P.pad.t, P.X(2) - P.X(1), c.h - P.pad.t - P.pad.b);
+  secGrid(c.ctx, P, 0, 3);
+  axes(c.ctx, P, { xlabel: 'seconds · count the waves in the shaded second', xticks: [0, 1, 2, 3].map(v => [v, v]), grid: false });
+  clipTo(c.ctx, P, () => { trace(c.ctx, P, AWAKE.x, FS, 0, AW_START, AW_START + 3 * FS, C('green'), 1.5, off);
+    trace(c.ctx, P, sim, FS, 0, 0, sim.length, C('orange'), 1.6, -off); });
+  text(c.ctx, 'real adult · eyes closed · P4–O2', P.pad.l + 6, P.Y(lim) + 12, C('green'), 'left', 10, true);
+  text(c.ctx, 'simulated · ' + s.t, P.pad.l + 6, P.Y(-off + 3.3 * AW_RMS), C('orange'), 'left', 10, true);
+  scaleBar(c.ctx, P, Math.round(AW_RMS * 2 / 10) * 10 || 20);
+  const band = s.f < 4 ? 'delta' : s.f < 8 ? 'theta' : 'alpha';
+  $('aw-read').innerHTML = `<span>Typical speed at ${s.t}: <b>≈ ${fmt(s.f, s.f % 1 ? 1 : 0)} Hz</b>${s.lo ? ` (range ${s.lo}–${s.hi} Hz)` : ''}</span>` +
+    `<span>Band: <b>${band}</b></span><span>Waves in the shaded second: <b>about ${Math.round(s.f)}</b></span>`;
+  $('aw-note').innerHTML = `${s.note}<br><span class="src">${s.src} <span class="pub">published</span></span>`;
+  ladderDraw();
+}
+function ladderGeom(w, h) { return plotArea(w, h, [-0.5, STOPS.length - 0.5], [0, 13], { l: 44, r: 14, t: 14, b: 34 }); }
+function ladderDraw() {
+  const c = fit($('c-ladder'), narrow() ? 200 : 220), P = ladderGeom(c.w, c.h), ctx = c.ctx;
+  ctx.fillStyle = alpha(C('orange'), 0.10); ctx.fillRect(P.pad.l, P.Y(12), c.w - P.pad.l - P.pad.r, P.Y(8) - P.Y(12));
+  ctx.fillStyle = alpha(C('green'), 0.06); ctx.fillRect(P.pad.l, P.Y(8), c.w - P.pad.l - P.pad.r, P.Y(4) - P.Y(8));
+  text(ctx, 'alpha 8–12 Hz', P.pad.l + 6, P.Y(12) + 13, C('orange'), 'left', 10);
+  text(ctx, 'theta 4–8 Hz', c.w - P.pad.r - 4, P.Y(4) - 5, C('green'), 'right', 10);
+  axes(ctx, P, { ylabel: 'Hz', yticks: [0, 4, 8, 12].map(v => [v, v]), xticks: STOPS.map((s, i) => [i, s.x]) });
+  STOPS.forEach((s, i) => { const on = i === awSel, col = on ? C('blue') : C('muted');
+    if (s.lo) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = on ? 3 : 2; ctx.beginPath(); ctx.moveTo(P.X(i), P.Y(s.lo)); ctx.lineTo(P.X(i), P.Y(s.hi)); ctx.stroke();
+      [s.lo, s.hi].forEach(v => { ctx.beginPath(); ctx.moveTo(P.X(i) - 5, P.Y(v)); ctx.lineTo(P.X(i) + 5, P.Y(v)); ctx.stroke(); }); ctx.restore(); }
+    dot(ctx, P.X(i), P.Y(s.f), on ? 7 : 5, on ? C('blue') : C('surface'), col);
+    if (on) text(ctx, `≈ ${fmt(s.f, s.f % 1 ? 1 : 0)} Hz`, P.X(i) + 10, P.Y(s.f) - 8, C('blue'), 'left', 11, true); });
+}
+$('c-ladder').addEventListener('click', e => { const r = e.target.getBoundingClientRect(), P = ladderGeom(r.width, r.height);
+  const i = Math.round(P.invX(e.clientX - r.left)); if (i >= 0 && i < STOPS.length) { awSel = i; awDraw(); } });
+register(awDraw);
+
+// ═════ 2. the night at age X vs age 20 (Ohayon et al., 2004 rates) ═════
+const LF = [
+  { n: 'Total sleep time', s: '−10 min per decade, until 60', unit: 'min', max: 40, col: 'blue',
+    v: a => -10 * (Math.min(a, 60) - 20) / 10 },
+  { n: 'Deep-sleep share', s: '−2% per decade, until 60', unit: '%', max: 8, col: 'blue',
+    v: a => -2 * (Math.min(a, 60) - 20) / 10 },
+  { n: 'Awake after falling asleep', s: '+10 min per decade, 30 to 60', unit: 'min', max: 30, col: 'orange',
+    v: a => 10 * Math.max(0, Math.min(a, 60) - 30) / 10 },
+  { n: 'Sleep efficiency', s: '−3% per decade, from 40, keeps falling', unit: '%', max: 15, col: 'blue',
+    v: a => -3 * Math.max(0, a - 40) / 10 }];
+const lfBox = $('lf-bars');
+LF.forEach(r => { const row = document.createElement('div'); row.className = 'bar-row';
+  row.innerHTML = `<div class="nm">${r.n}<small>${r.s}</small></div><div class="track"><div class="fill"></div></div><div class="val"></div>`;
+  lfBox.appendChild(row); r.el = row; });
+function lfDraw() {
+  const a = +$('lf-age').value; $('lf-age-v').textContent = a;
+  LF.forEach(r => { const v = r.v(a), frac = Math.min(1, Math.abs(v) / r.max) * 50, f = r.el.querySelector('.fill');
+    f.style.background = `var(--${r.col})`; f.style.width = frac + '%'; f.style.left = (v < 0 ? 50 - frac : 50) + '%';
+    r.el.querySelector('.val').textContent = Math.abs(v) < 0.05 ? '±0' : (v > 0 ? '+' : '−') + fmt(Math.abs(v), r.unit === '%' && Math.abs(v) % 1 ? 1 : 0) + (r.unit === '%' ? '%' : ' min'); });
+  $('lf-rem').innerHTML = a >= 60 ? '<span>REM share: about <b>4% lower</b> in people 60 and over than in young adults (Ohayon et al., 2004)</span>'
+    : '<span>REM share: drifts down slowly in adulthood; the clearest gap is between young adults and people over 60</span>';
+}
+$('lf-age').addEventListener('input', lfDraw);
+lfDraw();
+
+// ═════ 3a. slow waves by age and sex (Rosinvil et al., 2020, Table 3) ═════
+const SW = [{ g: 'younger', s: 'women', amp: 125.37, dens: 8.21 }, { g: 'younger', s: 'men', amp: 124.14, dens: 8.48 },
+            { g: 'older', s: 'women', amp: 108.32, dens: 5.95 }, { g: 'older', s: 'men', amp: 101.91, dens: 3.22 }];
+let swMode = 'amp';
+function swDraw() {
+  buttons('sw-btns', [{ k: 'amp', t: 'Height (µV)' }, { k: 'dens', t: 'How many (per minute)' }], () => swMode, k => { swMode = k; swDraw(); });
+  const amp = swMode === 'amp', ymax = amp ? 140 : 10;
+  const c = fit($('c-sw'), narrow() ? 230 : 250), P = plotArea(c.w, c.h, [-0.6, 4.4], [0, ymax], { l: 50, r: 14, t: 18, b: 40 }), ctx = c.ctx;
+  axes(ctx, P, { ylabel: amp ? 'µV, trough to peak' : 'slow waves per min', yticks: (amp ? [0, 25, 50, 75, 100, 125] : [0, 2, 4, 6, 8, 10]).map(v => [v, v]) });
+  const xs = [0, 1, 2.4, 3.4], bw = Math.min(70, (P.X(1) - P.X(0)) * 0.7);
+  if (amp) { ctx.save(); ctx.strokeStyle = C('yellow'); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(P.pad.l, P.Y(75)); ctx.lineTo(c.w - P.pad.r, P.Y(75)); ctx.stroke(); ctx.restore();
+    text(ctx, 'rule minimum 75 µV', c.w - P.pad.r - 4, P.Y(75) - 6, C('yellow'), 'right', 10); }
+  SW.forEach((d, i) => { const v = amp ? d.amp : d.dens, col = d.g === 'younger' ? C('blue') : C('orange');
+    ctx.fillStyle = alpha(col, 0.75); ctx.fillRect(P.X(xs[i]) - bw / 2, P.Y(v), bw, P.Y(0) - P.Y(v));
+    text(ctx, fmt(v, amp ? 0 : 1), P.X(xs[i]), P.Y(v) - 5, C('text'), 'center', 11, true);
+    text(ctx, d.s, P.X(xs[i]), c.h - P.pad.b + 14, C('muted'), 'center', 10); });
+  text(ctx, 'younger, 20–28', (P.X(xs[0]) + P.X(xs[1])) / 2, c.h - 6, C('blue'), 'center', 10, true);
+  text(ctx, 'older, 50–71', (P.X(xs[2]) + P.X(xs[3])) / 2, c.h - 6, C('orange'), 'center', 10, true);
+}
+register(swDraw);
+
+// ═════ 3b. shrink a real deep-sleep page ═════
+const DEEP_LOW = filtfilt(DEEP.x, [biq('hp', 0.3, FS), biq('lp', 4, FS)], FS * 3);
+const GAP_W = Math.round(100 * (1 - 108.32 / 125.37)), GAP_M = Math.round(100 * (1 - 101.91 / 124.14));   // 14% and 18%
+function shDraw() {
+  const pct = +$('sh-pct').value, g = 1 - pct / 100; $('sh-pct-v').textContent = pct + '%';
+  buttons('sh-btns', [{ k: 0, t: 'as recorded' }, { k: GAP_W, t: `−${GAP_W}% (women gap)` }, { k: GAP_M, t: `−${GAP_M}% (men gap)` }],
+    () => pct, k => { $('sh-pct').value = k; shDraw(); });
+  const waves = slowWaves(DEEP_LOW, g), slow = waves.filter(w => w.slow), sec = slow.reduce((s, w) => s + w.dur, 0), share = 100 * sec / 30, lim = 150;
+  const c = fit($('c-shrink'), narrow() ? 220 : 260), P = plotArea(c.w, c.h, [0, 30], [-lim, lim], PADS), ctx = c.ctx;
+  secGrid(ctx, P, 0, 30);
+  slow.forEach(w => { ctx.fillStyle = alpha(C('green'), 0.16); ctx.fillRect(P.X(w.a / FS), P.pad.t, P.X(w.b / FS) - P.X(w.a / FS), c.h - P.pad.t - P.pad.b); });
+  axes(ctx, P, { xlabel: 'seconds', ylabel: 'µV · ' + DEEP.ch, xticks: [0, 5, 10, 15, 20, 25, 30].map(v => [v, v]), yticks: [[-150, -150], [-75, -75], [0, 0], [75, 75], [150, 150]], grid: false });
+  clipTo(ctx, P, () => { trace(ctx, P, DEEP.x, FS, 0, 0, DEEP.x.length, alpha(C('muted'), 0.7), 1, 0, g); trace(ctx, P, DEEP_LOW, FS, 0, 0, DEEP_LOW.length, C('purple'), 2, 0, g); });
+  scaleBar(ctx, P, 75);
+  const met = share > 20;
+  let flip = null; for (let q = 0; q <= 80; q++) { const s2 = slowWaves(DEEP_LOW, 1 - q / 100).filter(w => w.slow).reduce((s, w) => s + w.dur, 0); if (100 * s2 / 30 <= 20) { flip = q; break; } }
+  $('sh-read').innerHTML = `<span>Slow waves that pass (0.5–2 Hz, ≥ 75 µV): <b>${slow.length}</b></span><span>They cover <b>${fmt(sec, 1)} s</b> = <b>${fmt(share)}%</b> of the page</span>` +
+    `<span>Deep-sleep rule (more than 20%): <b style="color:var(--${met ? 'green' : 'red'})">${met ? 'met → N3' : 'not met → not N3'}</b></span>` +
+    (flip !== null ? `<span>This page stops counting as N3 at <b>−${flip}%</b></span>` : '');
+}
+$('sh-pct').addEventListener('input', shDraw);
+register(shDraw);
+
+// ═════ 4. spindles on a real N2 page ═════
+const SP = spindles(LIGHT.x);
+function spDraw() {
+  const lim = 80, c = fit($('c-sp'), narrow() ? 220 : 250), P = plotArea(c.w, c.h, [0, 30], [-lim, lim], PADS), ctx = c.ctx;
+  SP.bursts.forEach(([a, b]) => { ctx.fillStyle = alpha(C('purple'), 0.18); ctx.fillRect(P.X(a), P.pad.t, P.X(b) - P.X(a), c.h - P.pad.t - P.pad.b); });
+  secGrid(ctx, P, 0, 30);
+  axes(ctx, P, { xlabel: 'seconds', ylabel: 'µV · ' + LIGHT.ch, xticks: [0, 5, 10, 15, 20, 25, 30].map(v => [v, v]), yticks: [[-80, -80], [-40, -40], [0, 0], [40, 40], [80, 80]], grid: false });
+  clipTo(ctx, P, () => { trace(ctx, P, LIGHT.x, FS, 0, 0, LIGHT.x.length, alpha(C('muted'), 0.75), 1, 25);
+    trace(ctx, P, SP.band, FS, 0, 0, SP.band.length, C('purple'), 1.4, -45, 1.6); });
+  scaleBar(ctx, P, 40);
+  const tot = SP.bursts.reduce((s, [a, b]) => s + b - a, 0);
+  $('sp-read').innerHTML = `<span>Spindles found on this page: <b>${SP.bursts.length}</b></span>` +
+    (SP.bursts.length ? `<span>at ${SP.bursts.map(([a]) => fmt(a, 1) + ' s').join(', ')}</span><span>average length <b>${fmt(tot / SP.bursts.length, 1)} s</b></span>` : '') +
+    '';
+}
+register(spDraw);
+
+// ═════ 5a. brain age: a simulated scatter with the reported error ═════
+const BA = (() => { const r = rng(2019), pts = [];
+  for (let i = 0; i < 260; i++) { const age = 18 + r() * 62; pts.push({ age, ba: age + 9.5 * randn(r), g: 0 }); }   // SD 9.5 → mean absolute error ≈ 7.6
+  for (let i = 0; i < 50; i++) { const age = 30 + r() * 50; pts.push({ age, ba: age + 9.5 * randn(r), g: 1 }); }
+  // pin the numbers to the paper: healthy errors average exactly 7.6 years around 0; the orange group sits exactly +4 years higher
+  const grp = g => pts.filter(p => p.g === g), res = p => p.ba - p.age;
+  [0, 1].forEach(g => { const m = mean(grp(g).map(res)); grp(g).forEach(p => { p.ba -= m; }); });
+  const k = 7.6 / mean(grp(0).map(p => Math.abs(res(p))));
+  pts.forEach(p => { p.ba = p.age + res(p) * k + (p.g ? 4 : 0); });
+  return pts; })();
+let baShow = false, baSel = null;
+function baGeom(w, h) { return plotArea(w, h, [10, 90], [0, 105], { l: 48, r: 14, t: 12, b: 38 }); }
+function baDraw() {
+  buttons('ba-btns', [{ k: false, t: 'Everyone healthy' }, { k: true, t: 'Add a group with +4 years' }], () => baShow, k => { baShow = k; baSel = null; baDraw(); });
+  const c = fit($('c-ba'), narrow() ? 280 : 320), P = baGeom(c.w, c.h), ctx = c.ctx;
+  axes(ctx, P, { xlabel: 'real age (years)', ylabel: 'brain age (years)', xticks: [20, 40, 60, 80].map(v => [v, v]), yticks: [0, 20, 40, 60, 80, 100].map(v => [v, v]) });
+  ctx.save(); ctx.strokeStyle = C('muted'); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(P.X(10), P.Y(10)); ctx.lineTo(P.X(90), P.Y(90)); ctx.stroke(); ctx.restore();
+  const vis = BA.filter(p => !p.g || baShow);
+  clipTo(ctx, P, () => vis.forEach(p => dot(ctx, P.X(p.age), P.Y(p.ba), p === baSel ? 6 : 3.2, alpha(p.g ? C('orange') : C('blue'), p === baSel ? 1 : 0.6), p === baSel ? C('text') : null)));
+  if (baSel) { ctx.save(); ctx.strokeStyle = C('yellow'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.X(baSel.age), P.Y(baSel.age)); ctx.lineTo(P.X(baSel.age), P.Y(baSel.ba)); ctx.stroke(); ctx.restore(); }
+  const healthy = BA.filter(p => !p.g), mae = mean(healthy.map(p => Math.abs(p.ba - p.age)));
+  const gMean = mean(BA.filter(p => p.g).map(p => p.ba - p.age)), hMean = mean(healthy.map(p => p.ba - p.age));
+  $('ba-read').innerHTML = (baSel ? `<span>This dot: real age <b>${fmt(baSel.age)}</b>, brain age <b>${fmt(baSel.ba)}</b> → BAI <b>${baSel.ba >= baSel.age ? '+' : '−'}${fmt(Math.abs(baSel.ba - baSel.age), 1)} years</b></span>`
+      : '<span>Tap a dot</span>') + `<span>Average error, simulated healthy group: <b>${fmt(mae, 1)} years</b> (Sun et al.: 7.6)</span>` +
+    (baShow ? `<span>Mean BAI: healthy <b>${Math.abs(hMean) < 0.05 ? '0.0' : (hMean > 0 ? '+' : '−') + fmt(Math.abs(hMean), 1)}</b>, orange group <b>+${fmt(gMean, 1)}</b> years</span>` : '');
+}
+$('c-ba').addEventListener('click', e => { const r = e.target.getBoundingClientRect(), P = baGeom(r.width, r.height), mx = e.clientX - r.left, my = e.clientY - r.top;
+  let best = null, bd = 18; BA.filter(p => !p.g || baShow).forEach(p => { const d = Math.hypot(P.X(p.age) - mx, P.Y(p.ba) - my); if (d < bd) { bd = d; best = p; } });
+  baSel = best; baDraw(); });
+register(baDraw);
+
+// ═════ 5b. BAI by group (Ye et al., 2020, abstract) ═════
+const YE = [{ g: 'no dementia', m: 0.20, se: 0.42 }, { g: 'symptomatic', m: 0.58, se: 0.41 }, { g: 'MCI', m: 1.65, se: 1.20 }, { g: 'dementia', m: 4.18, se: 1.02 }];
+function baiDraw() {
+  const c = fit($('c-bai'), narrow() ? 220 : 240), P = plotArea(c.w, c.h, [-0.6, 3.6], [-1, 6], { l: 50, r: 14, t: 14, b: 36 }), ctx = c.ctx;
+  axes(ctx, P, { ylabel: 'mean BAI (years)', yticks: [-1, 0, 1, 2, 3, 4, 5, 6].map(v => [v, v]) });
+  ctx.save(); ctx.strokeStyle = C('border2'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(P.pad.l, P.Y(0)); ctx.lineTo(c.w - P.pad.r, P.Y(0)); ctx.stroke(); ctx.restore();
+  const bw = Math.min(80, (P.X(1) - P.X(0)) * 0.6), cols = [C('blue'), C('green'), C('orange'), C('red')];
+  YE.forEach((d, i) => { const x = P.X(i);
+    ctx.fillStyle = alpha(cols[i], 0.7); ctx.fillRect(x - bw / 2, P.Y(d.m), bw, P.Y(0) - P.Y(d.m));
+    ctx.save(); ctx.strokeStyle = C('text'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, P.Y(d.m - d.se)); ctx.lineTo(x, P.Y(d.m + d.se));
+    ctx.moveTo(x - 6, P.Y(d.m - d.se)); ctx.lineTo(x + 6, P.Y(d.m - d.se)); ctx.moveTo(x - 6, P.Y(d.m + d.se)); ctx.lineTo(x + 6, P.Y(d.m + d.se)); ctx.stroke(); ctx.restore();
+    text(ctx, '+' + fmt(d.m, 2), x + bw / 2 + 4, P.Y(d.m) + 4, C('text'), 'left', 11, true);
+    text(ctx, d.g, x, c.h - P.pad.b + 16, C('muted'), 'center', 10); });
+}
+register(baiDraw);
+
+// ═════ 6. timeline ═════
+const TL = [
+  { a: 'birth', k: 'asleep', c: 'purple', t: 'About half of a full-term newborn’s sleep is REM (“active sleep”).', s: 'Chen et al., 2022' },
+  { a: '6–9 weeks', k: 'asleep', c: 'purple', t: 'The first sleep spindles can be seen on the scalp EEG.', s: 'Ventura et al., 2021' },
+  { a: '≈ 3 months', k: 'awake', c: 'orange', t: 'A rhythm appears at the back of the head, at about 3–5 Hz.', s: 'Saby & Marshall, 2012' },
+  { a: '12 months', k: 'awake', c: 'orange', t: 'The back rhythm has reached about 6–7 Hz.', s: 'Saby & Marshall, 2012' },
+  { a: '≈ 3 years', k: 'asleep', c: 'purple', t: 'REM settles at about 20% of sleep and stays roughly there into adulthood.', s: 'Chen et al., 2022' },
+  { a: '5–15 years', k: 'asleep', c: 'purple', t: 'Deep-sleep share falls, and N2 share rises, by about 7% every five years.', s: 'Ohayon et al., 2004' },
+  { a: '7–8 years', k: 'awake', c: 'orange', t: 'The back rhythm crosses from theta into alpha (8 Hz and up), then keeps speeding up slightly into the early 20s.', s: 'Cellier et al., 2021' },
+  { a: '12 → 14 years', k: 'asleep', c: 'purple', t: 'Deep-sleep (NREM delta) power falls by about 25% in two years.', s: 'Feinberg et al., 2006' },
+  { a: '18–30 years', k: 'awake', c: 'orange', t: 'Alpha at 8–12 Hz, typically about 10 Hz.', s: 'Caplan et al., 2015' },
+  { a: '20 → 60 years', k: 'asleep', c: 'purple', t: 'Per decade: about 10 min less sleep and 2% less deep sleep; from 30, about 10 min more time awake at night.', s: 'Ohayon et al., 2004' },
+  { a: '50–70 years', k: 'asleep', c: 'purple', t: 'Slow waves are smaller and fewer than at 20–30, most of all in men.', s: 'Rosinvil et al., 2020' },
+  { a: '60+ years', k: 'asleep', c: 'purple', t: 'Only sleep efficiency keeps falling significantly. Spindles and K-complexes are fewer, and spindles shorter.', s: 'Ohayon et al., 2004; Crowley et al., 2002' },
+  { a: '60–74 years', k: 'awake', c: 'orange', t: 'In healthy people, alpha keeps the same peak frequency as at 18–30.', s: 'Caplan et al., 2015' },
+  { a: '90+ years', k: 'awake', c: 'orange', t: 'Alpha averages about 8.6 Hz in healthy people, and some are below 8 Hz.', s: 'Peltz et al., 2010' }];
+let tlSel = 'all';
+const tlBox = $('tl');
+TL.forEach(it => { const d = document.createElement('div'); d.className = 'tl-item'; d.style.setProperty('--c', `var(--${it.c})`);
+  d.innerHTML = `<span class="age">${it.a}</span><span class="kind">${it.k === 'awake' ? '😌 awake' : '😴 asleep'}</span><p>${it.t}</p><div class="src">${it.s.replace('&', '&amp;')}</div>`;
+  tlBox.appendChild(d); it.el = d; });
+function tlDraw() {
+  buttons('tl-btns', [{ k: 'all', t: 'All' }, { k: 'awake', t: '😌 Awake' }, { k: 'asleep', t: '😴 Asleep' }], () => tlSel, k => { tlSel = k; tlDraw(); });
+  TL.forEach(it => { it.el.hidden = !(tlSel === 'all' || it.k === tlSel); });
+}
+tlDraw();
+
+// ═════ quiz ═════
+buildQuiz('quizbox', [
+  { q: 'A relaxed 12-month-old with eyes closed shows a 6–7 Hz rhythm at the back of the head. Is that normal for the age?', options: ['Yes, normal for age', 'No, too slow', 'No, too fast'],
+    answer: 'Yes, normal for age', why: 'By 12 months the back rhythm is about 6–7 Hz (Saby & Marshall, 2012). It reaches the alpha range only around 7–8 years.' },
+  { q: 'Which stage takes about half of a full-term newborn’s sleep?', options: ['N2', 'N3', 'REM (“active sleep”)'],
+    answer: 'REM (“active sleep”)', why: 'About 50% in newborns, falling to about 20% by age 3 (Chen et al., 2022).' },
+  { q: 'An older adult’s deep-sleep page is full of 1 Hz waves that measure about 70 µV. Why might it not be scored as N3?', options: ['The waves are too slow', 'They are under the 75 µV height rule', 'Older adults cannot have N3'],
+    answer: 'They are under the 75 µV height rule', why: 'The rule needs 0.5–2 Hz waves of at least 75 µV. Smaller waves don’t count, and older adults’ slow waves are smaller on average (Rosinvil et al., 2020).' },
+  { q: 'A sleep-EEG model guesses that a 60-year-old has a brain age of 66. What is the brain age index?', options: ['+6 years', '−6 years', '66 years'],
+    answer: '+6 years', why: 'BAI = brain age − real age = 66 − 60. With an average error of 7.6 years (Sun et al., 2019), one value like this is a noisy signal.' },
+  { q: 'In the meta-analysis by Ohayon et al. (2004), which measure kept falling significantly after age 60?', options: ['Total sleep time', 'Deep-sleep share', 'Sleep efficiency'],
+    answer: 'Sleep efficiency', why: 'After 60, only sleep efficiency continued to decrease significantly.' }]);
+</script>
+</body>
+</html>
