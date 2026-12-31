@@ -1014,6 +1014,27 @@
     .xm-card.lit .xm-bulb, .xm-card.lit .xm-star path, .xm-bauble .ball { animation: none !important; }
   }
 
+  /* ── SEASONAL: New Year strip at the top of the hero (31 Dec – 6 Jan, visitor's local time) ── */
+  .ny { position: relative; z-index: 3; overflow: hidden; display: flex; align-items: center; justify-content: space-between;
+    gap: 14px 28px; flex-wrap: wrap; margin: 0 0 26px; padding: 14px 20px; border-radius: 14px; cursor: pointer;
+    background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--border2);
+    --gold: #e3b341; }
+  [data-theme="light"] .ny { --gold: #bf8700; }
+  .ny[hidden] { display: none; }
+  .ny-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .ny-text, .ny-stat { position: relative; z-index: 1; }
+  .ny-title { font-weight: 800; font-size: clamp(1.15rem, 2.2vw, 1.45rem); line-height: 1.2; }
+  .ny-title .yr { color: var(--gold); }
+  .ny-sub { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+  .ny-stat { font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--muted); min-width: 230px; flex: 0 1 340px; }
+  .ny-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+  .ny-row b { color: var(--text); font-weight: 600; }
+  .ny-bar { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; }
+  .ny-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--blue), var(--gold)); transition: width .8s ease; }
+  .ny-cap { margin-top: 5px; font-size: .68rem; opacity: .8; }
+  .ny:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  @media (max-width: 600px) { .ny { padding: 12px 14px; } .ny-stat { min-width: 0; flex: 1 1 100%; } .ny-tap { display: none; } }
+
   /* Smooth transition for theme switch */
   body, nav, .card, .modal, .method-item, .stat, .tool-item, footer {
     transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
@@ -1047,6 +1068,22 @@
 <section class="hero">
   <div class="hero-glow"></div>
   <div class="hero-glow2"></div>
+
+  <!-- SEASONAL: New Year greeting with a live year-progress bar; fireworks drawn as a scatter plot.
+       Shown 31 Dec – 6 Jan in the visitor's local time (add ?ny to the URL to preview it at other times). -->
+  <div class="ny" id="ny" hidden role="button" tabindex="0" aria-label="New Year greeting. Press to set off fireworks.">
+    <canvas class="ny-sky" id="ny-sky" aria-hidden="true"></canvas>
+    <div class="ny-text">
+      <div class="ny-title" id="ny-title">Happy <span class="yr">2027</span> 🎆</div>
+      <div class="ny-sub" id="ny-sub">Thanks for stopping by. Here's to a new year of signals turned into insight.</div>
+    </div>
+    <div class="ny-stat" aria-live="polite">
+      <div class="ny-row"><span id="ny-label">2027 progress</span><b id="ny-pct">0.0%</b></div>
+      <div class="ny-bar"><div class="ny-fill" id="ny-fill"></div></div>
+      <div class="ny-cap" id="ny-cap">fig. 0 · fireworks as a scatter plot<span class="ny-tap"> · tap for more</span></div>
+    </div>
+  </div>
+
   <div class="hero-inner">
   <div class="hero-main">
   <div class="tag">// wandering around data · following curiosity</div>
@@ -1291,6 +1328,129 @@
   if (reduceMotion) { $('pw-tl').textContent = 'animation off (reduced motion)'; dist = 100; }
   place();
   start();
+})();
+</script>
+
+<script>
+// ── SEASONAL New Year strip: live year-progress bar + fireworks drawn as a scatter plot ──
+(function () {
+  const box = document.getElementById('ny');
+  if (!box) return;
+  const now = new Date(), mo = now.getMonth(), day = now.getDate();
+  const inSeason = (mo === 11 && day === 31) || (mo === 0 && day <= 6);   // 31 Dec – 6 Jan, local time
+  if (!inSeason && !/[?&]ny\b/.test(location.search)) return;
+  box.hidden = false;
+
+  const $ = id => document.getElementById(id);
+  const YEAR = mo === 11 ? now.getFullYear() + 1 : now.getFullYear();    // the year being welcomed
+  const start = new Date(YEAR, 0, 1), end = new Date(YEAR + 1, 0, 1), prev = new Date(YEAR - 1, 0, 1);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mode = '';
+
+  function tick() {
+    const t = new Date();
+    let pct;
+    if (t < start) {                                    // New Year's Eve: count down
+      pct = (t - prev) / (start - prev) * 100;
+      const s = Math.max(0, Math.round((start - t) / 1000));
+      const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+      const left = h ? h + ' h ' + String(m).padStart(2, '0') + ' min' : m + ' min ' + String(sec).padStart(2, '0') + ' s';
+      if (mode !== 'eve') {
+        $('ny-title').innerHTML = 'Almost <span class="yr">' + YEAR + '</span> 🥂';
+        $('ny-label').textContent = (YEAR - 1) + ' progress';
+        mode = 'eve';
+      }
+      $('ny-sub').textContent = YEAR + ' starts in ' + left + ' (your time). Thanks for stopping by!';
+    } else {                                            // Happy New Year
+      pct = (t - start) / (end - start) * 100;
+      if (mode !== 'new') {
+        const wasEve = mode === 'eve';
+        $('ny-title').innerHTML = 'Happy <span class="yr">' + YEAR + '</span> 🎆';
+        $('ny-sub').textContent = "Thanks for stopping by. Here's to a new year of signals turned into insight.";
+        $('ny-label').textContent = YEAR + ' progress';
+        mode = 'new';
+        if (wasEve) show();                             // midnight, live on the page
+      }
+    }
+    $('ny-pct').textContent = pct.toFixed(2) + '%';
+    $('ny-fill').style.width = Math.max(pct, 0.8) + '%';  // a sliver stays visible on 1 January
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // fireworks: each burst is a ring of dots (a scatter plot that falls under gravity)
+  const cv = $('ny-sky'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, parts = [], running = false, last = 0;
+  function size() {
+    const r = box.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function palette() {
+    const cs = getComputedStyle(box);
+    return ['--blue', '--green', '--red', '--purple', '--orange', '--gold'].map(v => cs.getPropertyValue(v).trim());
+  }
+  function burst(x, y) {
+    const cols = palette(), c = cols[Math.floor(Math.random() * cols.length)];
+    const n = 34, speed = 45 + Math.random() * 45;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.15, v = speed * (0.7 + Math.random() * 0.4);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 1.1 + Math.random() * 0.5,
+                   r: 1.4 + Math.random() * 1.2, c });
+    }
+  }
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
+    ctx.clearRect(0, 0, W, H);
+    parts = parts.filter(p => (p.life += dt) < p.max);
+    for (const p of parts) {
+      p.vy += 55 * dt; p.vx *= 0.985; p.vy *= 0.985;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      ctx.globalAlpha = Math.max(0, 1 - p.life / p.max) * 0.9;
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (parts.length) requestAnimationFrame(frame); else running = false;
+  }
+  function staticBursts() {                             // reduced motion: one still "photo" of the fireworks
+    size(); ctx.clearRect(0, 0, W, H);
+    const cols = palette();
+    [[0.62, 0.4], [0.8, 0.55], [0.93, 0.3]].forEach(([fx, fy], k) => {
+      ctx.fillStyle = cols[(k * 2) % cols.length]; ctx.globalAlpha = 0.55;
+      for (let i = 0; i < 24; i++) {
+        const a = i / 24 * Math.PI * 2, r = 16 + (i % 3) * 3;
+        ctx.beginPath(); ctx.arc(fx * W + Math.cos(a) * r, fy * H + Math.sin(a) * r, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    ctx.globalAlpha = 1;
+  }
+  function zone() {                                     // burst in the empty space between the text and the bar
+    const b = box.getBoundingClientRect();
+    const tr = $('ny-sub').getBoundingClientRect().right - b.left;
+    const sl = box.querySelector('.ny-stat').getBoundingClientRect().left - b.left;
+    if (sl - tr > 140) return [tr + 50, sl - 50, H * 0.3, H * 0.7];
+    const t = $('ny-title').getBoundingClientRect();     // narrow screens: the empty corner right of the title
+    return [Math.min(t.right - b.left + 45, W * 0.7), W - 30, t.top - b.top + 12, t.bottom - b.top];
+  }
+  function show() {
+    if (reduce) { staticBursts(); return; }
+    size();
+    [0, 380, 760, 1150].forEach((ms, k) => setTimeout(() => {
+      const [x0, x1, y0, y1] = zone();
+      burst(x0 + Math.random() * (x1 - x0), y0 + Math.random() * (y1 - y0));
+      if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    }, ms));
+  }
+
+  box.addEventListener('click', show);
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
+  window.addEventListener('resize', () => { if (reduce) staticBursts(); else size(); });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); setTimeout(show, 400); } });
+    io.observe(box);
+  } else show();
 })();
 </script>
 
