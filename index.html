@@ -1080,7 +1080,7 @@
     <div class="ny-stat" aria-live="polite">
       <div class="ny-row"><span id="ny-label">2027 progress</span><b id="ny-pct">0.0%</b></div>
       <div class="ny-bar"><div class="ny-fill" id="ny-fill"></div></div>
-      <div class="ny-cap" id="ny-cap">fig. 0 · fireworks as a scatter plot<span class="ny-tap"> · tap for more</span></div>
+      <div class="ny-cap" id="ny-cap">fireworks as a scatter plot<span class="ny-tap"> · tap for more</span></div>
     </div>
   </div>
 
@@ -1509,7 +1509,7 @@
   el('line', { class: 'xm-axis', x1: 14, y1: AXIS, x2: 246, y2: AXIS });
   for (let x = 20; x <= 240; x += 22) el('line', { class: 'xm-axis', x1: x, y1: AXIS, x2: x, y2: AXIS + 4 });
   const cap = el('text', { class: 'xm-cap', x: CX, y: AXIS + 20, 'text-anchor': 'middle' });
-  cap.textContent = 'fig. 1 · a very seasonal bar chart';
+  cap.textContent = 'a very seasonal bar chart';
 
   // baubles: [bar it hangs from, position along that bar (-1 = left end, 1 = right end)]
   const SPOTS = [[0, 0], [1, -0.65], [2, 0.6], [3, -0.7], [3, 0.15], [4, 0.75], [4, -0.3],
